@@ -1,0 +1,9 @@
+# Sample bank statements: real customer data, never commit
+docs/pdfsextractos/
+
+# OS / editor
+.DS_Store
+*.pyc
+__pycache__/
+.idea/
+.vscode/

@@ -1,0 +1,58 @@
+# Registro de decisiones — credit_card_management
+
+Estados: **Abierta** (sin respuesta), **Propuesta** (Zinapsia propone, falta OK),
+**Decidida** (con fecha y quién decidió).
+Regla: lo abierto o propuesto se implementa solo como parámetro configurable o
+gancho aislado con un valor por defecto documentado.
+
+## Definiciones pendientes del FRD (sección 10)
+
+| N.º | Tema | Estado | Fase | Valor por defecto / gancho | Notas |
+|---|---|---|---|---|---|
+| D-01 | Identificación de tarjeta | Decidida parcialmente (2026-11-27, usuario) | 1 | `_match_card_account()`: últimos dígitos (3–4, por sufijo) dentro de la marca; desempate por nombre del titular. Si los dígitos no coinciden pero el titular sí coincide con una tarjeta de la marca → se propone **tarjeta reemplazada** y el usuario autoriza crear un diario nuevo (asistente). Sin coincidencia → tarjeta vacía + revisión. | Reemplazo por extravío, hurto o renovación. Tarjetas adicionales: siguen abiertas. |
+| D-02 | Registro de consumos (¿se crea el comprobante si no existe?) | Abierta | 2 | No se crea ningún comprobante. | Knowledge: hoy se cargan a mano y se pagan con el diario de la tarjeta. |
+| D-03 | Canal de comprobantes del empleado | Abierta | 2 | Ninguno. | `hr_expense` no está en pi; `documents` sí. |
+| D-04 | Pago automático | Abierta | 2 | Parámetro apagado. | |
+| D-05 | Diario de tarjeta / pasivo | Decidida (2026-11-27, usuario: circuito knowledge como base) | 2 | Un diario `credit` por tarjeta física; cuenta pasivo por banco+marca. | Así está en pi (41 diarios). |
+| D-06 | Deuda del empleado por no autorizado | Abierta | 3 | Gancho, sin documento. | |
+| D-07 | Cuotas | Abierta | 4 | Se guardan cuota N de M y se marca revisión si falta antecedente. | |
+| D-08 | USD | Decidida como base (2026-11-27) | 4 | Comprobante separado con los consumos en dólares (moneda original). | Tipo de cambio y diferencia de cotización: a precisar en fase 4. |
+| D-09 | Factura del banco | Decidida como base (2026-11-27) | 4 | Factura fiscal con gastos e impuestos del pie; doc. tipo 39 hasta que el banco emita su liquidación. | |
+| D-10 | Pago del resumen | Decidida como base (2026-11-27) | 4 | Pagos desde el diario bancario según cómo debite cada banco. | Configurable por banco en fase 4. |
+| D-11 | Reclamos | Abierta | 5 | — | |
+| D-12 | Consumo desconocido | Abierta | 3/5 | — | Distinto de "No autorizado" (FRD 9.2). |
+| D-13 | Débitos automáticos | Abierta | 5 | `line_type` permite marcarlos; sin lógica. | |
+| D-14 | Formatos bancarios | Decidida (2026-11-27) | 1 | Prompt general + instrucciones por marca. Primeros formatos: BBVA Visa, Credicoop Cabal, Credicoop Visa, Galicia Visa. | PDFs de ejemplo en `docs/pdfsextractos/` (fuera de git). Los tests usan datos sintéticos. |
+| D-15 | Volumen y frecuencia | Abierta | 1 (costos) | Límites de tamaño y páginas en Ajustes. | |
+| D-16 | Correo de pedido de comprobantes | Abierta | 2 | Envío apagado por defecto. | |
+| D-17 | Cierre con pendientes / excepciones | Decidida para fase 1 (2026-11-27, usuario P7) | 1 / 4 | `_check_can_close()`: lectura terminada sin error y todos los consumos con tarjeta identificada. Reglas de fase 4 se agregan en el mismo gancho. | |
+| D-18 | Monedas e impuestos | Abierta | 4 | — | |
+
+## Supuestos funcionales del FRD
+
+| Ref. | Supuesto | Estado |
+|---|---|---|
+| FRD 3 | Canal de carga de comprobantes | Abierto (= D-03) |
+| FRD 3 | Seis roles | Decidido 2026-11-27 (usuario P6): dos grupos, **Administrador** (todo + ajustes) y **Usuario** (todo menos ajustes). Aprobador / titular se reabren en la fase 3 si hacen falta. |
+| FRD 5.3 | Proveedor en Ajustes; token administrado por configuración; sin rotación | Decidido 2026-11-27 (P8, P9) |
+| FRD 5.6 | Deuda del empleado por documento separado | Abierto (= D-06) |
+| FRD 5.8 | Cierre con excepciones justificadas | Abierto para la fase 4 |
+
+## Decisiones técnicas
+
+| Id | Decisión | Estado | Fecha |
+|---|---|---|---|
+| D-T01 | No depender del módulo Enterprise `ai` (OEEL-1, sin Claude). Capa propia: clase base + un adaptador por proveedor. | Decidida | 2026-11-27 |
+| D-T02 | HTTP con `requests` (sin SDK de proveedores). | Decidida (usuario P1) | 2026-11-27 |
+| D-T03 | Releer un resumen nunca borra consumos: los que no vuelven a aparecer quedan `in_last_reading = False` + a revisar. | Decidida | 2026-11-27 |
+| D-T04 | La respuesta cruda de la IA se guarda enmascarada (secuencias de 13–19 dígitos → últimos 4). | Decidida | 2026-11-27 |
+| D-T05 | Claves de los proveedores **encriptadas** (Fernet, `cryptography`) en parámetros del sistema; nunca se envían al navegador; se muestran como `••••abcd`. Llave de encriptación: opción `credit_card_management_key` del archivo de configuración de Odoo si existe; si no, derivada de `database.secret`. En ese segundo caso la encriptación protege contra exportaciones, logs y lecturas del parámetro, no contra alguien con acceso completo a la base. | Decidida (usuario P8) | 2026-11-27 |
+| D-T06 | Lectura asíncrona: el botón encola y dispara un cron; cada resumen se procesa en un savepoint; si falla, el error y el registro de IA se guardan igual. | Decidida | 2026-11-27 |
+| D-T07 | Modelos por defecto (editables en Ajustes): Claude `claude-opus-5-5`; Gemini `gemini-3.8-flash` (estable; `gemini-2.5-*` se retira el 01/12/2026); OpenAI `gpt-6.2-astra`. | Decidida (usuario P9: "decidilo vos") | 2026-11-27 |
+| D-T08 | Indicadores de comprobante, pago y autorización existen desde la fase 1 con valor por defecto; su lógica llega en fases 2 y 3. | Decidida | 2026-11-27 |
+| D-T09 | Estructura: Banco (diario bancario, proveedor, tolerancia) → Marca (cuenta pasivo, instrucciones de lectura) → Tarjeta (diario `credit`, empleado, dígitos). Un resumen = una marca de un banco. | Decidida (usuario P13) | 2026-11-27 |
+| D-T10 | Nombre del resumen: `<Banco>/<AAAA-MM>` del mes de cierre; si el banco tiene más de una marca, `<Banco> <Marca>/<AAAA-MM>` para no repetir. | Decidida (usuario P10, ajuste por marcas) | 2026-11-27 |
+| D-T11 | Período: fecha desde / hasta. Vencimiento obligatorio en el asistente. | Decidida (usuario P4, P12) | 2026-11-27 |
+| D-T12 | Tolerancia de totales configurable por banco (por defecto 0,01). | Decidida (usuario P11) | 2026-11-27 |
+| D-T13 | Configuración automática "estándar Zinapsia": lee los diarios `credit` con nombre "Tarjeta de crédito - Marca - Banco - Titular (dígitos)", propone bancos, marcas, tarjetas, empleado, proveedor del banco y diario bancario; el usuario revisa antes de confirmar. Es idempotente. | Decidida (usuario P13) | 2026-11-27 |
+| D-T14 | Aplicación propia con Tablero, Resúmenes, Consumos y Ajustes. La página de Ajustes (claves de IA) es solo para administradores del sistema; bancos, marcas y tarjetas los gestiona el Administrador del módulo. | Decidida (usuario P5) | 2026-11-27 |
