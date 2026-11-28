@@ -1,6 +1,6 @@
 {
     "name": "Gestión de tarjetas de crédito",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.0.1",
     "category": "Accounting/Accounting",
     "summary": "Resúmenes de tarjetas de crédito corporativas leídos con IA, "
     "consumos por tarjeta y empleado, control y cierre",
@@ -26,7 +26,7 @@
         "views/credit_card_transaction_views.xml",
         "views/credit_card_statement_views.xml",
         "views/credit_card_ai_log_views.xml",
-        "views/res_config_settings_views.xml",
+        "views/credit_card_settings_views.xml",
         "wizards/statement_create_wizard_views.xml",
         "wizards/setup_wizard_views.xml",
         "wizards/card_replace_wizard_views.xml",

@@ -31,6 +31,10 @@ class CreditCardAiService(models.AbstractModel):
     _description = "Credit card AI service"
 
     @api.model
+    def _param_key(self, key):
+        return PARAM_PREFIX + key
+
+    @api.model
     def _param(self, key):
         value = self.env["ir.config_parameter"].sudo().get_param(PARAM_PREFIX + key)
         return value if value not in (None, False, "") else DEFAULTS.get(key, "")

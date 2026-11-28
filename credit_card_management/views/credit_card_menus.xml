@@ -15,7 +15,7 @@
 
     <menuitem id="menu_credit_card_config" name="Settings" parent="menu_credit_card_root" sequence="90"/>
     <menuitem id="menu_credit_card_settings" name="Settings" parent="menu_credit_card_config" sequence="1"
-              action="action_credit_card_settings" groups="base.group_system"/>
+              action="action_credit_card_settings" groups="group_credit_card_manager"/>
     <menuitem id="menu_credit_card_setup" name="Automatic setup" parent="menu_credit_card_config" sequence="5"
               action="action_credit_card_setup_wizard" groups="group_credit_card_manager"/>
     <menuitem id="menu_credit_card_banks" name="Banks" parent="menu_credit_card_config" sequence="10"

@@ -42,30 +42,32 @@ class TestSecurity(CreditCardCommon):
         self.assertEqual(mask_pan("card 4509-1234-1234-6811"), "card **** **** **** 6811")
 
     def test_api_key_encrypted_and_never_returned(self):
-        settings = self.env["res.config.settings"].create({
-            "credit_card_ai_provider": "claude",
-            "credit_card_claude_api_key": FAKE_KEY,
-        })
-        settings.execute()
+        Settings = self.env["credit.card.settings"].with_user(self.cc_manager)
+        settings = Settings.create({"ai_provider": "claude", "claude_api_key": FAKE_KEY})
+        settings.action_save()
         stored = self.env["ir.config_parameter"].sudo().get_param("credit_card_management.claude_api_key")
         self.assertTrue(stored.startswith(crypto.PREFIX))
         self.assertNotIn(FAKE_KEY, stored)
         self.assertNotIn(FAKE_KEY[-12:], stored)
         self.assertEqual(self.env["credit.card.ai.service"]._get_api_key("claude"), FAKE_KEY)
-        fresh = self.env["res.config.settings"].create({})
-        values = fresh.read(["credit_card_claude_api_key", "credit_card_claude_api_key_hint"])[0]
-        self.assertFalse(values["credit_card_claude_api_key"])
-        self.assertEqual(values["credit_card_claude_api_key_hint"], "••••WXYZ")
-        # Saving the settings again without a new key keeps the stored one.
-        fresh.execute()
+        fresh = Settings.create({"ai_provider": "claude"})
+        values = fresh.read(["claude_api_key", "claude_api_key_hint", "claude_model"])[0]
+        self.assertFalse(values["claude_api_key"])
+        self.assertEqual(values["claude_api_key_hint"], "••••WXYZ")
+        self.assertEqual(values["claude_model"], "claude-sonnet-5-5")
+        # Saving again without a new key keeps the stored one.
+        fresh.write({"claude_model": "claude-haiku-5-5"})
+        fresh.action_save()
         self.assertEqual(self.env["credit.card.ai.service"]._get_api_key("claude"), FAKE_KEY)
-        fresh.action_credit_card_clear_claude_key()
+        self.assertEqual(self.env["credit.card.ai.service"]._get_config()["model"], "claude-haiku-5-5")
+        fresh.action_clear_claude_key()
         self.assertEqual(self.env["credit.card.ai.service"]._get_api_key("claude"), "")
 
-    def test_api_key_hidden_from_non_admins(self):
-        fields_info = self.env["res.config.settings"].with_user(self.cc_manager).fields_get()
-        self.assertNotIn("credit_card_claude_api_key", fields_info)
-        self.assertNotIn("credit_card_claude_api_key_hint", fields_info)
+    def test_settings_only_for_module_administrators(self):
+        with self.assertRaises(AccessError):
+            self.env["credit.card.settings"].with_user(self.cc_user).create({"ai_provider": "claude"})
+        with self.assertRaises(AccessError):
+            self.env["credit.card.settings"].with_user(self.plain_user).create({"ai_provider": "claude"})
 
     def test_wrong_secret_cannot_decrypt(self):
         token = crypto.encrypt(FAKE_KEY, "secret-a")

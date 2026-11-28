@@ -1,0 +1,143 @@
+from odoo import _, api, fields, models
+from odoo.exceptions import AccessError
+
+from .credit_card_ai_service import DEFAULTS, PROVIDERS
+
+# Settings form field -> system parameter key (without prefix).
+PARAM_FIELDS = {
+    "ai_provider": "ai_provider",
+    "claude_model": "claude_model",
+    "gemini_model": "gemini_model",
+    "openai_model": "openai_model",
+    "ai_timeout": "ai_timeout",
+    "ai_max_retries": "ai_max_retries",
+    "ai_max_file_mb": "ai_max_file_mb",
+    "ai_max_pages": "ai_max_pages",
+    "ai_min_confidence": "ai_min_confidence",
+}
+
+
+class CreditCardSettings(models.TransientModel):
+    """Settings of the credit card module (D-T21).
+
+    Managed by the credit card administrators, API keys included, without
+    giving them access to the general settings of the other apps. The keys
+    are never sent to the browser: the input fields are always empty, a new
+    value is encrypted when saved and only a masked hint is displayed.
+    """
+
+    _name = "credit.card.settings"
+    _description = "Credit card settings"
+
+    ai_provider = fields.Selection(
+        [("claude", "Claude (Anthropic)"), ("gemini", "Gemini (Google)"), ("openai", "OpenAI")],
+        string="AI provider", required=True,
+        help="Service that reads the statement PDFs. The PDF is sent to this third-party service.",
+    )
+    claude_model = fields.Char(string="Claude model")
+    gemini_model = fields.Char(string="Gemini model")
+    openai_model = fields.Char(string="OpenAI model")
+    claude_api_key = fields.Char(
+        string="New Claude API key", compute="_compute_api_key_inputs", inverse="_inverse_claude_api_key",
+        groups="credit_card_management.group_credit_card_manager",
+    )
+    gemini_api_key = fields.Char(
+        string="New Gemini API key", compute="_compute_api_key_inputs", inverse="_inverse_gemini_api_key",
+        groups="credit_card_management.group_credit_card_manager",
+    )
+    openai_api_key = fields.Char(
+        string="New OpenAI API key", compute="_compute_api_key_inputs", inverse="_inverse_openai_api_key",
+        groups="credit_card_management.group_credit_card_manager",
+    )
+    claude_api_key_hint = fields.Char(string="Claude key saved", compute="_compute_api_key_hints")
+    gemini_api_key_hint = fields.Char(string="Gemini key saved", compute="_compute_api_key_hints")
+    openai_api_key_hint = fields.Char(string="OpenAI key saved", compute="_compute_api_key_hints")
+    ai_timeout = fields.Integer(string="AI timeout (seconds)")
+    ai_max_retries = fields.Integer(string="AI retries")
+    ai_max_file_mb = fields.Float(string="Maximum PDF size (MB)")
+    ai_max_pages = fields.Integer(string="Maximum PDF pages")
+    ai_min_confidence = fields.Float(
+        string="Minimum AI confidence",
+        help="Lines read with a lower confidence are flagged for review.",
+    )
+
+    @api.model
+    def _check_manager(self):
+        if not self.env.user.has_group("credit_card_management.group_credit_card_manager"):
+            raise AccessError(_("Only credit card administrators can change these settings."))
+
+    @api.model
+    def default_get(self, fields_list):
+        values = super().default_get(fields_list)
+        service = self.env["credit.card.ai.service"]
+        for field_name, key in PARAM_FIELDS.items():
+            if field_name in fields_list:
+                raw = service._param(key)
+                field = self._fields[field_name]
+                if field.type == "integer":
+                    raw = int(float(raw or 0))
+                elif field.type == "float":
+                    raw = float(raw or 0)
+                values[field_name] = raw
+        return values
+
+    def _compute_api_key_inputs(self):
+        for settings in self:
+            settings.claude_api_key = False
+            settings.gemini_api_key = False
+            settings.openai_api_key = False
+
+    def _compute_api_key_hints(self):
+        service = self.env["credit.card.ai.service"]
+        hints = {provider: service._get_api_key_hint(provider) for provider in PROVIDERS}
+        for settings in self:
+            settings.claude_api_key_hint = hints["claude"]
+            settings.gemini_api_key_hint = hints["gemini"]
+            settings.openai_api_key_hint = hints["openai"]
+
+    def _store_api_key(self, provider, value):
+        if value:
+            self._check_manager()
+            self.env["credit.card.ai.service"]._set_api_key(provider, value)
+
+    def _inverse_claude_api_key(self):
+        for settings in self:
+            settings._store_api_key("claude", settings.claude_api_key)
+
+    def _inverse_gemini_api_key(self):
+        for settings in self:
+            settings._store_api_key("gemini", settings.gemini_api_key)
+
+    def _inverse_openai_api_key(self):
+        for settings in self:
+            settings._store_api_key("openai", settings.openai_api_key)
+
+    def action_save(self):
+        self.ensure_one()
+        self._check_manager()
+        params = self.env["ir.config_parameter"].sudo()
+        service = self.env["credit.card.ai.service"]
+        for field_name, key in PARAM_FIELDS.items():
+            value = self[field_name]
+            default = DEFAULTS.get(key, "")
+            params.set_param(service._param_key(key), "" if value in (False, None) else str(value) or default)
+        return {"type": "ir.actions.client", "tag": "reload"}
+
+    def _clear_api_key(self, provider):
+        self._check_manager()
+        self.env["credit.card.ai.service"]._set_api_key(provider, "")
+        return {"type": "ir.actions.client", "tag": "reload"}
+
+    def action_clear_claude_key(self):
+        return self._clear_api_key("claude")
+
+    def action_clear_gemini_key(self):
+        return self._clear_api_key("gemini")
+
+    def action_clear_openai_key(self):
+        return self._clear_api_key("openai")
+
+    def action_open_setup(self):
+        return self.env["ir.actions.actions"]._for_xml_id(
+            "credit_card_management.action_credit_card_setup_wizard"
+        )

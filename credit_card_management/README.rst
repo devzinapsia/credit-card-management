@@ -45,7 +45,7 @@ Configuration
 #. Give the users one of the *Credit cards* access rights: **User** (creates
    and processes statements) or **Administrator** (also banks, brands, cards
    and the automatic setup).
-#. As a system administrator, go to *Credit cards > Settings > Settings*:
+#. As a credit card administrator, go to *Credit cards > Settings > Settings*:
 
    * choose the **AI provider** (Claude, Gemini or OpenAI);
    * check the **model** (defaults: ``claude-sonnet-5-5``,

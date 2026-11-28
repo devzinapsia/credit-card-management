@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 23:57+0000\n"
-"PO-Revision-Date: 2026-11-27 23:57+0000\n"
+"POT-Creation-Date: 2026-11-28 00:43+0000\n"
+"PO-Revision-Date: 2026-11-28 00:43+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -118,8 +118,7 @@ msgid "AI notes"
 msgstr ""
 
 #. module: credit_card_management
-#: model:ir.model.fields,field_description:credit_card_management.field_res_config_settings__credit_card_ai_provider
-#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__ai_provider
 msgid "AI provider"
 msgstr ""
 
@@ -137,12 +136,12 @@ msgid "AI response"
 msgstr ""
 
 #. module: credit_card_management
-#: model:ir.model.fields,field_description:credit_card_management.field_res_config_settings__credit_card_ai_max_retries
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__ai_max_retries
 msgid "AI retries"
 msgstr ""
 
 #. module: credit_card_management
-#: model:ir.model.fields,field_description:credit_card_management.field_res_config_settings__credit_card_ai_timeout
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__ai_timeout
 msgid "AI timeout (seconds)"
 msgstr ""
 
@@ -260,7 +259,6 @@ msgstr ""
 
 #. module: credit_card_management
 #: model:ir.ui.menu,name:credit_card_management.menu_credit_card_setup
-#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
 msgid "Automatic setup"
 msgstr ""
 
@@ -319,11 +317,6 @@ msgstr ""
 #: model:ir.ui.menu,name:credit_card_management.menu_credit_card_banks
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_setup_wizard_view_form
 msgid "Banks"
-msgstr ""
-
-#. module: credit_card_management
-#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
-msgid "Bigger files or longer statements are rejected before being sent."
 msgstr ""
 
 #. module: credit_card_management
@@ -444,22 +437,21 @@ msgstr ""
 
 #. module: credit_card_management
 #: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_ai_log__provider__claude
-#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
 msgid "Claude"
 msgstr ""
 
 #. module: credit_card_management
-#: model:ir.model.fields.selection,name:credit_card_management.selection__res_config_settings__credit_card_ai_provider__claude
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_settings__ai_provider__claude
 msgid "Claude (Anthropic)"
 msgstr ""
 
 #. module: credit_card_management
-#: model:ir.model.fields,field_description:credit_card_management.field_res_config_settings__credit_card_claude_api_key_hint
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__claude_api_key_hint
 msgid "Claude key saved"
 msgstr ""
 
 #. module: credit_card_management
-#: model:ir.model.fields,field_description:credit_card_management.field_res_config_settings__credit_card_claude_model
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__claude_model
 msgid "Claude model"
 msgstr ""
 
@@ -526,11 +518,6 @@ msgid "Confidence"
 msgstr ""
 
 #. module: credit_card_management
-#: model:ir.model,name:credit_card_management.model_res_config_settings
-msgid "Config Settings"
-msgstr ""
-
-#. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_card__selected
 msgid "Configure"
 msgstr ""
@@ -591,6 +578,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_bank__create_uid
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__create_uid
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_card_replace_wizard__create_uid
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__create_uid
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard__create_uid
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_bank__create_uid
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_card__create_uid
@@ -608,6 +596,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_bank__create_date
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__create_date
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_card_replace_wizard__create_date
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__create_date
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard__create_date
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_bank__create_date
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_card__create_date
@@ -624,14 +613,6 @@ msgstr ""
 msgid ""
 "Creates and processes card statements, reviews transactions and closes "
 "statements. No access to the settings."
-msgstr ""
-
-#. module: credit_card_management
-#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
-msgid ""
-"Creates banks, card brands and cards from the credit card journals named "
-"'Tarjeta de crédito - Brand - Bank - Holder (digits)'. You review the "
-"proposal before anything is created."
 msgstr ""
 
 #. module: credit_card_management
@@ -660,6 +641,12 @@ msgid "Credit card issuing bank"
 msgstr ""
 
 #. module: credit_card_management
+#: model:ir.model,name:credit_card_management.model_credit_card_settings
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_settings_view_form
+msgid "Credit card settings"
+msgstr ""
+
+#. module: credit_card_management
 #: model:ir.model,name:credit_card_management.model_credit_card_statement
 msgid "Credit card statement"
 msgstr ""
@@ -682,7 +669,6 @@ msgstr ""
 #. module: credit_card_management
 #: model:ir.ui.menu,name:credit_card_management.menu_credit_card_root
 #: model:res.groups.privilege,name:credit_card_management.res_groups_privilege_credit_card
-#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
 msgid "Credit cards"
 msgstr ""
 
@@ -761,6 +747,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_bank__display_name
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__display_name
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_card_replace_wizard__display_name
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__display_name
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard__display_name
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_bank__display_name
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_card__display_name
@@ -769,7 +756,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_create_wizard__display_name
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__display_name
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__display_name
-#: model:ir.model.fields,field_description:credit_card_management.field_res_config_settings__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -857,22 +843,21 @@ msgstr ""
 
 #. module: credit_card_management
 #: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_ai_log__provider__gemini
-#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
 msgid "Gemini"
 msgstr ""
 
 #. module: credit_card_management
-#: model:ir.model.fields.selection,name:credit_card_management.selection__res_config_settings__credit_card_ai_provider__gemini
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_settings__ai_provider__gemini
 msgid "Gemini (Google)"
 msgstr ""
 
 #. module: credit_card_management
-#: model:ir.model.fields,field_description:credit_card_management.field_res_config_settings__credit_card_gemini_api_key_hint
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__gemini_api_key_hint
 msgid "Gemini key saved"
 msgstr ""
 
 #. module: credit_card_management
-#: model:ir.model.fields,field_description:credit_card_management.field_res_config_settings__credit_card_gemini_model
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__gemini_model
 msgid "Gemini model"
 msgstr ""
 
@@ -917,6 +902,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_bank__id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_card_replace_wizard__id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard__id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_bank__id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_card__id
@@ -925,7 +911,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_create_wizard__id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__id
-#: model:ir.model.fields,field_description:credit_card_management.field_res_config_settings__id
 msgid "ID"
 msgstr ""
 
@@ -1023,6 +1008,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_bank__write_uid
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__write_uid
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_card_replace_wizard__write_uid
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__write_uid
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard__write_uid
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_bank__write_uid
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_card__write_uid
@@ -1040,6 +1026,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_bank__write_date
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__write_date
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_card_replace_wizard__write_date
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__write_date
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard__write_date
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_bank__write_date
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_card__write_date
@@ -1071,11 +1058,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__liability_account_id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_card__liability_account_id
 msgid "Liability account"
-msgstr ""
-
-#. module: credit_card_management
-#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
-msgid "Limits"
 msgstr ""
 
 #. module: credit_card_management
@@ -1115,8 +1097,7 @@ msgid "Lines read"
 msgstr ""
 
 #. module: credit_card_management
-#: model:ir.model.fields,help:credit_card_management.field_res_config_settings__credit_card_ai_min_confidence
-#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_settings__ai_min_confidence
 msgid "Lines read with a lower confidence are flagged for review."
 msgstr ""
 
@@ -1149,12 +1130,12 @@ msgid "Mastercard"
 msgstr ""
 
 #. module: credit_card_management
-#: model:ir.model.fields,field_description:credit_card_management.field_res_config_settings__credit_card_ai_max_pages
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__ai_max_pages
 msgid "Maximum PDF pages"
 msgstr ""
 
 #. module: credit_card_management
-#: model:ir.model.fields,field_description:credit_card_management.field_res_config_settings__credit_card_ai_max_file_mb
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__ai_max_file_mb
 msgid "Maximum PDF size (MB)"
 msgstr ""
 
@@ -1188,28 +1169,8 @@ msgid "Messages"
 msgstr ""
 
 #. module: credit_card_management
-#: model:ir.model.fields,field_description:credit_card_management.field_res_config_settings__credit_card_ai_min_confidence
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__ai_min_confidence
 msgid "Minimum AI confidence"
-msgstr ""
-
-#. module: credit_card_management
-#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
-msgid "Model"
-msgstr ""
-
-#. module: credit_card_management
-#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
-msgid "Model and API key from Google AI Studio."
-msgstr ""
-
-#. module: credit_card_management
-#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
-msgid "Model and API key from the Anthropic console."
-msgstr ""
-
-#. module: credit_card_management
-#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
-msgid "Model and API key from the OpenAI platform."
 msgstr ""
 
 #. module: credit_card_management
@@ -1247,22 +1208,17 @@ msgid "New"
 msgstr ""
 
 #. module: credit_card_management
-#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
-msgid "New API key"
-msgstr ""
-
-#. module: credit_card_management
-#: model:ir.model.fields,field_description:credit_card_management.field_res_config_settings__credit_card_claude_api_key
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__claude_api_key
 msgid "New Claude API key"
 msgstr ""
 
 #. module: credit_card_management
-#: model:ir.model.fields,field_description:credit_card_management.field_res_config_settings__credit_card_gemini_api_key
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__gemini_api_key
 msgid "New Gemini API key"
 msgstr ""
 
 #. module: credit_card_management
-#: model:ir.model.fields,field_description:credit_card_management.field_res_config_settings__credit_card_openai_api_key
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__openai_api_key
 msgid "New OpenAI API key"
 msgstr ""
 
@@ -1423,6 +1379,12 @@ msgstr ""
 
 #. module: credit_card_management
 #. odoo-python
+#: code:addons/credit_card_management/models/credit_card_settings.py:0
+msgid "Only credit card administrators can change these settings."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
 #: code:addons/credit_card_management/wizards/card_replace_wizard.py:0
 msgid "Only credit card administrators can create cards."
 msgstr ""
@@ -1453,18 +1415,17 @@ msgstr ""
 
 #. module: credit_card_management
 #: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_ai_log__provider__openai
-#: model:ir.model.fields.selection,name:credit_card_management.selection__res_config_settings__credit_card_ai_provider__openai
-#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_settings__ai_provider__openai
 msgid "OpenAI"
 msgstr ""
 
 #. module: credit_card_management
-#: model:ir.model.fields,field_description:credit_card_management.field_res_config_settings__credit_card_openai_api_key_hint
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__openai_api_key_hint
 msgid "OpenAI key saved"
 msgstr ""
 
 #. module: credit_card_management
-#: model:ir.model.fields,field_description:credit_card_management.field_res_config_settings__credit_card_openai_model
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__openai_model
 msgid "OpenAI model"
 msgstr ""
 
@@ -1531,7 +1492,7 @@ msgid "Paid with the card journal"
 msgstr ""
 
 #. module: credit_card_management
-#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_settings_view_form
 msgid "Paste a new key to replace the saved one"
 msgstr ""
 
@@ -1709,7 +1670,7 @@ msgid "Related user name for the resource to manage its access."
 msgstr ""
 
 #. module: credit_card_management
-#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_settings_view_form
 msgid "Remove"
 msgstr ""
 
@@ -1742,12 +1703,11 @@ msgstr ""
 
 #. module: credit_card_management
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_form
-#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
 msgid "Review"
 msgstr ""
 
 #. module: credit_card_management
-#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_settings_view_form
 msgid "Run automatic setup"
 msgstr ""
 
@@ -1769,8 +1729,8 @@ msgid "Same digits as %(journals)s: check which journal name is wrong."
 msgstr ""
 
 #. module: credit_card_management
-#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
-msgid "Saved key"
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_settings_view_form
+msgid "Save"
 msgstr ""
 
 #. module: credit_card_management
@@ -1790,7 +1750,7 @@ msgid "Sequence"
 msgstr ""
 
 #. module: credit_card_management
-#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_settings__ai_provider
 msgid ""
 "Service that reads the statement PDFs. The PDF is sent to this third-party "
 "service."
@@ -1865,7 +1825,7 @@ msgid "Statement line"
 msgstr ""
 
 #. module: credit_card_management
-#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_settings_view_form
 msgid "Statement reading with AI"
 msgstr ""
 
@@ -1973,6 +1933,13 @@ msgstr ""
 msgid ""
 "The PDF is sent to the AI service configured in the settings to read its "
 "lines."
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_settings_view_form
+msgid ""
+"The PDF of each statement is sent to the selected AI provider. API keys are stored encrypted\n"
+"                        and are never shown again."
 msgstr ""
 
 #. module: credit_card_management
@@ -2294,11 +2261,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/credit_card_management/models/credit_card_statement.py:0
 msgid "You are not allowed to change the state of credit card statements."
-msgstr ""
-
-#. module: credit_card_management
-#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
-msgid "Zinapsia standard setup"
 msgstr ""
 
 #. module: credit_card_management

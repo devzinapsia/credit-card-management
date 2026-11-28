@@ -6,4 +6,4 @@ from . import credit_card_ai_log
 from . import credit_card_statement
 from . import credit_card_statement_total
 from . import credit_card_transaction
-from . import res_config_settings
+from . import credit_card_settings

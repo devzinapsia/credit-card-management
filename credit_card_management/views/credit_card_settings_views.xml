@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="credit_card_settings_view_form" model="ir.ui.view">
+        <field name="name">credit.card.settings.form</field>
+        <field name="model">credit.card.settings</field>
+        <field name="arch" type="xml">
+            <form string="Credit card settings">
+                <header>
+                    <button name="action_save" type="object" string="Save" class="btn-primary"/>
+                    <button name="action_open_setup" type="object" string="Run automatic setup"/>
+                </header>
+                <sheet>
+                    <group string="Statement reading with AI" name="ai">
+                        <group>
+                            <field name="ai_provider"/>
+                            <field name="claude_model" invisible="ai_provider != 'claude'" required="ai_provider == 'claude'"/>
+                            <field name="claude_api_key" password="True" invisible="ai_provider != 'claude'"
+                                   placeholder="Paste a new key to replace the saved one"/>
+                            <label for="claude_api_key_hint" invisible="ai_provider != 'claude' or not claude_api_key_hint"/>
+                            <div class="o_row" invisible="ai_provider != 'claude' or not claude_api_key_hint">
+                                <field name="claude_api_key_hint" nolabel="1"/>
+                                <button name="action_clear_claude_key" type="object" string="Remove" class="btn-link"/>
+                            </div>
+                            <field name="gemini_model" invisible="ai_provider != 'gemini'" required="ai_provider == 'gemini'"/>
+                            <field name="gemini_api_key" password="True" invisible="ai_provider != 'gemini'"
+                                   placeholder="Paste a new key to replace the saved one"/>
+                            <label for="gemini_api_key_hint" invisible="ai_provider != 'gemini' or not gemini_api_key_hint"/>
+                            <div class="o_row" invisible="ai_provider != 'gemini' or not gemini_api_key_hint">
+                                <field name="gemini_api_key_hint" nolabel="1"/>
+                                <button name="action_clear_gemini_key" type="object" string="Remove" class="btn-link"/>
+                            </div>
+                            <field name="openai_model" invisible="ai_provider != 'openai'" required="ai_provider == 'openai'"/>
+                            <field name="openai_api_key" password="True" invisible="ai_provider != 'openai'"
+                                   placeholder="Paste a new key to replace the saved one"/>
+                            <label for="openai_api_key_hint" invisible="ai_provider != 'openai' or not openai_api_key_hint"/>
+                            <div class="o_row" invisible="ai_provider != 'openai' or not openai_api_key_hint">
+                                <field name="openai_api_key_hint" nolabel="1"/>
+                                <button name="action_clear_openai_key" type="object" string="Remove" class="btn-link"/>
+                            </div>
+                        </group>
+                        <group>
+                            <field name="ai_max_file_mb"/>
+                            <field name="ai_max_pages"/>
+                            <field name="ai_timeout"/>
+                            <field name="ai_max_retries"/>
+                            <field name="ai_min_confidence"/>
+                        </group>
+                    </group>
+                    <div class="text-muted">
+                        The PDF of each statement is sent to the selected AI provider. API keys are stored encrypted
+                        and are never shown again.
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_credit_card_settings" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">credit.card.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+</odoo>

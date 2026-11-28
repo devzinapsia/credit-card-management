@@ -15,3 +15,4 @@ access_credit_card_card_replace_wizard_manager,credit.card.card.replace.wizard m
 access_credit_card_setup_wizard_manager,credit.card.setup.wizard manager,model_credit_card_setup_wizard,group_credit_card_manager,1,1,1,1
 access_credit_card_setup_wizard_bank_manager,credit.card.setup.wizard.bank manager,model_credit_card_setup_wizard_bank,group_credit_card_manager,1,1,1,1
 access_credit_card_setup_wizard_card_manager,credit.card.setup.wizard.card manager,model_credit_card_setup_wizard_card,group_credit_card_manager,1,1,1,1
+access_credit_card_settings_manager,credit.card.settings manager,model_credit_card_settings,group_credit_card_manager,1,1,1,1
