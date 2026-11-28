@@ -1,0 +1,109 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* credit_card_management_documents
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-28 11:40+0000\n"
+"PO-Revision-Date: 2026-11-28 11:40+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: credit_card_management_documents
+#: model:ir.model,name:credit_card_management_documents.model_res_company
+msgid "Companies"
+msgstr ""
+
+#. module: credit_card_management_documents
+#: model:ir.model,name:credit_card_management_documents.model_credit_card_bank
+msgid "Credit card issuing bank"
+msgstr ""
+
+#. module: credit_card_management_documents
+#: model:ir.model,name:credit_card_management_documents.model_credit_card_settings
+msgid "Credit card settings"
+msgstr ""
+
+#. module: credit_card_management_documents
+#: model:ir.model,name:credit_card_management_documents.model_credit_card_statement
+msgid "Credit card statement"
+msgstr ""
+
+#. module: credit_card_management_documents
+#: model:ir.model.fields,field_description:credit_card_management_documents.field_res_company__credit_card_documents_folder_id
+msgid "Credit card statements folder"
+msgstr ""
+
+#. module: credit_card_management_documents
+#. odoo-python
+#: code:addons/credit_card_management_documents/models/res_company.py:0
+msgid "Credit cards"
+msgstr ""
+
+#. module: credit_card_management_documents
+#: model:ir.model.fields,field_description:credit_card_management_documents.field_credit_card_bank__display_name
+#: model:ir.model.fields,field_description:credit_card_management_documents.field_credit_card_settings__display_name
+#: model:ir.model.fields,field_description:credit_card_management_documents.field_credit_card_statement__display_name
+#: model:ir.model.fields,field_description:credit_card_management_documents.field_res_company__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: credit_card_management_documents
+#. odoo-python
+#: code:addons/credit_card_management_documents/models/credit_card_settings.py:0
+#: model_terms:ir.ui.view,arch_db:credit_card_management_documents.credit_card_settings_view_form
+msgid "Documents"
+msgstr ""
+
+#. module: credit_card_management_documents
+#: model:ir.model.fields,field_description:credit_card_management_documents.field_credit_card_bank__documents_folder_id
+msgid "Documents folder"
+msgstr ""
+
+#. module: credit_card_management_documents
+#: model:ir.model.fields,help:credit_card_management_documents.field_credit_card_settings__documents_folder_id
+#: model:ir.model.fields,help:credit_card_management_documents.field_res_company__credit_card_documents_folder_id
+msgid "Documents folder of the card statements. Created automatically."
+msgstr ""
+
+#. module: credit_card_management_documents
+#: model:ir.model.fields,field_description:credit_card_management_documents.field_credit_card_bank__id
+#: model:ir.model.fields,field_description:credit_card_management_documents.field_credit_card_settings__id
+#: model:ir.model.fields,field_description:credit_card_management_documents.field_credit_card_statement__id
+#: model:ir.model.fields,field_description:credit_card_management_documents.field_res_company__id
+msgid "ID"
+msgstr ""
+
+#. module: credit_card_management_documents
+#: model:ir.model.fields,field_description:credit_card_management_documents.field_credit_card_settings__documents_folder_id
+msgid "Statements folder"
+msgstr ""
+
+#. module: credit_card_management_documents
+#: model:ir.model.fields,help:credit_card_management_documents.field_credit_card_bank__documents_folder_id
+msgid "Subfolder of the card statements of this bank. Created automatically."
+msgstr ""
+
+#. module: credit_card_management_documents
+#: model_terms:ir.ui.view,arch_db:credit_card_management_documents.credit_card_settings_view_form
+msgid ""
+"The PDF of each statement is also stored in Documents, in a folder per bank. Only the credit card\n"
+"                        users can see it, because it lists the purchases of every cardholder."
+msgstr ""
+
+#. module: credit_card_management_documents
+#. odoo-python
+#: code:addons/credit_card_management_documents/models/credit_card_settings.py:0
+msgid "The members of the card statements folder were updated."
+msgstr ""
+
+#. module: credit_card_management_documents
+#: model_terms:ir.ui.view,arch_db:credit_card_management_documents.credit_card_settings_view_form
+msgid "Update folder members"
+msgstr ""
