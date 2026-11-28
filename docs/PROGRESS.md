@@ -3,9 +3,13 @@
 Última actualización: 2026-11-27. Rama: `19.0`.
 
 ## Dónde estamos
-Fase 1 terminada y commiteada (`4d0cc96 [ADD] credit_card_management: read
-card statements with AI`), sin push. Pendientes antes de la fase 2: D-T21
-(acceso a Ajustes) y las preguntas de la fase 2 (D-02, D-03, D-04, D-16).
+El usuario autorizó (2026-11-28) avanzar con las fases 2 a 5 y commitear sin
+pedir permiso, sin push. Las definiciones abiertas se implementan como
+parámetros apagados o ganchos aislados (ver DECISIONS).
+- Fase 1: `4d0cc96`. Ajustes del módulo para su administrador: `ef5f124`.
+- Fase 2 (comprobantes y pagos): `55a0c70`, 19.0.1.1.0, 63 tests en verde,
+  ciclo en pi_ccm OK.
+- En curso: fase 3.
 
 ## Entorno local (esta máquina)
 - Rutas: `~/.claude/local-paths.env` (todas las claves presentes).
@@ -29,9 +33,12 @@ card statements with AI`), sin push. Pendientes antes de la fase 2: D-T21
   en `pi_ccm`. La suite completa corre limpia en `ccm_test`.
   El dominio original de la regla está en `pi_ccm_20261127/ir_rule_102_original_domain.txt`
   (se probó cambiarlo y se restauró).
-- Traducciones: `pi_ccm_20261127/i18n_tools/` (`tr_es.py` con todas las cadenas,
-  `build_po.py` genera `es.po` y `es_AR.po` desde el `.pot` exportado con
-  `odoo-bin i18n export -c <ccm_test.conf> -d ccm_test -l pot -o <pot> credit_card_management`).
+- Herramientas en `pi_ccm_20261127/`:
+  - `i18n_tools/regen.sh`: exporta el `.pot` desde `ccm_test` (hay que hacer `-u` antes) y
+    regenera `es.po`/`es_AR.po`; lista las cadenas sin traducir.
+  - `i18n_tools/add_tr.py < dict`: agrega traducciones a `tr_es.py`.
+  - `i18n_tools/build_readme.py <módulo> <título>`: arma `README.rst` desde `readme/*.rst`.
+  - `cycle.sh [módulo]`: ciclo instalar / verificar / desinstalar / reinstalar en `pi_ccm`.
 
 ## Hecho (fase 1)
 - Módulo `credit_card_management` 19.0.1.0.0: bancos → marcas → tarjetas

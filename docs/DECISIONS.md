@@ -10,9 +10,9 @@ gancho aislado con un valor por defecto documentado.
 | N.º | Tema | Estado | Fase | Valor por defecto / gancho | Notas |
 |---|---|---|---|---|---|
 | D-01 | Identificación de tarjeta | Decidida parcialmente (2026-11-27, usuario) | 1 | `_match_card_account()`: últimos dígitos (3–4, por sufijo) dentro de la marca; desempate por nombre del titular. Si los dígitos no coinciden pero el titular sí coincide con una tarjeta de la marca → se propone **tarjeta reemplazada** y el usuario autoriza crear un diario nuevo (asistente). Sin coincidencia → tarjeta vacía + revisión. | Reemplazo por extravío, hurto o renovación. Tarjetas adicionales: siguen abiertas. |
-| D-02 | Registro de consumos (¿se crea el comprobante si no existe?) | Abierta | 2 | No se crea ningún comprobante. | Knowledge: hoy se cargan a mano y se pagan con el diario de la tarjeta. |
-| D-03 | Canal de comprobantes del empleado | Abierta | 2 | Ninguno. | `hr_expense` no está en pi; `documents` sí. |
-| D-04 | Pago automático | Abierta | 2 | Parámetro apagado. | |
+| D-02 | Registro de consumos (¿se crea el comprobante si no existe?) | Abierta | 2 | No se crea ningún comprobante: el módulo solo busca y vincula los existentes. | Knowledge: hoy se cargan a mano y se pagan con el diario de la tarjeta. |
+| D-03 | Canal de comprobantes del empleado | Abierta | 2/3 | Fase 2: pedido por correo. Fase 3: el titular puede responder y adjuntar en el consumo (chatter). | `hr_expense` no está en pi; `documents` sí. |
+| D-04 | Pago automático | Abierta | 2 | Parámetro "Permitir generar pagos" apagado por defecto. Cuando se enciende: solo administradores, solo con un botón explícito, solo si el comprobante vinculado está publicado, sin pagos, en la misma moneda y con residual = consumo ± tolerancia. El pago se vincula al consumo. | |
 | D-05 | Diario de tarjeta / pasivo | Decidida (2026-11-27, usuario: circuito knowledge como base) | 2 | Un diario `credit` por tarjeta física; cuenta pasivo por banco+marca. | Así está en pi (41 diarios). |
 | D-06 | Deuda del empleado por no autorizado | Abierta | 3 | Gancho, sin documento. | |
 | D-07 | Cuotas | Abierta | 4 | Se guardan cuota N de M y se marca revisión si falta antecedente. | |
@@ -24,7 +24,7 @@ gancho aislado con un valor por defecto documentado.
 | D-13 | Débitos automáticos | Abierta | 5 | `line_type` permite marcarlos; sin lógica. | |
 | D-14 | Formatos bancarios | Decidida (2026-11-27) | 1 | Prompt general + instrucciones por marca. Primeros formatos: BBVA Visa, Credicoop Cabal, Credicoop Visa, Galicia Visa. | PDFs de ejemplo en `docs/pdfsextractos/` (fuera de git). Los tests usan datos sintéticos. |
 | D-15 | Volumen y frecuencia | Abierta | 1 (costos) | Límites de tamaño y páginas en Ajustes. | |
-| D-16 | Correo de pedido de comprobantes | Abierta | 2 | Envío apagado por defecto. | |
+| D-16 | Correo de pedido de comprobantes | Abierta | 2 | Botón "Pedir comprobantes" (en proceso). Envío automático al iniciar el proceso apagado por defecto. Remitente: el de la compañía; destinatario: contacto laboral del empleado; plazo configurable (5 días). Sin copia (pendiente). | |
 | D-17 | Cierre con pendientes / excepciones | Decidida para fase 1 (2026-11-27, usuario P7) | 1 / 4 | `_check_can_close()`: lectura terminada sin error y todos los consumos con tarjeta identificada. Reglas de fase 4 se agregan en el mismo gancho. | |
 | D-18 | Monedas e impuestos | Abierta | 4 | — | |
 
@@ -55,12 +55,15 @@ gancho aislado con un valor por defecto documentado.
 | D-T11 | Período: fecha desde / hasta. Vencimiento obligatorio en el asistente. | Decidida (usuario P4, P12) | 2026-11-27 |
 | D-T12 | Tolerancia de totales configurable por banco (por defecto 0,01). | Decidida (usuario P11) | 2026-11-27 |
 | D-T13 | Configuración automática "estándar Zinapsia": lee los diarios `credit` con nombre "Tarjeta de crédito - Marca - Banco - Titular (dígitos)", propone bancos, marcas, tarjetas, empleado, proveedor del banco y diario bancario; el usuario revisa antes de confirmar. Es idempotente. | Decidida (usuario P13) | 2026-11-27 |
-| D-T14 | Aplicación propia con Tablero, Resúmenes, Consumos y Ajustes. La página de Ajustes (claves de IA) es solo para administradores del sistema; bancos, marcas y tarjetas los gestiona el Administrador del módulo. | Decidida (usuario P5) | 2026-11-27 |
+| D-T14 | Aplicación propia con Tablero, Nuevo resumen, Resúmenes, Consumos y Ajustes (formulario propio, ver D-T21). | Decidida (usuario P5) | 2026-11-27 |
 | D-T15 | Al desinstalar, un `uninstall_hook` borra los parámetros `credit_card_management.*`, incluida la clave encriptada. | Decidida | 2026-11-27 |
 | D-T16 | Los problemas que detecta la lectura van a "Problemas detectados" (`ai_review_reason`, de la IA, se recalcula en cada lectura); las "Observaciones" (`review_reason`) son solo del usuario y ninguna lectura las toca. Una relectura vuelve a marcar "a revisar" solo si cambió un dato material de la línea (fecha, comercio, importe, moneda, tipo, cuota, dígitos). | Decidida | 2026-11-27 |
 | D-T17 | Un timeout del proveedor no se reintenta (la llamada pudo haberse cobrado). Una lectura que queda "Leyendo" más de 60 minutos pasa a error, sin reenviar el PDF. | Decidida | 2026-11-27 |
 | D-T18 | Regla de registro "el titular ve solo sus consumos" y grupo Aprobador: no implementados en la fase 1 (P6: solo Administrador y Usuario). Se hacen en la fase 3 (autorización). | Decidida (usuario) | 2026-11-27 |
 | D-T19 | Clave estable de cada consumo: dígitos + fecha + importe + moneda + ordinal. El texto del comercio no forma parte de la clave (la IA puede escribirlo distinto en cada lectura); un cambio de texto actualiza la línea. | Decidida | 2026-11-27 |
 | D-T20 | El número del resumen queda fijo cuando sale de borrador: un cambio posterior del banco (código, nueva marca) no renombra resúmenes en proceso o terminados. | Decidida | 2026-11-27 |
-| D-T21 | Acceso a Ajustes: la página de Ajustes (proveedor, modelo, límites y clave) es solo para administradores del sistema, porque la credencial debe serlo. En P6 el usuario pidió que el Administrador del módulo maneje "todo y ajustes". Alternativa: proveedor, modelo y límites editables por el Administrador del módulo, y la clave solo por el administrador del sistema. | Abierta (pregunta al usuario) | 2026-11-27 |
+| D-T21 | El Administrador del módulo maneja todos los ajustes, clave de IA incluida (decisión del usuario, sobre la regla general del CLAUDE.md). Formulario de ajustes propio (`credit.card.settings`), para no darle acceso a los ajustes de las demás apps. La clave sigue encriptada y nunca vuelve al navegador. | Decidida (usuario) | 2026-11-28 |
+| D-P2-01 | Búsqueda de comprobante: 1) pagos del diario de la tarjeta por importe (± tolerancia) y fecha (± ventana) → su factura; 2) facturas/recibos de proveedor publicados por importe y fecha; varias coincidencias se acotan por el nombre del comercio vs. proveedor. Un comprobante o pago ya usado por otro consumo no se vuelve a proponer. Valores por defecto: ventana 7 días, tolerancia 0,01, vinculación automática encendida. | Propuesta (a validar) | 2026-11-28 |
+| D-P2-02 | Las cuotas no se buscan en la fase 2 (el comprobante es por el total de la compra): se resuelven en la fase 4 contra la compra original. | Decidida | 2026-11-28 |
+| D-P2-03 | Verificado en pi (en seco): un pago real con diario de tarjeta encuentra su factura y queda "pagado con el diario de la tarjeta"; varios pagos iguales el mismo día quedan "a revisar" con las candidatas. | Hecho | 2026-11-28 |
 
