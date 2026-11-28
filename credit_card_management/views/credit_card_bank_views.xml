@@ -56,6 +56,8 @@
                                            invisible="not create_closing_documents" options="{'no_create': True}"/>
                                     <field name="taxes_account_id" invisible="not create_closing_documents"
                                            options="{'no_create': True}"/>
+                                    <field name="charges_tax_id" invisible="not create_closing_documents"
+                                           options="{'no_create': True}"/>
                                 </group>
                                 <group string="Payment">
                                     <field name="payment_grouping"/>
@@ -67,6 +69,7 @@
                                     <field name="keyword"/>
                                     <field name="line_type"/>
                                     <field name="account_id" options="{'no_create': True}"/>
+                                    <field name="tax_id" optional="show" options="{'no_create': True}"/>
                                 </list>
                             </field>
                         </page>

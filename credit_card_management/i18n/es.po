@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 10:42+0000\n"
-"PO-Revision-Date: 2026-11-28 10:42+0000\n"
+"POT-Creation-Date: 2026-11-28 10:46+0000\n"
+"PO-Revision-Date: 2026-11-28 10:46+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -1175,6 +1175,11 @@ msgstr "Decidido por"
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__authorization_date
 msgid "Decided on"
 msgstr "Decidido el"
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_bank__charges_tax_id
+msgid "Default tax of charge lines"
+msgstr "Impuesto por defecto de las líneas de gastos"
 
 #. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_bank__taxes_account_id
@@ -2693,6 +2698,11 @@ msgid "Replaces card"
 msgstr "Reemplaza a la tarjeta"
 
 #. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_charge_rule__tax_id
+msgid "Replaces the default tax of the bank for the lines of this rule."
+msgstr "Reemplaza el impuesto por defecto del banco en las líneas de esta regla."
+
+#. module: credit_card_management
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
 msgid "Reprocess"
 msgstr "Reprocesar"
@@ -3007,10 +3017,20 @@ msgid "Sum of lines"
 msgstr "Suma de líneas"
 
 #. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_charge_rule__tax_id
 #: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_charge_rule__line_type__tax
 #: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_transaction__line_type__tax
 msgid "Tax"
 msgstr "Impuesto"
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_bank__charges_tax_id
+msgid ""
+"Tax put on each line of the charges document, e.g. a 0% 'VAT not applicable'"
+" tax when the localization requires a VAT tax per line. Amounts are booked "
+"as printed on the statement, so use a 0% tax unless accounting decides "
+"otherwise (D-18)."
+msgstr "Impuesto que se pone en cada línea del documento de gastos, por ejemplo un impuesto de 0 % 'IVA no corresponde' cuando la localización exige un IVA por línea. Los importes se registran tal como figuran en el resumen: use un impuesto de 0 % salvo que Contabilidad decida otra cosa (D-18)."
 
 #. module: credit_card_management
 #: model:ir.model.fields,help:credit_card_management.field_credit_card_charge_rule__keyword

@@ -150,6 +150,22 @@ class TestClosing(CreditCardCommon):
         statement.action_create_closing_documents()
         self.assertEqual(statement.closing_move_ids, moves)
 
+    def test_charge_lines_taxes(self):
+        zero = self.env["account.tax"].create({
+            "name": "VAT not applicable", "amount": 0.0, "type_tax_use": "purchase",
+        })
+        other = self.env["account.tax"].create({
+            "name": "Exempt", "amount": 0.0, "type_tax_use": "purchase",
+        })
+        self.bank.charges_tax_id = zero
+        self.bank.charge_rule_ids.tax_id = other
+        statement = self._done_statement()
+        charges = statement.closing_move_ids.filtered(lambda m: m.credit_card_document_kind == "charges")
+        vat_line = charges.invoice_line_ids.filtered(lambda l: "IVA" in l.name)
+        self.assertEqual(vat_line.tax_ids, other)
+        self.assertEqual((charges.invoice_line_ids - vat_line).tax_ids, zero)
+        self.assertEqual(charges.amount_total, 121.0, "amounts are booked as printed")
+
     def test_statement_payment_per_currency(self):
         statement = self._done_statement()
         with self.assertRaises(UserError):

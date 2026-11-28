@@ -53,6 +53,13 @@ class CreditCardBank(models.Model):
         "account.account", string="Default taxes account",
         help="Account of the taxes and perceptions that no rule recognizes.",
     )
+    charges_tax_id = fields.Many2one(
+        "account.tax", string="Default tax of charge lines",
+        domain="[('type_tax_use', '=', 'purchase'), ('company_id', '=', company_id)]",
+        help="Tax put on each line of the charges document, e.g. a 0% 'VAT not applicable' tax when the "
+             "localization requires a VAT tax per line. Amounts are booked as printed on the statement, so use "
+             "a 0% tax unless accounting decides otherwise (D-18).",
+    )
     charge_rule_ids = fields.One2many("credit.card.charge.rule", "bank_id", string="Charge rules")
     payment_grouping = fields.Selection(
         [("none", "Do not register"), ("per_currency", "One payment per currency")],
@@ -80,6 +87,11 @@ class CreditCardChargeRule(models.Model):
         string="Applies to", default="any", required=True,
     )
     account_id = fields.Many2one("account.account", required=True)
+    tax_id = fields.Many2one(
+        "account.tax", string="Tax",
+        domain="[('type_tax_use', '=', 'purchase'), ('company_id', '=', company_id)]",
+        help="Replaces the default tax of the bank for the lines of this rule.",
+    )
 
     def _matches(self, line):
         self.ensure_one()
@@ -204,15 +216,24 @@ class CreditCardStatement(models.Model):
         types = CONSUMPTION_TYPES if kind == "consumption" else CHARGE_TYPES
         return self.transaction_ids.filtered(lambda l: l.in_last_reading and l.line_type in types)
 
+    def _charge_rule(self, line):
+        self.ensure_one()
+        return self.bank_id.charge_rule_ids.filtered(lambda r: r._matches(line))[:1]
+
     def _charge_account(self, line):
         self.ensure_one()
         bank = self.bank_id
-        rule = bank.charge_rule_ids.filtered(lambda r: r._matches(line))[:1]
+        rule = self._charge_rule(line)
         if rule:
             return rule.account_id
         if line.line_type == "tax":
             return bank.taxes_account_id or bank.charges_account_id
         return bank.charges_account_id
+
+    def _charge_taxes(self, line):
+        """Hook: taxes of a charge line (D-18: tax treatment still open)."""
+        self.ensure_one()
+        return self._charge_rule(line).tax_id or self.bank_id.charges_tax_id
 
     def _prepare_closing_document_vals(self, kind, currency, lines):
         """Hook: values of one closing document (bridges add fiscal data)."""
@@ -239,7 +260,7 @@ class CreditCardStatement(models.Model):
                 "account_id": self._charge_account(line).id,
                 "quantity": 1,
                 "price_unit": sign * line.amount,
-                "tax_ids": [Command.clear()],
+                "tax_ids": [Command.set(self._charge_taxes(line).ids)],
             }) for line in lines]
             journal = bank.charges_journal_id
             ref = _("%(brand)s charges and taxes in %(currency)s - %(statement)s",
