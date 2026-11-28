@@ -32,6 +32,14 @@ Manages the corporate credit card statements of the company.
   only when the setting allows it.
 * Voucher requests: each cardholder can receive an email with the
   transactions still waiting for a voucher.
+* Authorization: each purchase is authorized or not by the approvers of the
+  card (by default the user of the cardholder's manager) or by the credit
+  card users, with user, date and reason recorded. A not authorized purchase
+  can create the employee receivable as a journal entry (when configured),
+  which is reversed, never edited, if the decision changes.
+* Self-service: cardholders see only their own transactions and can answer
+  voucher requests with the voucher attached; approvers see the cards they
+  approve.
 * Statement states: Draft, In process and Done. A done statement is read only.
 
 **Privacy notice:** to read a statement, its PDF is sent to the third-party

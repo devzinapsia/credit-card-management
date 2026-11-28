@@ -1,6 +1,9 @@
 #. Give the users one of the *Credit cards* access rights: **User** (creates
-   and processes statements) or **Administrator** (also banks, brands, cards
-   and the automatic setup).
+   and processes statements) or **Administrator** (also banks, brands, cards,
+   settings and the automatic setup). Employees who hold a card get
+   *Credit card holders* **Cardholder**; the people who authorize purchases
+   get **Approver** and are set as approvers of the cards (by default the
+   user of the cardholder's manager).
 #. As a credit card administrator, go to *Credit cards > Settings > Settings*:
 
    * choose the **AI provider** (Claude, Gemini or OpenAI);
@@ -16,7 +19,11 @@
    * vouchers and payments: date window and amount tolerance of the voucher
      search, automatic linking, voucher requests when a statement starts
      its process, deadline of the requests and whether missing payments can
-     be generated (disabled by default).
+     be generated (disabled by default);
+   * authorization: whether a statement can only be done once every purchase
+     is authorized or not, and what to do with the not authorized ones (only
+     report, or a journal entry with the employee receivable and recovery
+     accounts, in draft or posted).
 
 #. Run *Settings > Automatic setup*. It reads the credit card journals named
    ``Tarjeta de crédito - Brand - Bank - Holder (digits)`` and proposes the

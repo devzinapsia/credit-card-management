@@ -7,4 +7,5 @@ from . import credit_card_statement
 from . import credit_card_statement_total
 from . import credit_card_transaction
 from . import credit_card_voucher
+from . import credit_card_authorization
 from . import credit_card_settings

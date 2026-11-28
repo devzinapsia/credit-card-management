@@ -47,6 +47,11 @@
                             groups="credit_card_management.group_credit_card_manager"
                             invisible="state != 'in_process' or not payment_generation_enabled"
                             confirm="Missing payments of the linked vouchers will be created with the card journals. Continue?"/>
+                    <button name="action_authorize_pending" type="object" string="Authorize pending"
+                            invisible="state != 'in_process' or not authorization_pending_count"
+                            confirm="Every transaction waiting for authorization will be authorized. Continue?"/>
+                    <button name="action_create_employee_debts" type="object" string="Create employee debts"
+                            invisible="state != 'in_process' or not not_authorized_count or employee_debt_count == not_authorized_count"/>
                     <button name="action_done" type="object" string="Mark as done" class="btn-primary"
                             invisible="state != 'in_process'"
                             confirm="A done statement can no longer be changed. Continue?"/>
@@ -79,6 +84,15 @@
                             <field name="wrong_journal_count" widget="statinfo" string="Wrong journal"/>
                         </button>
                         <field name="payment_generation_enabled" invisible="1"/>
+                        <button name="action_open_transactions" type="object" class="oe_stat_button" icon="fa-hourglass-half"
+                                invisible="not authorization_pending_count" context="{'search_default_authorization_pending': 1}">
+                            <field name="authorization_pending_count" widget="statinfo" string="To authorize"/>
+                        </button>
+                        <button name="action_open_employee_debts" type="object" class="oe_stat_button" icon="fa-user-times"
+                                invisible="not employee_debt_count">
+                            <field name="employee_debt_count" widget="statinfo" string="Employee debts"/>
+                        </button>
+                        <field name="not_authorized_count" invisible="1"/>
                         <button name="action_open_ai_logs" type="object" class="oe_stat_button" icon="fa-history">
                             <field name="ai_log_count" widget="statinfo" string="AI readings"/>
                         </button>

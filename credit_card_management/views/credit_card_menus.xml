@@ -2,18 +2,23 @@
 <odoo>
     <menuitem id="menu_credit_card_root" name="Credit cards" sequence="65"
               web_icon="credit_card_management,static/description/icon.png"
-              groups="group_credit_card_user"/>
+              groups="group_credit_card_user,group_credit_card_cardholder"/>
 
     <menuitem id="menu_credit_card_dashboard" name="Dashboard" parent="menu_credit_card_root" sequence="1"
-              action="action_credit_card_dashboard"/>
+              action="action_credit_card_dashboard" groups="group_credit_card_user"/>
+    <menuitem id="menu_credit_card_my_transactions" name="My transactions" parent="menu_credit_card_root" sequence="2"
+              action="action_credit_card_my_transactions" groups="group_credit_card_cardholder"/>
+    <menuitem id="menu_credit_card_to_authorize" name="To authorize" parent="menu_credit_card_root" sequence="3"
+              action="action_credit_card_to_authorize" groups="group_credit_card_approver"/>
     <menuitem id="menu_credit_card_new_statement" name="New statement" parent="menu_credit_card_root" sequence="5"
-              action="action_credit_card_statement_create_wizard"/>
+              action="action_credit_card_statement_create_wizard" groups="group_credit_card_user"/>
     <menuitem id="menu_credit_card_statements" name="Statements" parent="menu_credit_card_root" sequence="10"
-              action="action_credit_card_statement"/>
+              action="action_credit_card_statement" groups="group_credit_card_user"/>
     <menuitem id="menu_credit_card_transactions" name="Transactions" parent="menu_credit_card_root" sequence="20"
-              action="action_credit_card_transaction"/>
+              action="action_credit_card_transaction" groups="group_credit_card_user"/>
 
-    <menuitem id="menu_credit_card_config" name="Settings" parent="menu_credit_card_root" sequence="90"/>
+    <menuitem id="menu_credit_card_config" name="Settings" parent="menu_credit_card_root" sequence="90"
+              groups="group_credit_card_user"/>
     <menuitem id="menu_credit_card_settings" name="Settings" parent="menu_credit_card_config" sequence="1"
               action="action_credit_card_settings" groups="group_credit_card_manager"/>
     <menuitem id="menu_credit_card_setup" name="Automatic setup" parent="menu_credit_card_config" sequence="5"

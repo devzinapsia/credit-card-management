@@ -20,6 +20,10 @@
 #. In process, **Request vouchers** emails each cardholder the transactions
    without voucher, and **Generate payments** (administrators, when enabled)
    pays the linked vouchers with the card journal.
+#. Approvers use *To authorize*; credit card users can also authorize from
+   the statement (**Authorize pending**). **Not authorized** asks for the
+   reason; **Create employee debts** creates the receivable entries.
+   Cardholders follow their purchases in *My transactions*.
 #. Click **Start process** to move the statement to **In process**, and
    **Mark as done** once every line has its card identified. A done
    statement can no longer be changed.

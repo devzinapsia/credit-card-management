@@ -58,6 +58,19 @@
                             <field name="payment_generation"/>
                         </group>
                     </group>
+                    <group string="Authorization and employee debt" name="authorization">
+                        <group>
+                            <field name="close_requires_authorization"/>
+                            <field name="debt_mode"/>
+                            <field name="debt_auto_post" invisible="debt_mode != 'entry'"/>
+                        </group>
+                        <group invisible="debt_mode != 'entry'">
+                            <field name="company_id" invisible="1"/>
+                            <field name="debt_journal_id" required="debt_mode == 'entry'" options="{'no_create': True}"/>
+                            <field name="debt_account_id" required="debt_mode == 'entry'" options="{'no_create': True}"/>
+                            <field name="recovery_account_id" required="debt_mode == 'entry'" options="{'no_create': True}"/>
+                        </group>
+                    </group>
                     <div class="text-muted">
                         The PDF of each statement is sent to the selected AI provider. API keys are stored encrypted
                         and are never shown again.

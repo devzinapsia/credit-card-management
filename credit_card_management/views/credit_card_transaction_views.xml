@@ -44,6 +44,10 @@
                         invisible="card_account_id or not extracted_card_digits or statement_state == 'done'"/>
                 <button name="action_mark_reviewed" type="object" icon="fa-check" title="Mark as reviewed"
                         invisible="not needs_review or statement_state == 'done'"/>
+                <button name="action_authorize" type="object" icon="fa-thumbs-up" title="Authorize"
+                        invisible="authorization_state == 'authorized' or statement_state == 'done' or line_type not in ('purchase', 'installment', 'refund')"/>
+                <button name="action_not_authorize" type="object" icon="fa-thumbs-down" title="Not authorized"
+                        invisible="authorization_state == 'not_authorized' or statement_state == 'done' or line_type not in ('purchase', 'installment', 'refund')"/>
             </list>
         </field>
     </record>
@@ -59,6 +63,15 @@
                             invisible="card_account_id or not extracted_card_digits or statement_state == 'done'"/>
                     <button name="action_mark_reviewed" type="object" string="Mark as reviewed"
                             invisible="not needs_review or statement_state == 'done'"/>
+                    <button name="action_authorize" type="object" string="Authorize" class="btn-primary"
+                            invisible="authorization_state == 'authorized' or statement_state == 'done' or line_type not in ('purchase', 'installment', 'refund')"/>
+                    <button name="action_not_authorize" type="object" string="Not authorized"
+                            invisible="authorization_state == 'not_authorized' or statement_state == 'done' or line_type not in ('purchase', 'installment', 'refund')"/>
+                    <button name="action_reset_authorization" type="object" string="Authorization pending"
+                            invisible="authorization_state == 'pending' or statement_state == 'done'"/>
+                    <button name="action_create_employee_debt" type="object" string="Create employee debt"
+                            groups="credit_card_management.group_credit_card_user"
+                            invisible="authorization_state != 'not_authorized' or employee_debt_move_id or statement_state == 'done'"/>
                 </header>
                 <sheet>
                     <div class="oe_title">
@@ -99,7 +112,15 @@
                             <field name="control_message" invisible="not control_message"/>
                             <field name="voucher_request_count" invisible="not voucher_request_count"/>
                             <field name="voucher_request_date" invisible="not voucher_request_count"/>
+                        </group>
+                        <group string="Authorization">
                             <field name="authorization_state"/>
+                            <field name="authorization_user_id" invisible="not authorization_user_id"/>
+                            <field name="authorization_date" invisible="not authorization_user_id"/>
+                            <field name="authorization_note" invisible="not authorization_note"/>
+                            <field name="approver_user_ids" widget="many2many_tags"/>
+                            <field name="employee_debt_move_id" invisible="not employee_debt_move_id"/>
+                            <field name="employee_debt_reversal_id" invisible="not employee_debt_reversal_id"/>
                         </group>
                         <group string="Review">
                             <field name="needs_review" readonly="statement_state == 'done'"/>
@@ -176,6 +197,110 @@
         <field name="help" type="html">
             <p class="o_view_nocontent_empty_folder">No transactions yet</p>
             <p>Transactions are created by reading a statement PDF.</p>
+        </field>
+    </record>
+    <!-- Cardholders and approvers: no accounting data (they have no access to it) -->
+    <record id="credit_card_transaction_view_list_self" model="ir.ui.view">
+        <field name="name">credit.card.transaction.list.self</field>
+        <field name="model">credit.card.transaction</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <list create="false" delete="false" edit="false" decoration-warning="voucher_state != 'found'">
+                <field name="statement_id"/>
+                <field name="card_account_id"/>
+                <field name="employee_id" widget="many2one_avatar_employee" optional="show"/>
+                <field name="date"/>
+                <field name="description"/>
+                <field name="installment_label" optional="show"/>
+                <field name="amount" sum="Total"/>
+                <field name="currency_id"/>
+                <field name="voucher_state" widget="badge" decoration-success="voucher_state == 'found'"/>
+                <field name="authorization_state" widget="badge"
+                       decoration-success="authorization_state == 'authorized'"
+                       decoration-danger="authorization_state == 'not_authorized'"/>
+                <field name="statement_state" column_invisible="True"/>
+                <field name="line_type" column_invisible="True"/>
+                <button name="action_authorize" type="object" icon="fa-thumbs-up" title="Authorize"
+                        groups="credit_card_management.group_credit_card_approver"
+                        invisible="authorization_state == 'authorized' or statement_state == 'done'"/>
+                <button name="action_not_authorize" type="object" icon="fa-thumbs-down" title="Not authorized"
+                        groups="credit_card_management.group_credit_card_approver"
+                        invisible="authorization_state == 'not_authorized' or statement_state == 'done'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="credit_card_transaction_view_form_self" model="ir.ui.view">
+        <field name="name">credit.card.transaction.form.self</field>
+        <field name="model">credit.card.transaction</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <form create="false" delete="false" edit="false">
+                <header>
+                    <button name="action_authorize" type="object" string="Authorize" class="btn-primary"
+                            groups="credit_card_management.group_credit_card_approver"
+                            invisible="authorization_state == 'authorized' or statement_state == 'done'"/>
+                    <button name="action_not_authorize" type="object" string="Not authorized"
+                            groups="credit_card_management.group_credit_card_approver"
+                            invisible="authorization_state == 'not_authorized' or statement_state == 'done'"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="description"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="statement_id"/>
+                            <field name="card_account_id"/>
+                            <field name="employee_id"/>
+                            <field name="date"/>
+                            <field name="amount"/>
+                            <field name="currency_id"/>
+                            <field name="installment_label"/>
+                            <field name="statement_state" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="voucher_state"/>
+                            <field name="authorization_state"/>
+                            <field name="authorization_user_id" invisible="not authorization_user_id"/>
+                            <field name="authorization_date" invisible="not authorization_user_id"/>
+                            <field name="authorization_note" invisible="not authorization_note"/>
+                        </group>
+                    </group>
+                    <div class="text-muted">
+                        Send the voucher of this purchase as an attachment in a message below.
+                    </div>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_credit_card_my_transactions" model="ir.actions.act_window">
+        <field name="name">My transactions</field>
+        <field name="res_model">credit.card.transaction</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('user_id', '=', uid)]</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('credit_card_transaction_view_list_self')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('credit_card_transaction_view_form_self')})]"/>
+        <field name="context">{'search_default_voucher_pending': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">No transactions of your cards</p>
+        </field>
+    </record>
+
+    <record id="action_credit_card_to_authorize" model="ir.actions.act_window">
+        <field name="name">To authorize</field>
+        <field name="res_model">credit.card.transaction</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('approver_user_ids', 'in', [uid]), ('line_type', 'in', ('purchase', 'installment', 'refund'))]</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('credit_card_transaction_view_list_self')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('credit_card_transaction_view_form_self')})]"/>
+        <field name="context">{'search_default_authorization_pending': 1, 'search_default_group_employee': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing to authorize</p>
         </field>
     </record>
 </odoo>

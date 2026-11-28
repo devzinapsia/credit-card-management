@@ -23,6 +23,8 @@ DEFAULTS = {
     "voucher_request_on_process": "0",
     "voucher_request_days": "5",
     "payment_generation": "0",
+    # Phase 3 (FRD 5.8 minimum closing rule; D-17)
+    "close_requires_authorization": "1",
 }
 
 

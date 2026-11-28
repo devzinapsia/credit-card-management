@@ -20,6 +20,15 @@ PARAM_FIELDS = {
     "voucher_request_on_process": "voucher_request_on_process",
     "voucher_request_days": "voucher_request_days",
     "payment_generation": "payment_generation",
+    "close_requires_authorization": "close_requires_authorization",
+}
+# Settings form field -> res.company field (per company settings).
+COMPANY_FIELDS = {
+    "debt_mode": "credit_card_debt_mode",
+    "debt_journal_id": "credit_card_debt_journal_id",
+    "debt_account_id": "credit_card_debt_account_id",
+    "recovery_account_id": "credit_card_recovery_account_id",
+    "debt_auto_post": "credit_card_debt_auto_post",
 }
 
 
@@ -91,6 +100,31 @@ class CreditCardSettings(models.TransientModel):
         help="Credit card administrators can generate the missing payment of a voucher with the card journal.",
     )
 
+    close_requires_authorization = fields.Boolean(
+        string="Close only with authorizations resolved",
+        help="A statement cannot be done while a transaction waits for authorization.",
+    )
+    company_id = fields.Many2one("res.company", default=lambda self: self.env.company, required=True)
+    debt_mode = fields.Selection(
+        [("none", "Only report"), ("entry", "Journal entry")], string="Employee debt",
+        help="What to do with the transactions the company does not authorize.",
+    )
+    debt_journal_id = fields.Many2one(
+        "account.journal", string="Employee debt journal",
+        domain="[('type', '=', 'general'), ('company_id', '=', company_id)]",
+    )
+    debt_account_id = fields.Many2one(
+        "account.account", string="Employee receivable account",
+        help="Debit: what the employee owes the company.",
+    )
+    recovery_account_id = fields.Many2one(
+        "account.account", string="Recovery account",
+        help="Credit: account defined by accounting for the recovery of the consumption.",
+    )
+    debt_auto_post = fields.Boolean(
+        string="Post employee debts", help="Post the entries; otherwise they stay in draft for accounting.",
+    )
+
     @api.model
     def _check_manager(self):
         if not self.env.user.has_group("credit_card_management.group_credit_card_manager"):
@@ -111,6 +145,11 @@ class CreditCardSettings(models.TransientModel):
                 elif field.type == "boolean":
                     raw = raw in ("1", "True", "true")
                 values[field_name] = raw
+        company = self.env.company
+        for field_name, company_field in COMPANY_FIELDS.items():
+            if field_name in fields_list:
+                value = company[company_field]
+                values[field_name] = value.id if isinstance(value, models.BaseModel) else value
         return values
 
     def _compute_api_key_inputs(self):
@@ -156,6 +195,10 @@ class CreditCardSettings(models.TransientModel):
                 params.set_param(service._param_key(key), "1" if value else "0")
                 continue
             params.set_param(service._param_key(key), "" if value in (False, None) else str(value) or default)
+        self.company_id.sudo().write({
+            company_field: (self[field_name].id if isinstance(self[field_name], models.BaseModel) else self[field_name])
+            for field_name, company_field in COMPANY_FIELDS.items()
+        })
         return {"type": "ir.actions.client", "tag": "reload"}
 
     def _clear_api_key(self, provider):

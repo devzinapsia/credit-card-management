@@ -23,6 +23,86 @@
         <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
     </record>
 
+    <!-- Self-service: cardholders and approvers (phase 3, D-T18) -->
+    <record id="res_groups_privilege_credit_card_self" model="res.groups.privilege">
+        <field name="name">Credit card holders</field>
+        <field name="category_id" ref="base.module_category_accounting"/>
+        <field name="sequence">41</field>
+    </record>
+
+    <record id="group_credit_card_cardholder" model="res.groups">
+        <field name="name">Cardholder</field>
+        <field name="sequence">10</field>
+        <field name="comment">Sees only the transactions of their own cards and can answer voucher requests in them.</field>
+        <field name="privilege_id" ref="res_groups_privilege_credit_card_self"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="group_credit_card_approver" model="res.groups">
+        <field name="name">Approver</field>
+        <field name="sequence">20</field>
+        <field name="comment">Also authorizes the transactions of the cards where they are an approver.</field>
+        <field name="privilege_id" ref="res_groups_privilege_credit_card_self"/>
+        <field name="implied_ids" eval="[(4, ref('group_credit_card_cardholder'))]"/>
+    </record>
+
+    <!-- Users see everything; cardholders and approvers only their part.
+         Group rules are combined with OR, so users need their own rule. -->
+    <record id="credit_card_transaction_user_rule" model="ir.rule">
+        <field name="name">Credit card transaction: users see all</field>
+        <field name="model_id" ref="model_credit_card_transaction"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_credit_card_user'))]"/>
+    </record>
+    <record id="credit_card_transaction_cardholder_rule" model="ir.rule">
+        <field name="name">Credit card transaction: own cards</field>
+        <field name="model_id" ref="model_credit_card_transaction"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_credit_card_cardholder'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="credit_card_transaction_approver_rule" model="ir.rule">
+        <field name="name">Credit card transaction: cards to approve</field>
+        <field name="model_id" ref="model_credit_card_transaction"/>
+        <field name="domain_force">['|', ('user_id', '=', user.id), ('approver_user_ids', 'in', [user.id])]</field>
+        <field name="groups" eval="[(4, ref('group_credit_card_approver'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="credit_card_statement_user_rule" model="ir.rule">
+        <field name="name">Credit card statement: users see all</field>
+        <field name="model_id" ref="model_credit_card_statement"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_credit_card_user'))]"/>
+    </record>
+    <record id="credit_card_statement_cardholder_rule" model="ir.rule">
+        <field name="name">Credit card statement: with own or approved transactions</field>
+        <field name="model_id" ref="model_credit_card_statement"/>
+        <field name="domain_force">['|', ('transaction_ids.user_id', '=', user.id), ('transaction_ids.approver_user_ids', 'in', [user.id])]</field>
+        <field name="groups" eval="[(4, ref('group_credit_card_cardholder'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="credit_card_account_user_rule" model="ir.rule">
+        <field name="name">Credit card: users see all</field>
+        <field name="model_id" ref="model_credit_card_account"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_credit_card_user'))]"/>
+    </record>
+    <record id="credit_card_account_cardholder_rule" model="ir.rule">
+        <field name="name">Credit card: own or approved cards</field>
+        <field name="model_id" ref="model_credit_card_account"/>
+        <field name="domain_force">['|', ('user_id', '=', user.id), ('approver_user_ids', 'in', [user.id])]</field>
+        <field name="groups" eval="[(4, ref('group_credit_card_cardholder'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
     <!-- Multi-company rules -->
     <record id="credit_card_bank_company_rule" model="ir.rule">
         <field name="name">Credit card bank: multi-company</field>

@@ -37,6 +37,7 @@
                             <field name="holder_name"/>
                             <field name="card_alias"/>
                             <field name="replaced_card_id"/>
+                            <field name="approver_user_ids" widget="many2many_tags" options="{'no_create': True}"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                             <field name="active" invisible="1"/>
                         </group>

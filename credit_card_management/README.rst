@@ -36,6 +36,14 @@ Manages the corporate credit card statements of the company.
   only when the setting allows it.
 * Voucher requests: each cardholder can receive an email with the
   transactions still waiting for a voucher.
+* Authorization: each purchase is authorized or not by the approvers of the
+  card (by default the user of the cardholder's manager) or by the credit
+  card users, with user, date and reason recorded. A not authorized purchase
+  can create the employee receivable as a journal entry (when configured),
+  which is reversed, never edited, if the decision changes.
+* Self-service: cardholders see only their own transactions and can answer
+  voucher requests with the voucher attached; approvers see the cards they
+  approve.
 * Statement states: Draft, In process and Done. A done statement is read only.
 
 **Privacy notice:** to read a statement, its PDF is sent to the third-party
@@ -52,8 +60,11 @@ Configuration
 =============
 
 #. Give the users one of the *Credit cards* access rights: **User** (creates
-   and processes statements) or **Administrator** (also banks, brands, cards
-   and the automatic setup).
+   and processes statements) or **Administrator** (also banks, brands, cards,
+   settings and the automatic setup). Employees who hold a card get
+   *Credit card holders* **Cardholder**; the people who authorize purchases
+   get **Approver** and are set as approvers of the cards (by default the
+   user of the cardholder's manager).
 #. As a credit card administrator, go to *Credit cards > Settings > Settings*:
 
    * choose the **AI provider** (Claude, Gemini or OpenAI);
@@ -69,7 +80,11 @@ Configuration
    * vouchers and payments: date window and amount tolerance of the voucher
      search, automatic linking, voucher requests when a statement starts
      its process, deadline of the requests and whether missing payments can
-     be generated (disabled by default).
+     be generated (disabled by default);
+   * authorization: whether a statement can only be done once every purchase
+     is authorized or not, and what to do with the not authorized ones (only
+     report, or a journal entry with the employee receivable and recovery
+     accounts, in draft or posted).
 
 #. Run *Settings > Automatic setup*. It reads the credit card journals named
    ``Tarjeta de crédito - Brand - Bank - Holder (digits)`` and proposes the
@@ -105,6 +120,10 @@ Usage
 #. In process, **Request vouchers** emails each cardholder the transactions
    without voucher, and **Generate payments** (administrators, when enabled)
    pays the linked vouchers with the card journal.
+#. Approvers use *To authorize*; credit card users can also authorize from
+   the statement (**Authorize pending**). **Not authorized** asks for the
+   reason; **Create employee debts** creates the receivable entries.
+   Cardholders follow their purchases in *My transactions*.
 #. Click **Start process** to move the statement to **In process**, and
    **Mark as done** once every line has its card identified. A done
    statement can no longer be changed.

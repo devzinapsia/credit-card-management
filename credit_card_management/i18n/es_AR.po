@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 10:11+0000\n"
-"PO-Revision-Date: 2026-11-28 10:11+0000\n"
+"POT-Creation-Date: 2026-11-28 10:17+0000\n"
+"PO-Revision-Date: 2026-11-28 10:17+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -45,6 +45,12 @@ msgstr "%(statement)s - %(line)s"
 #: code:addons/credit_card_management/models/credit_card_voucher.py:0
 msgid "%s payment(s) generated with the card journals."
 msgstr "%s pago(s) generado(s) con los diarios de tarjeta."
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_authorization.py:0
+msgid "%s transaction(s) are waiting for authorization."
+msgstr "%s consumo(s) esperan autorización."
 
 #. module: credit_card_management
 #. odoo-python
@@ -115,6 +121,12 @@ msgstr "Un resumen terminado es de solo lectura. Las correcciones requieren una 
 #: model:ir.model.constraint,message:credit_card_management.constraint_credit_card_account_journal_uniq
 msgid "A journal can be linked to only one card."
 msgstr "Un diario solo puede estar vinculado a una tarjeta."
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_settings__close_requires_authorization
+msgid ""
+"A statement cannot be done while a transaction waits for authorization."
+msgstr "Un resumen no se puede terminar mientras un consumo espera autorización."
 
 #. module: credit_card_management
 #: model:ir.model.constraint,message:credit_card_management.constraint_credit_card_transaction_key_uniq
@@ -223,6 +235,12 @@ msgid "Allow payment generation"
 msgstr "Permitir generar pagos"
 
 #. module: credit_card_management
+#: model:res.groups,comment:credit_card_management.group_credit_card_approver
+msgid ""
+"Also authorizes the transactions of the cards where they are an approver."
+msgstr "Además autoriza los consumos de las tarjetas en las que es aprobador."
+
+#. module: credit_card_management
 #: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_brand__brand__amex
 #: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_setup_wizard_card__brand__amex
 msgid "American Express"
@@ -234,6 +252,17 @@ msgstr "American Express"
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__amount
 msgid "Amount"
 msgstr "Importe"
+
+#. module: credit_card_management
+#: model:res.groups,name:credit_card_management.group_credit_card_approver
+msgid "Approver"
+msgstr "Aprobador"
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_account__approver_user_ids
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__approver_user_ids
+msgid "Approvers"
+msgstr "Aprobadores"
 
 #. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_card_replace_wizard__archive_previous
@@ -268,14 +297,46 @@ msgstr "Auditoría"
 
 #. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__authorization_state
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_form
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
 msgid "Authorization"
 msgstr "Autorización"
 
 #. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_settings_view_form
+msgid "Authorization and employee debt"
+msgstr "Autorización y deuda del empleado"
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__authorization_pending_count
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_form
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
 msgid "Authorization pending"
 msgstr "Autorización pendiente"
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__authorization_note
+msgid "Authorization reason"
+msgstr "Motivo de la autorización"
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_authorization.py:0
+msgid "Authorization: %(previous)s → %(new)s by %(user)s. %(note)s"
+msgstr "Autorización: %(previous)s → %(new)s por %(user)s. %(note)s"
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_form
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_form_self
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_list
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_list_self
+msgid "Authorize"
+msgstr "Autorizar"
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
+msgid "Authorize pending"
+msgstr "Autorizar pendientes"
 
 #. module: credit_card_management
 #: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_transaction__authorization_state__authorized
@@ -363,6 +424,7 @@ msgid "Cabal"
 msgstr "Cabal"
 
 #. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_authorization_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_card_replace_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_setup_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_create_wizard_view_form
@@ -436,6 +498,7 @@ msgstr "Tarjeta asignada manualmente"
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_card_replace_wizard__employee_id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_card__employee_id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__employee_id
+#: model:res.groups,name:credit_card_management.group_credit_card_cardholder
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_account_view_search
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
 msgid "Cardholder"
@@ -489,6 +552,11 @@ msgid "Claude model"
 msgstr "Modelo de Claude"
 
 #. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__close_requires_authorization
+msgid "Close only with authorizations resolved"
+msgstr "Cerrar solo con las autorizaciones resueltas"
+
+#. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__done_by_id
 msgid "Closed by"
 msgstr "Cerrado por"
@@ -522,10 +590,16 @@ msgid "Color"
 msgstr "Color"
 
 #. module: credit_card_management
+#: model:ir.model,name:credit_card_management.model_res_company
+msgid "Companies"
+msgstr "Compañías"
+
+#. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_account__company_id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_ai_log__company_id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_bank__company_id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__company_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__company_id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard__company_id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__company_id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_card_total__company_id
@@ -556,6 +630,7 @@ msgid "Configure"
 msgstr "Configurar"
 
 #. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_authorization_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_setup_wizard_view_form
 msgid "Confirm"
 msgstr "Confirmar"
@@ -601,6 +676,16 @@ msgid "Create card and journal"
 msgstr "Crear tarjeta y diario"
 
 #. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_form
+msgid "Create employee debt"
+msgstr "Crear deuda del empleado"
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
+msgid "Create employee debts"
+msgstr "Crear deudas de empleados"
+
+#. module: credit_card_management
 #: model_terms:ir.actions.act_window,help:credit_card_management.action_credit_card_bank
 msgid "Create the banks that issue your corporate credit cards"
 msgstr "Cree los bancos que emiten sus tarjetas de crédito corporativas"
@@ -613,6 +698,7 @@ msgstr "Cree su primer resumen de tarjeta"
 #. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_account__create_uid
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_ai_log__create_uid
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_authorization_wizard__create_uid
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_bank__create_uid
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__create_uid
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_card_replace_wizard__create_uid
@@ -631,6 +717,7 @@ msgstr "Creado por"
 #. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_account__create_date
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_ai_log__create_date
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_authorization_wizard__create_date
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_bank__create_date
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__create_date
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_card_replace_wizard__create_date
@@ -679,6 +766,11 @@ msgstr "Los administradores de tarjetas pueden generar el pago faltante de un co
 #: model:ir.model,name:credit_card_management.model_credit_card_brand
 msgid "Credit card brand of a bank"
 msgstr "Marca de tarjeta de un banco"
+
+#. module: credit_card_management
+#: model:res.groups.privilege,name:credit_card_management.res_groups_privilege_credit_card_self
+msgid "Credit card holders"
+msgstr "Titulares de tarjetas de crédito"
 
 #. module: credit_card_management
 #: model:ir.model,name:credit_card_management.model_credit_card_bank
@@ -745,6 +837,13 @@ msgid "Credit cards: read queued statements with AI"
 msgstr "Tarjetas de crédito: leer con IA los resúmenes en cola"
 
 #. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_settings__recovery_account_id
+#: model:ir.model.fields,help:credit_card_management.field_res_company__credit_card_recovery_account_id
+msgid ""
+"Credit: account defined by accounting for the recovery of the consumption."
+msgstr "Haber: cuenta definida por Contabilidad para el recupero del consumo."
+
+#. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_bank__currency_id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__currency_id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_card_total__currency_id
@@ -786,6 +885,22 @@ msgid "Deadline written in the voucher request email."
 msgstr "Plazo que figura en el correo de pedido de comprobantes."
 
 #. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_settings__debt_account_id
+#: model:ir.model.fields,help:credit_card_management.field_res_company__credit_card_debt_account_id
+msgid "Debit: what the employee owes the company."
+msgstr "Debe: lo que el empleado le debe a la compañía."
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__authorization_user_id
+msgid "Decided by"
+msgstr "Decidido por"
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__authorization_date
+msgid "Decided on"
+msgstr "Decidido el"
+
+#. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__description
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_create_wizard__description
 msgid "Description"
@@ -812,6 +927,7 @@ msgstr "Diferencia con el comprobante"
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_account__display_name
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_ai_log__display_name
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_ai_service__display_name
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_authorization_wizard__display_name
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_bank__display_name
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__display_name
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_card_replace_wizard__display_name
@@ -824,6 +940,7 @@ msgstr "Diferencia con el comprobante"
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_create_wizard__display_name
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__display_name
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__display_name
+#: model:ir.model.fields,field_description:credit_card_management.field_res_company__display_name
 msgid "Display Name"
 msgstr "Nombre para mostrar"
 
@@ -838,6 +955,12 @@ msgstr "Terminado"
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_search
 msgid "Draft"
 msgstr "Borrador"
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_authorization.py:0
+msgid "Draft employee debt deleted."
+msgstr "Deuda del empleado en borrador eliminada."
 
 #. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__due_date
@@ -865,6 +988,58 @@ msgid ""
 msgstr "Enviar a cada titular los consumos sin comprobante cuando el resumen pasa a En proceso."
 
 #. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__debt_mode
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__employee_debt_move_id
+#: model:ir.model.fields,field_description:credit_card_management.field_res_company__credit_card_debt_mode
+msgid "Employee debt"
+msgstr "Deuda del empleado"
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_authorization.py:0
+msgid "Employee debt %(move)s reversed by %(reversal)s."
+msgstr "Deuda del empleado %(move)s revertida por %(reversal)s."
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_authorization.py:0
+msgid "Employee debt %s created."
+msgstr "Deuda del empleado %s creada."
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__debt_journal_id
+#: model:ir.model.fields,field_description:credit_card_management.field_res_company__credit_card_debt_journal_id
+msgid "Employee debt journal"
+msgstr "Diario de deudas de empleados"
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__employee_debt_reversal_id
+msgid "Employee debt reversal"
+msgstr "Reversión de la deuda del empleado"
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_authorization.py:0
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__employee_debt_count
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
+msgid "Employee debts"
+msgstr "Deudas de empleados"
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_authorization.py:0
+msgid ""
+"Employee debts are only reported: choose 'Journal entry' in the settings to "
+"create them."
+msgstr "Las deudas de empleados solo se informan: elija 'Asiento contable' en los ajustes para crearlas."
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__debt_account_id
+#: model:ir.model.fields,field_description:credit_card_management.field_res_company__credit_card_debt_account_id
+msgid "Employee receivable account"
+msgstr "Cuenta a cobrar al empleado"
+
+#. module: credit_card_management
 #: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_ai_log__status__error
 msgid "Error"
 msgstr "Error"
@@ -873,6 +1048,12 @@ msgstr "Error"
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_ai_log_view_search
 msgid "Errors"
 msgstr "Errores"
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
+msgid ""
+"Every transaction waiting for authorization will be authorized. Continue?"
+msgstr "Se autorizarán todos los consumos que esperan autorización. ¿Continuar?"
 
 #. module: credit_card_management
 #: model:res.groups,comment:credit_card_management.group_credit_card_manager
@@ -999,6 +1180,7 @@ msgstr "Titular leído"
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_account__id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_ai_log__id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_ai_service__id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_authorization_wizard__id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_bank__id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_card_replace_wizard__id
@@ -1011,6 +1193,7 @@ msgstr "Titular leído"
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_create_wizard__id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__id
+#: model:ir.model.fields,field_description:credit_card_management.field_res_company__id
 msgid "ID"
 msgstr "ID"
 
@@ -1087,6 +1270,12 @@ msgid "Issues detected"
 msgstr "Problemas detectados"
 
 #. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_settings__debt_mode__entry
+#: model:ir.model.fields.selection,name:credit_card_management.selection__res_company__credit_card_debt_mode__entry
+msgid "Journal entry"
+msgstr "Asiento contable"
+
+#. module: credit_card_management
 #: model:ir.model.fields,help:credit_card_management.field_credit_card_account__journal_id
 #: model:ir.model.fields,help:credit_card_management.field_credit_card_transaction__journal_id
 msgid "Journal of type credit card used to pay vendor bills with this card."
@@ -1105,6 +1294,7 @@ msgstr "Últimos 3 o 4 dígitos de la tarjeta. Nunca guarde el número completo.
 #. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_account__write_uid
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_ai_log__write_uid
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_authorization_wizard__write_uid
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_bank__write_uid
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__write_uid
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_card_replace_wizard__write_uid
@@ -1123,6 +1313,7 @@ msgstr "Última actualización por"
 #. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_account__write_date
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_ai_log__write_date
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_authorization_wizard__write_date
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_bank__write_date
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__write_date
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_card_replace_wizard__write_date
@@ -1321,6 +1512,12 @@ msgid "My Activity Deadline"
 msgstr "Fecha límite de mi actividad"
 
 #. module: credit_card_management
+#: model:ir.actions.act_window,name:credit_card_management.action_credit_card_my_transactions
+#: model:ir.ui.menu,name:credit_card_management.menu_credit_card_my_transactions
+msgid "My transactions"
+msgstr "Mis consumos"
+
+#. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_bank__name
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__name
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__name
@@ -1433,6 +1630,11 @@ msgid "No transaction is waiting for a voucher."
 msgstr "Ningún consumo espera comprobante."
 
 #. module: credit_card_management
+#: model_terms:ir.actions.act_window,help:credit_card_management.action_credit_card_my_transactions
+msgid "No transactions of your cards"
+msgstr "No hay consumos de sus tarjetas"
+
+#. module: credit_card_management
 #: model_terms:ir.actions.act_window,help:credit_card_management.action_credit_card_transaction
 msgid "No transactions yet"
 msgstr "Todavía no hay consumos"
@@ -1444,10 +1646,28 @@ msgid "No voucher request sent to %s: the employee has no work email."
 msgstr "No se envió el pedido de comprobantes a %s: el empleado no tiene correo laboral."
 
 #. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_authorization.py:0
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__not_authorized_count
 #: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_transaction__authorization_state__not_authorized
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_form
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_form_self
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_list
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_list_self
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
 msgid "Not authorized"
 msgstr "No autorizado"
+
+#. module: credit_card_management
+#: model:ir.model,name:credit_card_management.model_credit_card_authorization_wizard
+msgid "Not authorized transactions"
+msgstr "Consumos no autorizados"
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_authorization.py:0
+msgid "Not authorized: %(line)s (%(statement)s)"
+msgstr "No autorizado: %(line)s (%(statement)s)"
 
 #. module: credit_card_management
 #: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_transaction__voucher_state__not_found
@@ -1481,6 +1701,11 @@ msgstr "Notas sobre el formato de los resúmenes de este banco, que se agregan a
 #: model:ir.model.fields,help:credit_card_management.field_credit_card_transaction__review_reason
 msgid "Notes of the people who review the line."
 msgstr "Notas de las personas que revisan la línea."
+
+#. module: credit_card_management
+#: model_terms:ir.actions.act_window,help:credit_card_management.action_credit_card_to_authorize
+msgid "Nothing to authorize"
+msgstr "Nada para autorizar"
 
 #. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__ai_log_count
@@ -1563,6 +1788,12 @@ msgstr "Solo los administradores de tarjetas pueden generar pagos."
 
 #. module: credit_card_management
 #. odoo-python
+#: code:addons/credit_card_management/models/credit_card_authorization.py:0
+msgid "Only credit card users can create employee debts."
+msgstr "Solo los usuarios de tarjetas de crédito pueden crear deudas de empleados."
+
+#. module: credit_card_management
+#. odoo-python
 #: code:addons/credit_card_management/models/credit_card_statement.py:0
 msgid "Only draft statements can be deleted."
 msgstr "Solo se pueden eliminar resúmenes en borrador."
@@ -1572,6 +1803,12 @@ msgstr "Solo se pueden eliminar resúmenes en borrador."
 #: code:addons/credit_card_management/models/credit_card_statement.py:0
 msgid "Only draft statements can be put in process."
 msgstr "Solo los resúmenes en borrador pueden pasar a en proceso."
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_settings__debt_mode__none
+#: model:ir.model.fields.selection,name:credit_card_management.selection__res_company__credit_card_debt_mode__none
+msgid "Only report"
+msgstr "Solo informar"
 
 #. module: credit_card_management
 #. odoo-python
@@ -1748,6 +1985,18 @@ msgid "Possible vouchers"
 msgstr "Comprobantes posibles"
 
 #. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__debt_auto_post
+#: model:ir.model.fields,field_description:credit_card_management.field_res_company__credit_card_debt_auto_post
+msgid "Post employee debts"
+msgstr "Publicar las deudas de empleados"
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_settings__debt_auto_post
+#: model:ir.model.fields,help:credit_card_management.field_res_company__credit_card_debt_auto_post
+msgid "Post the entries; otherwise they stay in draft for accounting."
+msgstr "Publicar los asientos; si no, quedan en borrador para Contabilidad."
+
+#. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__previous_balance
 msgid "Previous balance"
 msgstr "Saldo anterior"
@@ -1863,6 +2112,17 @@ msgid "Reading status"
 msgstr "Estado de lectura"
 
 #. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_authorization_wizard__reason
+msgid "Reason"
+msgstr "Motivo"
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__recovery_account_id
+#: model:ir.model.fields,field_description:credit_card_management.field_res_company__credit_card_recovery_account_id
+msgid "Recovery account"
+msgstr "Cuenta de recupero"
+
+#. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__reference
 msgid "Reference"
 msgstr "Referencia"
@@ -1931,6 +2191,12 @@ msgid "Result of the last voucher and payment control."
 msgstr "Resultado del último control de comprobantes y pagos."
 
 #. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_authorization.py:0
+msgid "Reversal of %s: transaction authorized"
+msgstr "Reversión de %s: consumo autorizado"
+
+#. module: credit_card_management
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_form
 msgid "Review"
 msgstr "Revisión"
@@ -1968,10 +2234,22 @@ msgid "Schema version"
 msgstr "Versión del esquema"
 
 #. module: credit_card_management
+#: model:res.groups,comment:credit_card_management.group_credit_card_cardholder
+msgid ""
+"Sees only the transactions of their own cards and can answer voucher "
+"requests in them."
+msgstr "Ve solo los consumos de sus tarjetas y puede responder en ellos los pedidos de comprobantes."
+
+#. module: credit_card_management
 #. odoo-python
 #: code:addons/credit_card_management/wizards/setup_wizard.py:0
 msgid "Select at least one card to configure."
 msgstr "Seleccione al menos una tarjeta para configurar."
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_form_self
+msgid "Send the voucher of this purchase as an attachment in a message below."
+msgstr "Envíe el comprobante de esta compra como adjunto en un mensaje aquí abajo."
 
 #. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__sequence
@@ -1984,6 +2262,12 @@ msgid ""
 "Service that reads the statement PDFs. The PDF is sent to this third-party "
 "service."
 msgstr "Servicio que lee los PDF de los resúmenes. El PDF se envía a este servicio de terceros."
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_authorization.py:0
+msgid "Set the employee debt journal and accounts in the settings."
+msgstr "Configure el diario y las cuentas de deudas de empleados en los ajustes."
 
 #. module: credit_card_management
 #: model:ir.actions.act_window,name:credit_card_management.action_credit_card_settings
@@ -2252,6 +2536,13 @@ msgid ""
 msgstr "La fecha de vencimiento leída (%(read)s) difiere de la ingresada (%(entered)s)."
 
 #. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_authorization_wizard_view_form
+msgid ""
+"The employee will owe these transactions to the company. The company still "
+"pays the bank statement."
+msgstr "El empleado le deberá estos consumos a la compañía. La compañía igual paga el resumen al banco."
+
+#. module: credit_card_management
 #. odoo-python
 #: code:addons/credit_card_management/models/credit_card_statement.py:0
 msgid "The file is not a readable PDF."
@@ -2303,9 +2594,16 @@ msgstr ""
 
 #. module: credit_card_management
 #. odoo-python
+#: code:addons/credit_card_management/models/credit_card_authorization.py:0
 #: code:addons/credit_card_management/wizards/card_replace_wizard.py:0
 msgid "The statement is done."
 msgstr "El resumen está terminado."
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_authorization.py:0
+msgid "The statement is done: authorizations can no longer change."
+msgstr "El resumen está terminado: las autorizaciones ya no pueden cambiar."
 
 #. module: credit_card_management
 #. odoo-python
@@ -2332,6 +2630,12 @@ msgstr ""
 
 #. module: credit_card_management
 #. odoo-python
+#: code:addons/credit_card_management/models/credit_card_authorization.py:0
+msgid "The transaction %s has no cardholder."
+msgstr "El consumo %s no tiene titular."
+
+#. module: credit_card_management
+#. odoo-python
 #: code:addons/credit_card_management/models/credit_card_voucher.py:0
 msgid ""
 "The voucher was paid with %(journals)s instead of the card journal %(card)s."
@@ -2340,9 +2644,22 @@ msgstr "El comprobante se pagó con %(journals)s en lugar del diario de la tarje
 
 #. module: credit_card_management
 #. odoo-python
+#: code:addons/credit_card_management/models/credit_card_authorization.py:0
+msgid "There is no not authorized transaction without employee debt."
+msgstr "No hay consumos no autorizados sin deuda del empleado."
+
+#. module: credit_card_management
+#. odoo-python
 #: code:addons/credit_card_management/models/credit_card_statement.py:0
 msgid "This line is not in the last reading of the PDF."
 msgstr "Esta línea no está en la última lectura del PDF."
+
+#. module: credit_card_management
+#: model:ir.actions.act_window,name:credit_card_management.action_credit_card_to_authorize
+#: model:ir.ui.menu,name:credit_card_management.menu_credit_card_to_authorize
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
+msgid "To authorize"
+msgstr "Para autorizar"
 
 #. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__review_count
@@ -2356,6 +2673,7 @@ msgstr "A revisar"
 
 #. module: credit_card_management
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_list
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_list_self
 msgid "Total"
 msgstr "Total"
 
@@ -2403,6 +2721,7 @@ msgstr "Importe del consumo menos importe del comprobante, en la moneda del cons
 
 #. module: credit_card_management
 #: model:ir.actions.act_window,name:credit_card_management.action_credit_card_transaction
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_authorization_wizard__transaction_ids
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__transaction_ids
 #: model:ir.ui.menu,name:credit_card_management.menu_credit_card_transactions
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
@@ -2468,6 +2787,13 @@ msgstr "Use \"Nuevo resumen\" para subir el PDF del banco; la IA lee sus líneas
 #: model:res.groups,name:credit_card_management.group_credit_card_user
 msgid "User"
 msgstr "Usuario"
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_account__approver_user_ids
+msgid ""
+"Users who authorize the transactions of this card. By default, the user of "
+"the cardholder's manager."
+msgstr "Usuarios que autorizan los consumos de esta tarjeta. Por defecto, el usuario del jefe del titular."
 
 #. module: credit_card_management
 #: model:ir.model.fields,help:credit_card_management.field_credit_card_transaction__voucher_move_id
@@ -2593,6 +2919,23 @@ msgid "Website communication history"
 msgstr "Historial de comunicación del sitio web"
 
 #. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_settings__debt_mode
+msgid "What to do with the transactions the company does not authorize."
+msgstr "Qué hacer con los consumos que la compañía no autoriza."
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_res_company__credit_card_debt_mode
+msgid ""
+"What to do with the transactions the company does not authorize. 'Only "
+"report' keeps them flagged; 'Journal entry' creates the employee receivable."
+msgstr "Qué hacer con los consumos que la compañía no autoriza. 'Solo informar' los deja marcados; 'Asiento contable' crea la cuenta a cobrar al empleado."
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_authorization_wizard_view_form
+msgid "Why is it not authorized?"
+msgstr "¿Por qué no se autoriza?"
+
+#. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__unidentified_count
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
 msgid "Without card"
@@ -2611,6 +2954,12 @@ msgid "Wizard"
 msgstr "Asistente"
 
 #. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_authorization.py:0
+msgid "Write the reason why the transaction is not authorized."
+msgstr "Escriba el motivo por el que el consumo no se autoriza."
+
+#. module: credit_card_management
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
 msgid "Wrong journal"
 msgstr "Diario incorrecto"
@@ -2620,6 +2969,18 @@ msgstr "Diario incorrecto"
 #: code:addons/credit_card_management/models/credit_card_statement.py:0
 msgid "You are not allowed to change the state of credit card statements."
 msgstr "No tiene permiso para cambiar el estado de los resúmenes de tarjeta de crédito."
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_authorization.py:0
+msgid "You are not an approver of the card of %s."
+msgstr "No es aprobador de la tarjeta de %s."
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_authorization.py:0
+msgid "You cannot authorize your own transactions."
+msgstr "No puede autorizar sus propios consumos."
 
 #. module: credit_card_management
 #. odoo-python
@@ -2648,6 +3009,12 @@ msgid ""
 "e.g. Lines appear before the card subtotal line. Taxes print the base and "
 "the tax amount."
 msgstr "p. ej. Las líneas aparecen antes del subtotal de la tarjeta. Los impuestos imprimen la base y el importe."
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_authorization.py:0
+msgid "id"
+msgstr "id"
 
 #. module: credit_card_management
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_brand_view_kanban
