@@ -7,7 +7,8 @@ from unittest.mock import patch
 
 from pypdf import PdfWriter
 
-from odoo.tests import TransactionCase, new_test_user
+from odoo.addons.account.tests.common import AccountTestInvoicingCommon
+from odoo.tests import new_test_user
 
 from ..services.ai import ReadResult
 
@@ -95,12 +96,13 @@ class FakeReader:
         return ReadResult(copy.deepcopy(self.payload), "{}", "fake-model", 1000, 500)
 
 
-class CreditCardCommon(TransactionCase):
+class CreditCardCommon(AccountTestInvoicingCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
         # Messages are asserted in English whatever the admin language is.
         cls.env = cls.env(context=dict(cls.env.context, lang="en_US"))
+        cls.env.user.group_ids = [(4, cls.env.ref("credit_card_management.group_credit_card_manager").id)]
         cls.company = cls.env.company
         # The reading writes its messages in the requester's language.
         cls.env["res.lang"]._activate_lang("en_US")
@@ -115,11 +117,11 @@ class CreditCardCommon(TransactionCase):
             "name": "Banco Test 0001", "type": "bank", "code": "BTST",
         })
         cls.liability = cls.env["account.account"].create({
-            "name": "Tarjeta de credito Visa Test a pagar", "code": "219901",
+            "name": "Tarjeta de credito Visa Test a pagar", "code": "219991",
             "account_type": "liability_credit_card",
         })
-        cls.emp_jane = cls.env["hr.employee"].create({"name": "ROE, JANE"})
-        cls.emp_john = cls.env["hr.employee"].create({"name": "DOE, JOHN"})
+        cls.emp_jane = cls.env["hr.employee"].sudo().create({"name": "ROE, JANE"})
+        cls.emp_john = cls.env["hr.employee"].sudo().create({"name": "DOE, JOHN"})
         cls.journal_jane = cls._create_card_journal("Tarjeta de crédito - Visa - Test - Jane Roe (6811)", "TCT1")
         cls.journal_john = cls._create_card_journal("Tarjeta de crédito - Visa - Test - John Doe (6829)", "TCT2")
         cls.bank = cls.env["credit.card.bank"].create({
@@ -137,15 +139,18 @@ class CreditCardCommon(TransactionCase):
             "brand_id": cls.brand.id, "journal_id": cls.journal_john.id,
             "employee_id": cls.emp_john.id, "last_digits": "6829",
         })
-        cls.cc_user = new_test_user(
-            cls.env, login="cc_user", name="Card user",
+        cls.cc_user = new_test_user(cls.env(su=True), login="cc_user", name="Card user",
             groups="base.group_user,credit_card_management.group_credit_card_user",
+            company_id=cls.company.id, company_ids=[(6, 0, cls.company.ids)],
         )
-        cls.cc_manager = new_test_user(
-            cls.env, login="cc_manager", name="Card manager",
+        cls.cc_manager = new_test_user(cls.env(su=True), login="cc_manager", name="Card manager",
             groups="base.group_user,credit_card_management.group_credit_card_manager",
+            company_id=cls.company.id, company_ids=[(6, 0, cls.company.ids)],
         )
-        cls.plain_user = new_test_user(cls.env, login="plain_user", name="Plain user", groups="base.group_user")
+        cls.plain_user = new_test_user(
+            cls.env(su=True), login="plain_user", name="Plain user", groups="base.group_user",
+            company_id=cls.company.id, company_ids=[(6, 0, cls.company.ids)],
+        )
 
     @classmethod
     def _create_card_journal(cls, name, code):

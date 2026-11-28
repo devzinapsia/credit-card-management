@@ -244,7 +244,7 @@ class TestStatementReading(CreditCardCommon):
         statement.action_read_pdf()
         reader = FakeReader(PAYLOAD)
         # Simulate a worker killed during the provider call.
-        log = self.env["credit.card.ai.log"].create({
+        log = self.env["credit.card.ai.log"].sudo().create({
             "statement_id": statement.id, "status": "running",
             "date_start": "2026-01-01 00:00:00",
         })

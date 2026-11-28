@@ -13,6 +13,13 @@
 #. **Read PDF again** is safe: existing lines are updated, nothing is
    duplicated and manual decisions are kept. Lines that are no longer read
    are flagged, never deleted.
+#. After each reading the vouchers and payments are checked. Use
+   **Reprocess** after loading more vouchers: it searches again without
+   duplicating anything and keeps the vouchers chosen by hand. Lines paid
+   with another journal are flagged; correct those payments with a reversal.
+#. In process, **Request vouchers** emails each cardholder the transactions
+   without voucher, and **Generate payments** (administrators, when enabled)
+   pays the linked vouchers with the card journal.
 #. Click **Start process** to move the statement to **In process**, and
    **Mark as done** once every line has its card identified. A done
    statement can no longer be changed.

@@ -21,9 +21,18 @@ Manages the corporate credit card statements of the company.
 * Replaced cards (loss, theft or renewal): when a statement shows new digits
   for a known holder, the module proposes the new card journal and creates it
   only after the user confirms.
+* Voucher control: each card purchase is matched with its vendor bill,
+  first through the payments made with the card journal (the documented
+  circuit), then by amount and date. A unique match is linked, several
+  matches are suggested for review, and manual choices are never changed by
+  a new search.
+* Payment control: a voucher paid with the card journal is marked as
+  correct; a voucher paid with another journal is reported, and the payment
+  is never modified. Missing payments can be generated with the card journal
+  only when the setting allows it.
+* Voucher requests: each cardholder can receive an email with the
+  transactions still waiting for a voucher.
 * Statement states: Draft, In process and Done. A done statement is read only.
-
-This first version creates no journal entries, invoices nor payments.
 
 **Privacy notice:** to read a statement, its PDF is sent to the third-party
 AI service selected in the settings (Anthropic, Google or OpenAI), under the

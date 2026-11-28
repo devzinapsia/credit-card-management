@@ -16,6 +16,13 @@ DEFAULTS = {
     "ai_max_pages": "100",
     "ai_max_output_tokens": "32000",
     "ai_min_confidence": "0.8",
+    # Phase 2: vouchers and payments (FRD 5.4, 5.5; D-02, D-04, D-16)
+    "voucher_date_window": "7",
+    "voucher_amount_tolerance": "0.01",
+    "voucher_auto_link": "1",
+    "voucher_request_on_process": "0",
+    "voucher_request_days": "5",
+    "payment_generation": "0",
 }
 
 
@@ -60,6 +67,21 @@ class CreditCardAiService(models.AbstractModel):
     @api.model
     def _get_api_key_hint(self, provider):
         return crypto.mask(self._get_api_key(provider))
+
+    @api.model
+    def _flag(self, key):
+        return self._param(key) in ("1", "True", "true")
+
+    @api.model
+    def _get_voucher_config(self):
+        return {
+            "date_window": int(float(self._param("voucher_date_window"))),
+            "amount_tolerance": float(self._param("voucher_amount_tolerance")),
+            "auto_link": self._flag("voucher_auto_link"),
+            "request_on_process": self._flag("voucher_request_on_process"),
+            "request_days": int(float(self._param("voucher_request_days"))),
+            "payment_generation": self._flag("payment_generation"),
+        }
 
     @api.model
     def _get_config(self):

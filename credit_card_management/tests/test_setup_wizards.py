@@ -20,11 +20,11 @@ class TestSetupWizard(CreditCardCommon):
             "name": "Banco Zetabank 0001", "type": "bank", "code": "BGAT",
         })
         cls.liability_zetabank = cls.env["account.account"].create({
-            "name": "Tarjeta de credito Visa Zetabank a pagar", "code": "219902",
+            "name": "Tarjeta de credito Visa Zetabank a pagar", "code": "219992",
             "account_type": "liability_credit_card",
         })
-        cls.emp_juan = cls.env["hr.employee"].create({"name": "PEREZ, JUAN CARLOS"})
-        cls.emp_ana = cls.env["hr.employee"].create({"name": "GOMEZ, ANA"})
+        cls.emp_juan = cls.env["hr.employee"].sudo().create({"name": "PEREZ, JUAN CARLOS"})
+        cls.emp_ana = cls.env["hr.employee"].sudo().create({"name": "GOMEZ, ANA"})
         cls.j_juan = cls.env["account.journal"].create({
             "name": "Tarjeta de crédito - Visa - Zetabank - Juan Perez (7300)", "type": "credit",
             "code": "TCG1", "default_account_id": cls.liability_zetabank.id,

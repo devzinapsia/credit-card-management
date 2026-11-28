@@ -1,0 +1,212 @@
+from datetime import date
+
+from odoo.exceptions import AccessError, UserError
+from odoo.tests import tagged
+
+from .common import CreditCardCommon
+
+
+def _line(digits, holder, day, description, amount, currency, line_type="purchase"):
+    return {
+        "card_last_digits": digits, "holder_name": holder, "date": day, "description": description,
+        "reference": None, "line_type": line_type, "amount": amount, "currency": currency,
+        "converted_amount": None, "converted_currency": None, "installment_number": None,
+        "installment_total": None, "confidence": 0.95, "notes": None,
+    }
+
+
+@tagged("post_install", "-at_install")
+class TestVouchers(CreditCardCommon):
+    """Phase 2: voucher matching, payment control, requests and payments."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.cur = cls.company.currency_id.name
+        cls.toll = cls.env["res.partner"].create({"name": "AUTOPISTA TEST SA", "supplier_rank": 1})
+        cls.shop = cls.env["res.partner"].create({"name": "TIENDA TEST SRL", "supplier_rank": 1})
+        cls.books = cls.env["res.partner"].create({"name": "LIBRERIA CENTRAL", "supplier_rank": 1})
+        cls.other_a = cls.env["res.partner"].create({"name": "ALFA SA", "supplier_rank": 1})
+        cls.other_b = cls.env["res.partner"].create({"name": "BETA SA", "supplier_rank": 1})
+        cls.emp_jane.sudo().work_contact_id.email = "jane@example.com"
+        cls.emp_john.sudo().work_contact_id.email = False
+        cls.bill_toll = cls._bill(cls.toll, "2026-09-19", 500.0)
+        cls.bill_shop = cls._bill(cls.shop, "2026-09-15", 300.0)
+        cls.bill_books = cls._bill(cls.books, "2026-09-17", 120.0)
+        cls.bill_a = cls._bill(cls.other_a, "2026-09-26", 50.0)
+        cls.bill_b = cls._bill(cls.other_b, "2026-09-26", 50.0)
+        cls.pay_toll = cls._pay(cls.bill_toll, cls.journal_jane, "2026-09-20")
+        cls.pay_shop = cls._pay(cls.bill_shop, cls.company_data["default_journal_bank"], "2026-09-15")
+        lines = [
+            _line("6811", "ROE JANE", "2026-09-20", "AUTOPISTA TEST", 500.0, cls.cur),
+            _line("6829", "DOE JOHN", "2026-09-15", "TIENDA TEST", 300.0, cls.cur),
+            _line("6829", "DOE JOHN", "2026-09-18", "LIBRERIA CENTRAL", 120.0, cls.cur),
+            _line("6811", "ROE JANE", "2026-09-25", "SIN COMPROBANTE", 77.0, cls.cur),
+            _line("6811", "ROE JANE", "2026-09-26", "DOBLE GAMMA", 50.0, cls.cur),
+        ]
+        cls.payload = {
+            "statement": {
+                "bank_name": "Test", "card_brand": "VISA", "closing_date": "2026-10-08",
+                "due_date": "2026-10-19", "previous_closing_date": None,
+                "totals": [{"currency": cls.cur, "previous_balance": 0.0,
+                            "total_to_pay": sum(l["amount"] for l in lines)}],
+            },
+            "cards": [],
+            "transactions": lines,
+        }
+
+    @classmethod
+    def _bill(cls, partner, day, amount):
+        return cls.init_invoice("in_invoice", partner=partner, invoice_date=day, amounts=[amount], taxes=[], post=True)
+
+    @classmethod
+    def _pay(cls, bill, journal, day):
+        wizard = cls.env["account.payment.register"].with_context(
+            active_model="account.move", active_ids=bill.ids,
+        ).create({"journal_id": journal.id, "payment_date": day})
+        return wizard._create_payments()
+
+    def _statement(self):
+        statement = self._create_statement()
+        self._read(statement, self.payload)
+        return statement
+
+    def _line_of(self, statement, description):
+        return statement.transaction_ids.filtered(lambda t: t.description == description)
+
+    def test_uat_05_08_voucher_found_paid_with_card_journal(self):
+        statement = self._statement()
+        line = self._line_of(statement, "AUTOPISTA TEST")
+        self.assertEqual(line.voucher_move_id, self.bill_toll)
+        self.assertEqual((line.voucher_state, line.voucher_match), ("found", "auto"))
+        self.assertEqual(line.payment_state, "ok_journal")
+        self.assertIn(self.pay_toll, line.payment_ids)
+        self.assertFalse(line.voucher_difference)
+
+    def test_uat_09_paid_with_wrong_journal_is_reported_not_changed(self):
+        statement = self._statement()
+        line = self._line_of(statement, "TIENDA TEST")
+        self.assertEqual(line.voucher_move_id, self.bill_shop)
+        self.assertEqual(line.payment_state, "wrong_journal")
+        self.assertTrue(line.needs_review)
+        self.assertIn("not changed", line.control_message)
+        self.assertEqual(self.pay_shop.journal_id, self.company_data["default_journal_bank"])
+        self.assertIn(self.pay_shop.state, ("in_process", "paid"))
+        self.assertEqual(statement.wrong_journal_count, 1)
+
+    def test_uat_06_no_voucher_and_ambiguous(self):
+        statement = self._statement()
+        missing = self._line_of(statement, "SIN COMPROBANTE")
+        self.assertEqual(missing.voucher_state, "not_found")
+        double = self._line_of(statement, "DOBLE GAMMA")
+        self.assertEqual(double.voucher_state, "to_review")
+        self.assertEqual(double.voucher_candidate_ids, self.bill_a | self.bill_b)
+        self.assertFalse(double.voucher_move_id)
+
+    def test_suggest_only_when_auto_link_disabled(self):
+        self.env["ir.config_parameter"].sudo().set_param("credit_card_management.voucher_auto_link", "0")
+        statement = self._statement()
+        books = self._line_of(statement, "LIBRERIA CENTRAL")
+        self.assertEqual((books.voucher_state, books.voucher_match), ("to_review", "suggested"))
+        self.assertEqual(books.voucher_candidate_ids, self.bill_books)
+
+    def test_uat_07_new_voucher_then_reprocess_keeps_manual(self):
+        statement = self._statement()
+        statement.action_start_process()
+        missing = self._line_of(statement, "SIN COMPROBANTE")
+        double = self._line_of(statement, "DOBLE GAMMA")
+        double.voucher_move_id = self.bill_b  # manual decision
+        self.assertEqual((double.voucher_match, double.voucher_state), ("manual", "found"))
+        new_bill = self._bill(self.other_a, "2026-09-24", 77.0)
+        ids_before = set(statement.transaction_ids.ids)
+        statement.action_reprocess()
+        self.assertEqual(missing.voucher_move_id, new_bill)
+        self.assertEqual(double.voucher_move_id, self.bill_b)
+        self.assertEqual(double.voucher_match, "manual")
+        self.assertEqual(set(statement.transaction_ids.ids), ids_before)
+
+    def test_uat_15_reprocess_twice_changes_nothing(self):
+        statement = self._statement()
+        statement.action_reprocess()
+        snapshot = [(l.id, l.voucher_move_id.id, l.voucher_state, l.payment_state, l.write_date)
+                    for l in statement.transaction_ids]
+        statement.action_reprocess()
+        self.assertEqual(snapshot, [(l.id, l.voucher_move_id.id, l.voucher_state, l.payment_state, l.write_date)
+                                    for l in statement.transaction_ids])
+
+    def test_voucher_not_used_twice(self):
+        statement = self._statement()
+        second = self._create_statement()
+        self._read(second, self.payload)
+        self.assertFalse(self._line_of(second, "AUTOPISTA TEST").voucher_move_id)
+
+    def test_manual_voucher_difference(self):
+        statement = self._statement()
+        missing = self._line_of(statement, "SIN COMPROBANTE")
+        missing.voucher_move_id = self.bill_a  # 50 instead of 77
+        self.assertAlmostEqual(missing.voucher_difference, 27.0)
+        self.assertIn("Difference", missing.control_message)
+
+    def test_uat_10_generate_payment_only_when_enabled(self):
+        statement = self._statement()
+        statement.action_start_process()
+        books = self._line_of(statement, "LIBRERIA CENTRAL")
+        self.assertEqual(books.payment_state, "pending")
+        with self.assertRaises(UserError):
+            statement.action_generate_payments()
+        self.env["ir.config_parameter"].sudo().set_param("credit_card_management.payment_generation", "1")
+        with self.assertRaises(AccessError):
+            statement.with_user(self.cc_user).action_generate_payments()
+        statement.action_generate_payments()
+        payment = books.generated_payment_id
+        self.assertTrue(payment)
+        self.assertEqual(payment.journal_id, self.journal_john)
+        self.assertEqual(books.payment_state, "generated")
+        self.assertIn(self.bill_books.payment_state, ("paid", "in_payment"))
+        # The wrong journal payment is never replaced.
+        shop = self._line_of(statement, "TIENDA TEST")
+        self.assertFalse(shop.generated_payment_id)
+        self.assertEqual(shop.payment_state, "wrong_journal")
+        # Running it again creates nothing more.
+        count = self.env["account.payment"].search_count([])
+        statement.action_generate_payments()
+        self.assertEqual(self.env["account.payment"].search_count([]), count)
+
+    def test_uat_06_voucher_request_email(self):
+        statement = self._statement()
+        statement.action_start_process()
+        messages_before = statement.message_ids
+        statement.action_send_voucher_requests()
+        new = statement.message_ids - messages_before
+        request = new.filtered(lambda m: self.emp_jane.work_contact_id in m.partner_ids)
+        self.assertEqual(len(request), 1)
+        self.assertIn("SIN COMPROBANTE", request.body)
+        self.assertIn("DOBLE GAMMA", request.body)
+        self.assertNotIn("AUTOPISTA TEST", request.body)
+        self.assertNotIn("fa-", request.body)
+        self.assertNotIn("data:image/svg", request.body)
+        # John has every voucher: nothing is sent to him.
+        self.assertFalse(new.filtered(lambda m: self.emp_john.work_contact_id in m.partner_ids))
+        self.assertEqual(self._line_of(statement, "SIN COMPROBANTE").voucher_request_count, 1)
+        # Without a work email the request is reported, not sent.
+        self.emp_jane.sudo().work_contact_id.email = False
+        before = statement.message_ids
+        statement.action_send_voucher_requests()
+        self.assertTrue((statement.message_ids - before).filtered(lambda m: "no work email" in (m.body or "")))
+        self.assertEqual(self._line_of(statement, "SIN COMPROBANTE").voucher_request_count, 1)
+
+    def test_uat_04_request_on_process_setting(self):
+        self.env["ir.config_parameter"].sudo().set_param("credit_card_management.voucher_request_on_process", "1")
+        statement = self._statement()
+        before = statement.message_ids
+        statement.action_start_process()
+        self.assertTrue((statement.message_ids - before).filtered(
+            lambda m: self.emp_jane.work_contact_id in m.partner_ids
+        ))
+
+    def test_done_statement_cannot_be_reprocessed(self):
+        statement = self._statement()
+        statement.action_start_process()
+        statement.action_done()
+        with self.assertRaises(UserError):
+            statement.action_reprocess()

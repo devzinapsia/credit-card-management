@@ -46,6 +46,18 @@
                             <field name="ai_min_confidence"/>
                         </group>
                     </group>
+                    <group string="Vouchers and payments" name="vouchers">
+                        <group>
+                            <field name="voucher_date_window"/>
+                            <field name="voucher_amount_tolerance"/>
+                            <field name="voucher_auto_link"/>
+                        </group>
+                        <group>
+                            <field name="voucher_request_on_process"/>
+                            <field name="voucher_request_days"/>
+                            <field name="payment_generation"/>
+                        </group>
+                    </group>
                     <div class="text-muted">
                         The PDF of each statement is sent to the selected AI provider. API keys are stored encrypted
                         and are never shown again.

@@ -19,6 +19,7 @@
                 <field name="currency_id" optional="show"/>
                 <field name="converted_amount" optional="hide"/>
                 <field name="converted_currency_id" optional="hide"/>
+                <field name="voucher_move_id" optional="show" readonly="statement_state == 'done'" options="{'no_create': True}"/>
                 <field name="voucher_state" widget="badge" optional="show"
                        decoration-success="voucher_state == 'found'" decoration-warning="voucher_state == 'to_review'"/>
                 <field name="payment_state" widget="badge" optional="show"
@@ -30,6 +31,7 @@
                 <field name="confidence" optional="hide"/>
                 <field name="needs_review" readonly="statement_state == 'done'" optional="show"/>
                 <field name="ai_review_reason" optional="show"/>
+                <field name="control_message" optional="hide"/>
                 <field name="review_reason" readonly="statement_state == 'done'" optional="show"/>
                 <field name="bank_id" optional="hide"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
@@ -85,8 +87,18 @@
                             <field name="card_manually_set"/>
                         </group>
                         <group string="Control">
+                            <field name="voucher_move_id" readonly="statement_state == 'done'" options="{'no_create': True}"/>
                             <field name="voucher_state"/>
+                            <field name="voucher_match"/>
+                            <field name="voucher_candidate_ids" widget="many2many_tags" invisible="not voucher_candidate_ids"/>
+                            <field name="voucher_amount" invisible="not voucher_move_id"/>
+                            <field name="voucher_difference" invisible="not voucher_move_id"/>
                             <field name="payment_state"/>
+                            <field name="payment_ids" widget="many2many_tags" invisible="not payment_ids"/>
+                            <field name="generated_payment_id" invisible="not generated_payment_id"/>
+                            <field name="control_message" invisible="not control_message"/>
+                            <field name="voucher_request_count" invisible="not voucher_request_count"/>
+                            <field name="voucher_request_date" invisible="not voucher_request_count"/>
                             <field name="authorization_state"/>
                         </group>
                         <group string="Review">
@@ -126,6 +138,7 @@
                 <filter string="Without card" name="no_card" domain="[('card_account_id', '=', False)]"/>
                 <filter string="Not in last reading" name="not_last_reading" domain="[('in_last_reading', '=', False)]"/>
                 <separator/>
+                <filter string="Voucher pending" name="voucher_pending" domain="[('voucher_state', '!=', 'found'), ('line_type', 'in', ('purchase', 'refund')), ('in_last_reading', '=', True)]"/>
                 <filter string="Voucher not found" name="voucher_not_found" domain="[('voucher_state', '=', 'not_found')]"/>
                 <filter string="Voucher found" name="voucher_found" domain="[('voucher_state', '=', 'found')]"/>
                 <filter string="Voucher to review" name="voucher_to_review" domain="[('voucher_state', '=', 'to_review')]"/>

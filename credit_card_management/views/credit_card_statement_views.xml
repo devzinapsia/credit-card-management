@@ -38,6 +38,15 @@
                             confirm="The PDF will be read again. Lines already reviewed keep their manual decisions. Continue?"/>
                     <button name="action_start_process" type="object" string="Start process" class="btn-primary"
                             invisible="state != 'draft' or reading_status not in ('done', 'needs_review')"/>
+                    <button name="action_reprocess" type="object" string="Reprocess"
+                            invisible="state == 'done' or reading_status not in ('done', 'needs_review')"/>
+                    <button name="action_send_voucher_requests" type="object" string="Request vouchers"
+                            invisible="state != 'in_process' or not voucher_pending_count"
+                            confirm="Each cardholder will receive an email with the transactions without voucher. Continue?"/>
+                    <button name="action_generate_payments" type="object" string="Generate payments"
+                            groups="credit_card_management.group_credit_card_manager"
+                            invisible="state != 'in_process' or not payment_generation_enabled"
+                            confirm="Missing payments of the linked vouchers will be created with the card journals. Continue?"/>
                     <button name="action_done" type="object" string="Mark as done" class="btn-primary"
                             invisible="state != 'in_process'"
                             confirm="A done statement can no longer be changed. Continue?"/>
@@ -61,6 +70,15 @@
                                 invisible="not review_count">
                             <field name="review_count" widget="statinfo" string="To review"/>
                         </button>
+                        <button name="action_open_transactions" type="object" class="oe_stat_button" icon="fa-file-text-o"
+                                invisible="not voucher_pending_count" context="{'search_default_voucher_pending': 1}">
+                            <field name="voucher_pending_count" widget="statinfo" string="Without voucher"/>
+                        </button>
+                        <button name="action_open_transactions" type="object" class="oe_stat_button" icon="fa-exclamation-circle"
+                                invisible="not wrong_journal_count" context="{'search_default_payment_wrong': 1}">
+                            <field name="wrong_journal_count" widget="statinfo" string="Wrong journal"/>
+                        </button>
+                        <field name="payment_generation_enabled" invisible="1"/>
                         <button name="action_open_ai_logs" type="object" class="oe_stat_button" icon="fa-history">
                             <field name="ai_log_count" widget="statinfo" string="AI readings"/>
                         </button>

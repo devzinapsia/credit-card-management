@@ -1,6 +1,6 @@
-===============================
+================================
 Gestión de tarjetas de crédito
-===============================
+================================
 
 Manages the corporate credit card statements of the company.
 
@@ -25,9 +25,18 @@ Manages the corporate credit card statements of the company.
 * Replaced cards (loss, theft or renewal): when a statement shows new digits
   for a known holder, the module proposes the new card journal and creates it
   only after the user confirms.
+* Voucher control: each card purchase is matched with its vendor bill,
+  first through the payments made with the card journal (the documented
+  circuit), then by amount and date. A unique match is linked, several
+  matches are suggested for review, and manual choices are never changed by
+  a new search.
+* Payment control: a voucher paid with the card journal is marked as
+  correct; a voucher paid with another journal is reported, and the payment
+  is never modified. Missing payments can be generated with the card journal
+  only when the setting allows it.
+* Voucher requests: each cardholder can receive an email with the
+  transactions still waiting for a voucher.
 * Statement states: Draft, In process and Done. A done statement is read only.
-
-This first version creates no journal entries, invoices nor payments.
 
 **Privacy notice:** to read a statement, its PDF is sent to the third-party
 AI service selected in the settings (Anthropic, Google or OpenAI), under the
@@ -56,7 +65,11 @@ Configuration
      ``credit_card_management_key`` in the Odoo configuration file so the
      encryption key lives outside the database;
    * adjust the limits (PDF size and pages, timeout, retries) and the minimum
-     confidence below which a line is flagged for review.
+     confidence below which a line is flagged for review;
+   * vouchers and payments: date window and amount tolerance of the voucher
+     search, automatic linking, voucher requests when a statement starts
+     its process, deadline of the requests and whether missing payments can
+     be generated (disabled by default).
 
 #. Run *Settings > Automatic setup*. It reads the credit card journals named
    ``Tarjeta de crédito - Brand - Bank - Holder (digits)`` and proposes the
@@ -85,6 +98,13 @@ Usage
 #. **Read PDF again** is safe: existing lines are updated, nothing is
    duplicated and manual decisions are kept. Lines that are no longer read
    are flagged, never deleted.
+#. After each reading the vouchers and payments are checked. Use
+   **Reprocess** after loading more vouchers: it searches again without
+   duplicating anything and keeps the vouchers chosen by hand. Lines paid
+   with another journal are flagged; correct those payments with a reversal.
+#. In process, **Request vouchers** emails each cardholder the transactions
+   without voucher, and **Generate payments** (administrators, when enabled)
+   pays the linked vouchers with the card journal.
 #. Click **Start process** to move the statement to **In process**, and
    **Mark as done** once every line has its card identified. A done
    statement can no longer be changed.

@@ -14,6 +14,12 @@ PARAM_FIELDS = {
     "ai_max_file_mb": "ai_max_file_mb",
     "ai_max_pages": "ai_max_pages",
     "ai_min_confidence": "ai_min_confidence",
+    "voucher_date_window": "voucher_date_window",
+    "voucher_amount_tolerance": "voucher_amount_tolerance",
+    "voucher_auto_link": "voucher_auto_link",
+    "voucher_request_on_process": "voucher_request_on_process",
+    "voucher_request_days": "voucher_request_days",
+    "payment_generation": "payment_generation",
 }
 
 
@@ -61,6 +67,30 @@ class CreditCardSettings(models.TransientModel):
         help="Lines read with a lower confidence are flagged for review.",
     )
 
+    voucher_date_window = fields.Integer(
+        string="Voucher date window (days)",
+        help="Vouchers and payments are searched this many days before and after the transaction date.",
+    )
+    voucher_amount_tolerance = fields.Float(
+        string="Voucher amount tolerance",
+        help="Maximum difference between the transaction and the voucher or payment amount.",
+    )
+    voucher_auto_link = fields.Boolean(
+        string="Link vouchers automatically",
+        help="Link a voucher when exactly one matches. Otherwise it is only suggested for review.",
+    )
+    voucher_request_on_process = fields.Boolean(
+        string="Request vouchers when the process starts",
+        help="Email each cardholder the transactions without voucher when a statement moves to In process.",
+    )
+    voucher_request_days = fields.Integer(
+        string="Days to send the vouchers", help="Deadline written in the voucher request email.",
+    )
+    payment_generation = fields.Boolean(
+        string="Allow payment generation",
+        help="Credit card administrators can generate the missing payment of a voucher with the card journal.",
+    )
+
     @api.model
     def _check_manager(self):
         if not self.env.user.has_group("credit_card_management.group_credit_card_manager"):
@@ -78,6 +108,8 @@ class CreditCardSettings(models.TransientModel):
                     raw = int(float(raw or 0))
                 elif field.type == "float":
                     raw = float(raw or 0)
+                elif field.type == "boolean":
+                    raw = raw in ("1", "True", "true")
                 values[field_name] = raw
         return values
 
@@ -120,6 +152,9 @@ class CreditCardSettings(models.TransientModel):
         for field_name, key in PARAM_FIELDS.items():
             value = self[field_name]
             default = DEFAULTS.get(key, "")
+            if self._fields[field_name].type == "boolean":
+                params.set_param(service._param_key(key), "1" if value else "0")
+                continue
             params.set_param(service._param_key(key), "" if value in (False, None) else str(value) or default)
         return {"type": "ir.actions.client", "tag": "reload"}
 

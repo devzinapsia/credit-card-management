@@ -295,6 +295,7 @@ class CreditCardStatement(models.Model):
                 )
                 data, issues = validate_and_normalize(result.payload)
                 stats = self._apply_reading(data, issues, config)
+                self.transaction_ids._match_vouchers()
             status = "needs_review" if stats["needs_review"] else "done"
             log_vals.update(
                 status="needs_review" if stats["needs_review"] else "success",
@@ -622,9 +623,12 @@ class CreditCardStatement(models.Model):
         action = self.env["ir.actions.actions"]._for_xml_id(
             "credit_card_management.action_credit_card_transaction"
         )
+        context = {"default_statement_id": self.id, "search_default_group_card": 1}
+        # Smart buttons pass extra search filters in their context.
+        context.update({k: v for k, v in self.env.context.items() if k.startswith("search_default_")})
         action.update(
             domain=[("statement_id", "=", self.id)],
-            context={"default_statement_id": self.id, "search_default_group_card": 1},
+            context=context,
             name=_("Transactions of %s", self.name),
         )
         return action

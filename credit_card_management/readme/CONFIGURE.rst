@@ -12,7 +12,11 @@
      ``credit_card_management_key`` in the Odoo configuration file so the
      encryption key lives outside the database;
    * adjust the limits (PDF size and pages, timeout, retries) and the minimum
-     confidence below which a line is flagged for review.
+     confidence below which a line is flagged for review;
+   * vouchers and payments: date window and amount tolerance of the voucher
+     search, automatic linking, voucher requests when a statement starts
+     its process, deadline of the requests and whether missing payments can
+     be generated (disabled by default).
 
 #. Run *Settings > Automatic setup*. It reads the credit card journals named
    ``Tarjeta de crédito - Brand - Bank - Holder (digits)`` and proposes the

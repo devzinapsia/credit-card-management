@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 00:43+0000\n"
-"PO-Revision-Date: 2026-11-28 00:43+0000\n"
+"POT-Creation-Date: 2026-11-28 10:11+0000\n"
+"PO-Revision-Date: 2026-11-28 10:11+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -33,6 +33,18 @@ msgstr "%(banks)s banco(s), %(created)s tarjeta(s) creada(s), %(updated)s actual
 #: code:addons/credit_card_management/wizards/statement_create_wizard.py:0
 msgid "%(brand)s statement %(month)s"
 msgstr "Resumen %(brand)s %(month)s"
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "%(statement)s - %(line)s"
+msgstr "%(statement)s - %(line)s"
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "%s payment(s) generated with the card journals."
+msgstr "%s pago(s) generado(s) con los diarios de tarjeta."
 
 #. module: credit_card_management
 #. odoo-python
@@ -85,6 +97,12 @@ msgstr "Un banco puede tener cada marca de tarjeta una sola vez."
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
 msgid "A done statement can no longer be changed. Continue?"
 msgstr "Un resumen terminado ya no se puede modificar. ¿Continuar?"
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "A done statement cannot be reprocessed."
+msgstr "Un resumen terminado no se puede reprocesar."
 
 #. module: credit_card_management
 #. odoo-python
@@ -200,12 +218,19 @@ msgid "All statements"
 msgstr "Todos los resúmenes"
 
 #. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__payment_generation
+msgid "Allow payment generation"
+msgstr "Permitir generar pagos"
+
+#. module: credit_card_management
 #: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_brand__brand__amex
 #: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_setup_wizard_card__brand__amex
 msgid "American Express"
 msgstr "American Express"
 
 #. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__amount
 msgid "Amount"
 msgstr "Importe"
@@ -257,6 +282,11 @@ msgstr "Autorización pendiente"
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
 msgid "Authorized"
 msgstr "Autorizado"
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_transaction__voucher_match__auto
+msgid "Automatic"
+msgstr "Automática"
 
 #. module: credit_card_management
 #: model:ir.ui.menu,name:credit_card_management.menu_credit_card_setup
@@ -340,6 +370,8 @@ msgid "Cancel"
 msgstr "Cancelar"
 
 #. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_card_total__card_account_id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__card_account_id
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_form
@@ -534,6 +566,11 @@ msgid "Control"
 msgstr "Control"
 
 #. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__control_message
+msgid "Control results"
+msgstr "Resultado del control"
+
+#. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__converted_amount
 msgid "Converted amount"
 msgstr "Importe convertido"
@@ -632,6 +669,13 @@ msgid "Credit card AI service"
 msgstr "Servicio de IA de tarjetas"
 
 #. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_settings__payment_generation
+msgid ""
+"Credit card administrators can generate the missing payment of a voucher "
+"with the card journal."
+msgstr "Los administradores de tarjetas pueden generar el pago faltante de un comprobante con el diario de la tarjeta."
+
+#. module: credit_card_management
 #: model:ir.model,name:credit_card_management.model_credit_card_brand
 msgid "Credit card brand of a bank"
 msgstr "Marca de tarjeta de un banco"
@@ -717,6 +761,8 @@ msgid "Dashboard"
 msgstr "Tablero"
 
 #. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__date
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_ai_log_view_search
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
@@ -730,6 +776,16 @@ msgid "Date outside the statement period."
 msgstr "Fecha fuera del período del resumen."
 
 #. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__voucher_request_days
+msgid "Days to send the vouchers"
+msgstr "Días para enviar los comprobantes"
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_settings__voucher_request_days
+msgid "Deadline written in the voucher request email."
+msgstr "Plazo que figura en el correo de pedido de comprobantes."
+
+#. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__description
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_create_wizard__description
 msgid "Description"
@@ -740,6 +796,17 @@ msgstr "Descripción"
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__difference
 msgid "Difference"
 msgstr "Diferencia"
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "Difference with the voucher: %s."
+msgstr "Diferencia con el comprobante: %s."
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__voucher_difference
+msgid "Difference with voucher"
+msgstr "Diferencia con el comprobante"
 
 #. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_account__display_name
@@ -782,6 +849,20 @@ msgstr "Fecha de vencimiento"
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_ai_log__duration
 msgid "Duration (s)"
 msgstr "Duración (s)"
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
+msgid ""
+"Each cardholder will receive an email with the transactions without voucher."
+" Continue?"
+msgstr "Cada titular recibirá un correo con los consumos sin comprobante. ¿Continuar?"
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_settings__voucher_request_on_process
+msgid ""
+"Email each cardholder the transactions without voucher when a statement "
+"moves to In process."
+msgstr "Enviar a cada titular los consumos sin comprobante cuando el resumen pasa a En proceso."
 
 #. module: credit_card_management
 #: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_ai_log__status__error
@@ -863,6 +944,16 @@ msgid "Gemini model"
 msgstr "Modelo de Gemini"
 
 #. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
+msgid "Generate payments"
+msgstr "Generar pagos"
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__generated_payment_id
+msgid "Generated payment"
+msgstr "Pago generado"
+
+#. module: credit_card_management
 #: model_terms:ir.actions.act_window,help:credit_card_management.action_credit_card_dashboard
 msgid ""
 "Go to Settings and run the automatic setup to create banks, brands and cards"
@@ -874,6 +965,14 @@ msgstr "Vaya a Ajustes y ejecute la configuración automática para crear bancos
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__has_message
 msgid "Has Message"
 msgstr "Tiene mensaje"
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid ""
+"Hello %(name)s, please send the vouchers of these transactions of the "
+"%(statement)s card statement before %(deadline)s."
+msgstr "Hola %(name)s, envíe por favor los comprobantes de estos consumos del resumen de tarjeta %(statement)s antes del %(deadline)s."
 
 #. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_card__holder_name
@@ -1051,6 +1150,11 @@ msgid "Last statement"
 msgstr "Último resumen"
 
 #. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__voucher_request_date
+msgid "Last voucher request"
+msgstr "Último pedido de comprobante"
+
+#. module: credit_card_management
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_brand_view_kanban
 msgid "Last:"
 msgstr "Último:"
@@ -1108,10 +1212,27 @@ msgid "Lines updated"
 msgstr "Líneas actualizadas"
 
 #. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_settings__voucher_auto_link
+msgid ""
+"Link a voucher when exactly one matches. Otherwise it is only suggested for "
+"review."
+msgstr "Vincular el comprobante cuando coincide exactamente uno. Si no, solo se sugiere para revisar."
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__voucher_auto_link
+msgid "Link vouchers automatically"
+msgstr "Vincular comprobantes automáticamente"
+
+#. module: credit_card_management
 #. odoo-python
 #: code:addons/credit_card_management/models/credit_card_statement.py:0
 msgid "Low AI confidence (%s)."
 msgstr "Confianza baja de la IA (%s)."
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_transaction__voucher_match__manual
+msgid "Manual"
+msgstr "Manual"
 
 #. module: credit_card_management
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
@@ -1148,6 +1269,19 @@ msgid ""
 msgstr "Diferencia máxima aceptada entre los totales impresos en el resumen y la suma de las líneas extraídas."
 
 #. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_settings__voucher_amount_tolerance
+msgid ""
+"Maximum difference between the transaction and the voucher or payment "
+"amount."
+msgstr "Diferencia máxima entre el importe del consumo y el del comprobante o el pago."
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "Merchant"
+msgstr "Comercio"
+
+#. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__description
 msgid "Merchant / description"
 msgstr "Comercio / descripción"
@@ -1173,6 +1307,13 @@ msgstr "Mensajes"
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__ai_min_confidence
 msgid "Minimum AI confidence"
 msgstr "Confianza mínima de la IA"
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
+msgid ""
+"Missing payments of the linked vouchers will be created with the card "
+"journals. Continue?"
+msgstr "Se crearán los pagos faltantes de los comprobantes vinculados con los diarios de tarjeta. ¿Continuar?"
 
 #. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__my_activity_date_deadline
@@ -1275,14 +1416,32 @@ msgstr "Todavía no hay bancos configurados"
 
 #. module: credit_card_management
 #. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "No date: the voucher cannot be searched."
+msgstr "Sin fecha: no se puede buscar el comprobante."
+
+#. module: credit_card_management
+#. odoo-python
 #: code:addons/credit_card_management/wizards/setup_wizard.py:0
 msgid "No single employee matches the holder name."
 msgstr "Ningún empleado coincide de forma única con el nombre del titular."
 
 #. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "No transaction is waiting for a voucher."
+msgstr "Ningún consumo espera comprobante."
+
+#. module: credit_card_management
 #: model_terms:ir.actions.act_window,help:credit_card_management.action_credit_card_transaction
 msgid "No transactions yet"
 msgstr "Todavía no hay consumos"
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "No voucher request sent to %s: the employee has no work email."
+msgstr "No se envió el pedido de comprobantes a %s: el empleado no tiene correo laboral."
 
 #. module: credit_card_management
 #: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_transaction__authorization_state__not_authorized
@@ -1380,6 +1539,12 @@ msgstr "Observaciones"
 
 #. module: credit_card_management
 #. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "One voucher matches: confirm it."
+msgstr "Coincide un comprobante: confírmelo."
+
+#. module: credit_card_management
+#. odoo-python
 #: code:addons/credit_card_management/models/credit_card_settings.py:0
 msgid "Only credit card administrators can change these settings."
 msgstr "Solo los administradores de tarjetas de crédito pueden cambiar estos ajustes."
@@ -1389,6 +1554,12 @@ msgstr "Solo los administradores de tarjetas de crédito pueden cambiar estos aj
 #: code:addons/credit_card_management/wizards/card_replace_wizard.py:0
 msgid "Only credit card administrators can create cards."
 msgstr "Solo los administradores de tarjetas de crédito pueden crear tarjetas."
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "Only credit card administrators can generate payments."
+msgstr "Solo los administradores de tarjetas pueden generar pagos."
 
 #. module: credit_card_management
 #. odoo-python
@@ -1481,6 +1652,7 @@ msgid "Pages"
 msgstr "Páginas"
 
 #. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__wrong_journal_count
 #: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_transaction__payment_state__wrong_journal
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
 msgid "Paid with another journal"
@@ -1491,6 +1663,12 @@ msgstr "Pagado con otro diario"
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
 msgid "Paid with the card journal"
 msgstr "Pagado con el diario de la tarjeta"
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "Paid with the card journal (%s) but the payment has no voucher."
+msgstr "Pagado con el diario de la tarjeta (%s), pero el pago no tiene comprobante."
 
 #. module: credit_card_management
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_settings_view_form
@@ -1505,14 +1683,37 @@ msgid "Payment"
 msgstr "Pago"
 
 #. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "Payment %s generated with the card journal."
+msgstr "Pago %s generado con el diario de la tarjeta."
+
+#. module: credit_card_management
 #: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_transaction__payment_state__generated
 msgid "Payment generated"
 msgstr "Pago generado"
 
 #. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__payment_generation_enabled
+msgid "Payment generation enabled"
+msgstr "Generación de pagos habilitada"
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "Payment generation is disabled in the settings."
+msgstr "La generación de pagos está deshabilitada en los ajustes."
+
+#. module: credit_card_management
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
 msgid "Payment pending"
 msgstr "Pago pendiente"
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "Payments are generated while the statement is in process."
+msgstr "Los pagos se generan mientras el resumen está en proceso."
 
 #. module: credit_card_management
 #: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_transaction__authorization_state__pending
@@ -1540,6 +1741,11 @@ msgstr "Período desde"
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__date_to
 msgid "Period to"
 msgstr "Período hasta"
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__voucher_candidate_ids
+msgid "Possible vouchers"
+msgstr "Comprobantes posibles"
 
 #. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__previous_balance
@@ -1695,6 +1901,21 @@ msgid "Replaces card"
 msgstr "Reemplaza a la tarjeta"
 
 #. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
+msgid "Reprocess"
+msgstr "Reprocesar"
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
+msgid "Request vouchers"
+msgstr "Pedir comprobantes"
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__voucher_request_on_process
+msgid "Request vouchers when the process starts"
+msgstr "Pedir comprobantes al iniciar el proceso"
+
+#. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_ai_log__user_id
 msgid "Requested by"
 msgstr "Solicitado por"
@@ -1703,6 +1924,11 @@ msgstr "Solicitado por"
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__activity_user_id
 msgid "Responsible User"
 msgstr "Usuario responsable"
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_transaction__control_message
+msgid "Result of the last voucher and payment control."
+msgstr "Resultado del último control de comprobantes y pagos."
 
 #. module: credit_card_management
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_form
@@ -1783,6 +2009,18 @@ msgstr "Varias tarjetas coinciden con los dígitos leídos."
 #: code:addons/credit_card_management/wizards/setup_wizard.py:0
 msgid "Several partners match the bank: check the proposed one."
 msgstr "Varios contactos coinciden con el banco: revise el propuesto."
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "Several payments of the card journal match."
+msgstr "Coinciden varios pagos del diario de la tarjeta."
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "Several vouchers match: choose the right one."
+msgstr "Coinciden varios comprobantes: elija el correcto."
 
 #. module: credit_card_management
 #: model:ir.model.fields,help:credit_card_management.field_credit_card_bank__code
@@ -1895,6 +2133,11 @@ msgstr "Subtotales por tarjeta"
 #: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_ai_log__status__success
 msgid "Success"
 msgstr "Correcto"
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_transaction__voucher_match__suggested
+msgid "Suggested"
+msgstr "Sugerida"
 
 #. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_card_total__amount_extracted
@@ -2089,6 +2332,14 @@ msgstr ""
 
 #. module: credit_card_management
 #. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid ""
+"The voucher was paid with %(journals)s instead of the card journal %(card)s."
+" The payment is not changed: correct it with a reversal if needed."
+msgstr "El comprobante se pagó con %(journals)s en lugar del diario de la tarjeta %(card)s. El pago no se modifica: corríjalo con una reversión si hace falta."
+
+#. module: credit_card_management
+#. odoo-python
 #: code:addons/credit_card_management/models/credit_card_statement.py:0
 msgid "This line is not in the last reading of the PDF."
 msgstr "Esta línea no está en la última lectura del PDF."
@@ -2144,6 +2395,11 @@ msgstr "Totales por moneda"
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_card_replace_wizard__transaction_id
 msgid "Transaction"
 msgstr "Consumo"
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_transaction__voucher_difference
+msgid "Transaction amount minus voucher amount, in the transaction currency."
+msgstr "Importe del consumo menos importe del comprobante, en la moneda del consumo."
 
 #. module: credit_card_management
 #: model:ir.actions.act_window,name:credit_card_management.action_credit_card_transaction
@@ -2214,6 +2470,11 @@ msgid "User"
 msgstr "Usuario"
 
 #. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_transaction__voucher_move_id
+msgid "Vendor bill or receipt of the purchase."
+msgstr "Factura o recibo del proveedor de la compra."
+
+#. module: credit_card_management
 #: model:ir.model.fields,help:credit_card_management.field_credit_card_bank__partner_id
 msgid ""
 "Vendor that issues the statements; the statement documents are registered to"
@@ -2233,9 +2494,34 @@ msgid "Voucher"
 msgstr "Comprobante"
 
 #. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__voucher_amount
+msgid "Voucher amount"
+msgstr "Importe del comprobante"
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__voucher_amount_tolerance
+msgid "Voucher amount tolerance"
+msgstr "Tolerancia de importe del comprobante"
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__voucher_date_window
+msgid "Voucher date window (days)"
+msgstr "Ventana de fechas del comprobante (días)"
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__voucher_move_id
+msgid "Voucher document"
+msgstr "Documento del comprobante"
+
+#. module: credit_card_management
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
 msgid "Voucher found"
 msgstr "Comprobante encontrado"
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__voucher_match
+msgid "Voucher match"
+msgstr "Coincidencia del comprobante"
 
 #. module: credit_card_management
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
@@ -2243,9 +2529,56 @@ msgid "Voucher not found"
 msgstr "Comprobante no encontrado"
 
 #. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__payment_ids
+msgid "Voucher payments"
+msgstr "Pagos del comprobante"
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+msgid "Voucher pending"
+msgstr "Comprobante pendiente"
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__voucher_request_count
+msgid "Voucher requests"
+msgstr "Pedidos de comprobante"
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "Voucher requests are sent while the statement is in process."
+msgstr "Los pedidos de comprobantes se envían mientras el resumen está en proceso."
+
+#. module: credit_card_management
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
 msgid "Voucher to review"
 msgstr "Comprobante a revisar"
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_settings_view_form
+msgid "Vouchers and payments"
+msgstr "Comprobantes y pagos"
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_settings__voucher_date_window
+msgid ""
+"Vouchers and payments are searched this many days before and after the "
+"transaction date."
+msgstr "Los comprobantes y pagos se buscan esta cantidad de días antes y después de la fecha del consumo."
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid ""
+"Vouchers and payments checked again: %(changed)s line(s) changed, "
+"%(pending)s without voucher, %(wrong)s paid with another journal."
+msgstr "Comprobantes y pagos controlados de nuevo: %(changed)s línea(s) cambiaron, %(pending)s sin comprobante, %(wrong)s pagada(s) con otro diario."
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "Vouchers pending for card statement %s"
+msgstr "Comprobantes pendientes del resumen de tarjeta %s"
 
 #. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__website_message_ids
@@ -2266,10 +2599,21 @@ msgid "Without card"
 msgstr "Sin tarjeta"
 
 #. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__voucher_pending_count
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
+msgid "Without voucher"
+msgstr "Sin comprobante"
+
+#. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_bank__wizard_id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_card__wizard_id
 msgid "Wizard"
 msgstr "Asistente"
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
+msgid "Wrong journal"
+msgstr "Diario incorrecto"
 
 #. module: credit_card_management
 #. odoo-python
