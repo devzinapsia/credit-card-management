@@ -18,23 +18,47 @@ parámetros apagados o ganchos aislados (ver DECISIONS).
 - Fase 5 (reclamos, consumo desconocido, débitos automáticos, devoluciones):
   `2b8e15c`, 19.0.1.4.0. Antes, `5fea796` corrige la moneda de la deuda del
   empleado (bug de la fase 3 que encontró un test de la fase 5).
-- **Estado final**: las 5 fases implementadas, 88 tests en verde en `ccm_test`
-  y 89 en `ccm_ar_test` (con `l10n_ar` y el puente). Ciclo instalar /
-  verificar / desinstalar / reinstalar OK en `pi_ccm` para los dos módulos.
-  Sin push a `origin/19.0`.
+- Después de la fase 5 (revisión final):
+  - `21342ef` [FIX]: titulares y aprobadores ya no tienen acceso a los
+    resúmenes (con lectura veían el PDF y el chatter con los consumos de
+    todos).
+  - `16bce54`: impuesto configurable en las líneas de gastos (hallazgo en pi,
+    ver D-18).
+- **Estado final**: las 5 fases implementadas, 19.0.1.4.1. 90 tests en verde
+  en `ccm_test`; en `ccm_ar_test` (con `l10n_ar` y el puente) la suite pasó
+  completa (89) antes de los dos últimos commits. Ciclo instalar / verificar /
+  desinstalar / reinstalar OK en `pi_ccm` para los dos módulos. Sin push a
+  `origin/19.0`.
+- **Tests en `pi_ccm`**: no se pueden correr con el código local desde la
+  fase 2. Los tests crean una compañía con plan de cuentas, y la base de
+  odoo.sh es de un Odoo 19 más nuevo (`shared_to_branches` es texto y la
+  regla de diarios usa `legal_entity_root_id`). Lo que se validó con los
+  módulos reales de pi, como superusuario y con rollback:
+  - configuración automática sobre los 41 diarios;
+  - comprobantes contra pagos reales;
+  - generación de pago con `account_payment_pro`;
+  - documentos del cierre de Galicia según el circuito: GNF, FACCP con tipo
+    39 y cada impuesto en su cuenta;
+  - pago del resumen: un pago por moneda desde BGA1, numerado "OP-X";
+  - deuda del empleado y su reversión.
 
 ## Para revisar con el usuario
 1. Decisiones abiertas implementadas con valor por defecto (ver DECISIONS):
    D-02, D-03, D-04, D-06, D-07, D-11, D-12, D-13, D-16, D-17, D-18 y las
    propuestas D-P2-01, D-P3-01, D-P3-02, D-P4-01, D-P4-02, D-P5-01.
-2. Campo nuevo en `account.move` (`credit_card_statement_id`): ¿filtro o
-   agrupación en la lista de facturas? (pregunta "always ask" pendiente).
-3. Prueba real con IA: hace falta una clave y el OK explícito para enviar un
+2. Campos nuevos en modelos existentes ("always ask" pendiente):
+   `account.move.credit_card_statement_id` (¿filtro o agrupación en facturas?)
+   y `res.company.credit_card_debt_*`.
+3. D-18 con Contabilidad: cómo se arma el comprobante fiscal de gastos del
+   banco (IVA calculado sobre comisiones, percepciones), porque en pi el 39 A
+   no se puede publicar con "IVA No Corresponde".
+4. D-P2-04: talonario de los pagos generados con el diario de la tarjeta.
+5. Prueba real con IA: hace falta una clave y el OK explícito para enviar un
    PDF real a un proveedor. Pendientes de confirmar en vivo: el campo de
    esquema de Gemini, los nombres de `usage` de OpenAI y la calidad de
    lectura de los 4 formatos.
-4. Datos de pi a corregir antes de la configuración automática (ver abajo).
-5. Push a `origin/19.0`.
+6. Datos de pi a corregir antes de la configuración automática (ver abajo).
+7. Push a `origin/19.0`.
 
 ## Entorno local (esta máquina)
 - Rutas: `~/.claude/local-paths.env` (todas las claves presentes).
@@ -79,7 +103,7 @@ parámetros apagados o ganchos aislados (ver DECISIONS).
   grupos Usuario / Administrador, reglas multicompañía, i18n es y es_AR.
 - Tests: 51 en `ccm_test`, todos en verde (UAT-01, 02, 03, 04, 15, 16, seguridad,
   adaptadores con HTTP simulado, configuración automática, reemplazo).
-  En `pi_ccm`: 46 de 51; los 5 restantes dan `AttributeError: legal_entity_root_id`, por la diferencia de versión de arriba.
+  En `pi_ccm` (al cierre de la fase 1): 46 de 51; los 5 restantes daban `AttributeError: legal_entity_root_id`, por la diferencia de versión de arriba.
 - Ciclo en `pi_ccm`: instalar OK → verificado `installed 19.0.1.0.0` →
   desinstalar OK (0 modelos, 0 tablas, 0 parámetros) → reinstalar OK.
 - Corrida en seco de la configuración automática sobre los 41 diarios reales
