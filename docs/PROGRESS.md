@@ -11,7 +11,11 @@ parámetros apagados o ganchos aislados (ver DECISIONS).
   ciclo en pi_ccm OK.
 - Fase 3 (autorización, deuda del empleado, titular y aprobador): `3054f99`,
   19.0.1.2.0, 71 tests en verde, ciclo en pi_ccm OK.
-- En curso: fase 4.
+- Fase 4 (cuotas, moneda extranjera, cierre con documentos y pago del resumen):
+  `7d0cc70`, 19.0.1.3.0, 80 tests en verde; puente `credit_card_management_l10n_ar`
+  `90bd6e2` (test en `ccm_ar_test`, base de pruebas con `l10n_ar`; la suite del
+  módulo base también pasa ahí). Ciclos en pi_ccm OK (el puente se instala solo).
+- En curso: fase 5.
 
 ## Entorno local (esta máquina)
 - Rutas: `~/.claude/local-paths.env` (todas las claves presentes).
@@ -21,6 +25,8 @@ parámetros apagados o ganchos aislados (ver DECISIONS).
   Config durable: `$ZINAPSIA_DB_BACKUPS_ROOT/pi_ccm_20261127/ccm_test.conf`.
   Python: `$ODOO_19_SRC/venv19/bin/python`.
   `odoo-bin -c <ccm_test.conf> -d ccm_test -u credit_card_management --test-tags /credit_card_management --stop-after-init`
+- **Base de tests con Argentina**: `ccm_ar_test` (mismo `ccm_test.conf`), con
+  `credit_card_management_l10n_ar` instalado.
 - **Base con datos reales**: `pi_ccm`, restaurada del backup
   `devzinapsia-pi-main-35851372_2026-11-26_222653_test_nofs.zip`, neutralizada,
   sin filestore. Config: `$ZINAPSIA_DB_BACKUPS_ROOT/pi_ccm_20261127/odoo_local.conf`.
