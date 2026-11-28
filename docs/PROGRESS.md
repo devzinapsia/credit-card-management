@@ -9,7 +9,9 @@ parámetros apagados o ganchos aislados (ver DECISIONS).
 - Fase 1: `4d0cc96`. Ajustes del módulo para su administrador: `ef5f124`.
 - Fase 2 (comprobantes y pagos): `55a0c70`, 19.0.1.1.0, 63 tests en verde,
   ciclo en pi_ccm OK.
-- En curso: fase 3.
+- Fase 3 (autorización, deuda del empleado, titular y aprobador): `3054f99`,
+  19.0.1.2.0, 71 tests en verde, ciclo en pi_ccm OK.
+- En curso: fase 4.
 
 ## Entorno local (esta máquina)
 - Rutas: `~/.claude/local-paths.env` (todas las claves presentes).
