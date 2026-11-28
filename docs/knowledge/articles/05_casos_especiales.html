@@ -1,0 +1,29 @@
+<h1>Casos especiales</h1>
+
+<h2>Compras en cuotas</h2>
+<ul>
+<li>La IA lee la cuota (por ejemplo <code>C.03/06</code> = cuota 3 de 6).</li>
+<li>Por defecto, la compra se documenta <strong>por el total</strong>: la cuota 1 busca la factura por cuota × cantidad de cuotas, y las siguientes se vinculan a la compra original de un resumen anterior y usan el mismo comprobante (campo <em>Compra original</em>).</li>
+<li>Si una cuota posterior no encuentra la anterior, queda <strong>a revisar</strong> y no se crea ningún comprobante ni pago.</li>
+<li>Las cuotas nunca generan pagos automáticos.</li>
+</ul>
+
+<h2>Dólares</h2>
+<p>Cada consumo conserva su moneda. Los totales se controlan por moneda y, al cerrar, los consumos en dólares van en un comprobante aparte. Si los dólares se pagan en pesos, la diferencia de cotización la resuelve el pago (ver punto 3.2 del <a href="kt-article:circuito">circuito</a>).</p>
+
+<h2>Tarjeta reemplazada (extravío, robo o renovación)</h2>
+<p>Si el resumen trae dígitos que no coinciden con ninguna tarjeta pero el titular sí tiene una tarjeta de esa marca, la línea queda <em>a revisar</em> con el aviso <em>¿tarjeta reemplazada?</em>. Un administrador usa <strong>Tarjeta reemplazada</strong> en la línea: confirma el titular, el nombre del nuevo diario (copia del anterior con los dígitos nuevos) y si se archiva la tarjeta anterior. Se crean el diario y la tarjeta nuevos y se les asignan las líneas del resumen.</p>
+
+<h2>Consumo desconocido (reclamo al banco)</h2>
+<ul>
+<li>Si el titular no reconoce un consumo: <strong>Consumo desconocido</strong>, con el número de reclamo del banco y una nota. No es lo mismo que <em>No autorizado</em>.</li>
+<li>El reclamo se sigue aunque el resumen esté terminado, y se cierra con <strong>Resolver reclamo</strong>: <em>Reconocido</em>, <em>Reclamo rechazado</em> o <em>Devuelto por el banco</em> (eligiendo la línea de devolución de un resumen posterior).</li>
+<li>Por defecto se puede cerrar el resumen con reclamos abiertos, y el consumo reclamado se incluye en los comprobantes del cierre porque el banco lo cobra. Ambas cosas se cambian en los ajustes.</li>
+<li>Si el consumo tenía deuda del empleado y el banco lo devolvió, la línea queda marcada para que Contabilidad decida qué hacer con esa deuda: no se modifica sola.</li>
+</ul>
+
+<h2>Devoluciones y notas de crédito</h2>
+<p>Una devolución del resumen se vincula a la compra original de un resumen anterior (misma tarjeta, importe y comercio) y su comprobante se busca entre las notas de crédito del proveedor. Si la compra original estaba en reclamo, se avisa para resolverlo.</p>
+
+<h2>Débitos automáticos</h2>
+<p>Seguros, suscripciones y servicios debitados en la tarjeta se leen como <strong>Débito automático</strong>. Su comprobante (la factura recurrente) se busca como el de cualquier compra y van al comprobante de consumos del cierre.</p>

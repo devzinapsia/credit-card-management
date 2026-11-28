@@ -1,0 +1,40 @@
+<h1>Tarjetas de crédito</h1>
+<p>Cómo gestionamos en Odoo las tarjetas de crédito corporativas: el circuito contable que usamos en todos los clientes y el módulo <strong>Gestión de tarjetas de crédito</strong>, que lee los resúmenes del banco con inteligencia artificial y ayuda a controlarlos y cerrarlos.</p>
+
+<h2>El circuito en una línea</h2>
+<ol>
+<li>Durante el mes, cada factura que se paga con tarjeta se paga con el <strong>diario de la tarjeta</strong> de quien hizo la compra.</li>
+<li>Cuando llega el resumen, se cargan al banco emisor los comprobantes de <strong>consumos en pesos</strong>, <strong>consumos en dólares</strong> y <strong>gastos e impuestos</strong> de la tarjeta.</li>
+<li>Esos comprobantes se pagan desde el <strong>diario del banco</strong> y se concilian con el extracto.</li>
+<li>Al final, la cuenta de la tarjeta tiene que quedar en <strong>cero</strong>.</li>
+</ol>
+<p>El detalle con imágenes está en <a href="kt-article:circuito">Circuito de tarjetas de crédito</a>.</p>
+
+<h2>Qué hace el módulo</h2>
+<table class="table table-bordered">
+<thead><tr><th>Etapa</th><th>Qué resuelve</th></tr></thead>
+<tbody>
+<tr><td>Configuración</td><td>Bancos, marcas y tarjetas (cada una con su diario y su titular), armados automáticamente a partir de los diarios de tarjeta.</td></tr>
+<tr><td>Lectura del resumen</td><td>Se sube el PDF del banco y la IA (Claude, Gemini u OpenAI) extrae cada consumo, cargo e impuesto. El sistema controla los totales por moneda y por tarjeta.</td></tr>
+<tr><td>Comprobantes y pagos</td><td>Busca la factura de cada compra y controla que se haya pagado con el diario de la tarjeta correcta. Pide por correo los comprobantes que faltan.</td></tr>
+<tr><td>Autorización</td><td>Cada consumo se autoriza o no. Los no autorizados pueden generar la deuda del empleado.</td></tr>
+<tr><td>Cierre</td><td>Crea los comprobantes al banco (consumos por moneda y gastos e impuestos) y registra el pago del resumen, igual que el circuito manual.</td></tr>
+<tr><td>Casos especiales</td><td>Cuotas, dólares, consumos desconocidos en reclamo, devoluciones, débitos automáticos y tarjetas reemplazadas.</td></tr>
+</tbody>
+</table>
+
+<h2>Por dónde empezar</h2>
+<ul>
+<li>Si vas a configurar el módulo: <a href="kt-article:puesta">Puesta en marcha del módulo</a>.</li>
+<li>Si vas a procesar el resumen del mes: <a href="kt-article:resumen">El resumen mensual paso a paso</a>.</li>
+<li>Si tenés una tarjeta o autorizás consumos: <a href="kt-article:titulares">Titulares y aprobadores</a>.</li>
+<li>Cuotas, dólares, reclamos y otros casos: <a href="kt-article:especiales">Casos especiales</a>.</li>
+<li>Errores y dudas habituales: <a href="kt-article:faq">Preguntas frecuentes y controles</a>.</li>
+</ul>
+
+<h2>Antes de usarlo</h2>
+<ul>
+<li><strong>Privacidad:</strong> para leer un resumen, el PDF se envía al servicio de IA elegido en los ajustes (Anthropic, Google u OpenAI), con la cuenta que la empresa contrató con ese proveedor.</li>
+<li><strong>Seguridad:</strong> nunca se guarda el número completo de una tarjeta, solo sus últimos dígitos. La clave del proveedor de IA se guarda encriptada y no se vuelve a mostrar.</li>
+<li><strong>Nada contable se hace solo:</strong> los pagos automáticos, la deuda del empleado y los comprobantes del cierre están apagados hasta que se activan en los ajustes o en cada banco, y se crean en borrador salvo que se configure lo contrario.</li>
+</ul>

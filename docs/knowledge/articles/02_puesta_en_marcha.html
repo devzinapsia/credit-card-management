@@ -1,0 +1,49 @@
+<h1>Puesta en marcha del módulo</h1>
+<p>Se hace una sola vez por compañía. Requiere el permiso <strong>Administrador</strong> de <em>Tarjetas de crédito</em>.</p>
+
+<h2>1. Permisos</h2>
+<p>En <em>Ajustes &gt; Usuarios</em>, en cada usuario:</p>
+<table class="table table-bordered">
+<thead><tr><th>Permiso</th><th>Para quién</th><th>Qué puede hacer</th></tr></thead>
+<tbody>
+<tr><td><strong>Tarjetas de crédito: Usuario</strong></td><td>Administración / Tesorería / Contabilidad</td><td>Cargar y procesar resúmenes, revisar consumos, autorizar, cerrar.</td></tr>
+<tr><td><strong>Tarjetas de crédito: Administrador</strong></td><td>Responsable del circuito</td><td>Todo lo anterior, más los ajustes, bancos, marcas, tarjetas y la configuración automática.</td></tr>
+<tr><td><strong>Titulares de tarjetas de crédito: Titular</strong></td><td>Empleados con tarjeta</td><td>Ver solo sus consumos y adjuntar los comprobantes.</td></tr>
+<tr><td><strong>Titulares de tarjetas de crédito: Aprobador</strong></td><td>Jefes o responsables de autorizar</td><td>Lo del titular, más autorizar los consumos de las tarjetas donde figuran como aprobadores.</td></tr>
+</tbody>
+</table>
+<p>Para que un titular entre a Odoo, su empleado tiene que tener un usuario vinculado.</p>
+
+<h2>2. Ajustes del módulo</h2>
+<p><em>Tarjetas de crédito &gt; Ajustes &gt; Ajustes</em>. Al terminar, botón <strong>Guardar</strong>.</p>
+<ul>
+<li><strong>Proveedor de IA</strong>: Claude, Gemini u OpenAI. Elegí el modelo (vienen modelos económicos por defecto) y pegá la <strong>clave de API</strong> de la cuenta de la empresa. La clave queda guardada y solo se ven sus últimos 4 caracteres; con <strong>Quitar</strong> se borra.</li>
+<li><strong>Límites</strong>: tamaño y páginas máximas del PDF, tiempo de espera, reintentos y la confianza mínima (debajo de ella, la línea queda <em>a revisar</em>).</li>
+<li><strong>Comprobantes y pagos</strong>: cuántos días antes y después se buscan los comprobantes, la tolerancia de importe, si un comprobante único se vincula solo, si se piden comprobantes al iniciar el proceso, el plazo del pedido y si se permite generar pagos (apagado por defecto).</li>
+<li><strong>Cuotas y cierre</strong>: si las compras en cuotas se documentan por el total o por cuota, y qué exige el cierre (pagos con diario incorrecto revisados, todos los comprobantes encontrados, reclamos abiertos).</li>
+<li><strong>Autorización y deuda del empleado</strong>: si el cierre exige las autorizaciones resueltas y qué hacer con los no autorizados: <em>Solo informar</em> o <em>Asiento contable</em> (diario, cuenta a cobrar al empleado, cuenta de recupero y si se publica).</li>
+</ul>
+
+<h2>3. Configuración automática (estándar Zinapsia)</h2>
+<p>Usa los diarios de tipo <strong>Tarjeta de crédito</strong> que ya existen, siempre que tengan el nombre estándar:</p>
+<p><code>Tarjeta de crédito - Marca - Banco - Titular (últimos dígitos)</code>, por ejemplo <code>Tarjeta de crédito - Visa - Galicia - Juan Perez (6811)</code>.</p>
+<ol>
+<li>Abrí <em>Tarjetas de crédito &gt; Ajustes &gt; Configuración automática</em> (o el botón <strong>Ejecutar configuración automática</strong> de los ajustes).</li>
+<li>Revisá la lista de <strong>Bancos</strong>: el <strong>proveedor del banco</strong> (a quién se le cargan los comprobantes del resumen) y el <strong>diario del banco</strong> (desde donde se paga el resumen). Si hay varios posibles, el sistema propone uno y lo avisa en la nota.</li>
+<li>Revisá la lista de <strong>Tarjetas</strong>: marca, últimos dígitos y <strong>titular</strong> (el empleado se propone por el nombre del diario). Solo se configuran las marcadas en <em>Configurar</em>.</li>
+<li>Las tarjetas con problemas quedan sin marcar y con una nota: nombre de banco mal escrito, dos diarios con los mismos dígitos o titular que no es empleado. Corregí el nombre del diario o elegí el empleado y marcala.</li>
+<li><strong>Confirmar</strong>. Se puede ejecutar de nuevo cuando se agregan tarjetas: solo completa lo que falta, no duplica nada.</li>
+</ol>
+<p>También se pueden cargar o corregir a mano en <em>Ajustes &gt; Bancos</em>, <em>Marcas de tarjeta</em> y <em>Tarjetas</em>. En cada tarjeta se indican los <strong>aprobadores</strong> (por defecto, el usuario del jefe del titular).</p>
+
+<h2>4. Cierre contable por banco (opcional)</h2>
+<p>Para que el módulo cree los comprobantes del resumen como en el <a href="kt-article:circuito">circuito</a>, en cada banco, pestaña <strong>Cierre</strong>:</p>
+<ul>
+<li><strong>Crear documentos del cierre</strong> y, si se quiere, <strong>Publicar los documentos del cierre</strong> (si no, quedan en borrador para Contabilidad).</li>
+<li><strong>Diario de consumos</strong>: el de gastos no fiscales (por ejemplo <em>Gastos No Fiscales</em>).</li>
+<li><strong>Diario de gastos</strong>: el de facturas de proveedor fiscales. En Argentina, el tipo de documento de gastos es por defecto el <strong>39 (Otros comprobantes R.G. 1415)</strong>, hasta que el banco emita su liquidación.</li>
+<li><strong>Cuenta de gastos bancarios</strong> (comisiones, renovaciones, mantenimiento, intereses), <strong>cuenta de impuestos por defecto</strong> y las <strong>reglas</strong> por palabra clave para mandar cada impuesto a su cuenta (por ejemplo <code>IVA $</code> a IVA crédito fiscal, <code>PERCEP.IVA</code> a percepción de IVA, <code>IIBB</code> a percepción de IIBB).</li>
+<li><strong>Impuesto por defecto de las líneas de gastos</strong>: lo exige la localización en los comprobantes fiscales. El tratamiento de IVA del comprobante de gastos se define con Contabilidad.</li>
+<li><strong>Pago del resumen</strong>: <em>Un pago por moneda</em> para registrar desde el diario del banco un pago por los pesos (consumos y gastos) y otro por los dólares.</li>
+</ul>
+<p>La cuenta de pasivo de cada marca (por ejemplo <em>Tarjeta de crédito Visa Galicia a pagar</em>) se toma de los diarios de tarjeta y es la que usa el comprobante de consumos.</p>

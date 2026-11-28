@@ -1,0 +1,77 @@
+<h1>El resumen mensual paso a paso</h1>
+<p>Para usuarios de <em>Tarjetas de crédito</em> (Tesorería / Administración). Un resumen corresponde a una marca de un banco (por ejemplo, Visa Galicia) y un mes.</p>
+
+<h2>Estados del resumen</h2>
+<table class="table table-bordered">
+<thead><tr><th>Estado</th><th>Qué significa</th></tr></thead>
+<tbody>
+<tr><td><strong>Borrador</strong></td><td>Resumen creado con su PDF. Se lee y se revisa la lectura.</td></tr>
+<tr><td><strong>En proceso</strong></td><td>Se gestionan comprobantes, pagos y autorizaciones.</td></tr>
+<tr><td><strong>Terminado</strong></td><td>Cerrado. Ya no se puede modificar (solo se siguen los reclamos).</td></tr>
+</tbody>
+</table>
+
+<h2>1. Cargar el resumen</h2>
+<ol>
+<li><em>Tarjetas de crédito &gt; Nuevo resumen</em>, o <strong>Nuevo resumen</strong> en la tarjeta del banco en el <em>Tablero</em>.</li>
+<li>Completá <strong>banco y marca</strong>, <strong>período</strong> (desde / hasta), <strong>descripción</strong>, <strong>diario del banco</strong>, <strong>fecha de cierre</strong> y <strong>fecha de vencimiento</strong>, y adjuntá el <strong>PDF</strong> que envía el banco.</li>
+<li><strong>Crear y leer</strong>. El resumen se numera <em>BANCO/AAAA-MM</em> (con la marca si el banco tiene varias).</li>
+</ol>
+
+<h2>2. Lectura con IA</h2>
+<p>La lectura corre en segundo plano y tarda de segundos a unos minutos. Mientras tanto el resumen muestra <em>Leyendo</em>: recargá la página. Al terminar:</p>
+<ul>
+<li>La pestaña <strong>Consumos</strong> tiene cada línea del resumen: compras, cuotas, comisiones, impuestos, intereses, pagos y devoluciones, con su tarjeta, titular, moneda y cuota.</li>
+<li>La pestaña <strong>Totales</strong> compara el <em>total a pagar</em> de cada moneda y el <em>subtotal de cada tarjeta</em> impresos en el PDF con la suma de las líneas leídas. Si no cuadran, el resumen queda <em>Leído, a revisar</em> con el detalle.</li>
+<li>Cada lectura queda registrada en <strong>Lecturas de IA</strong> (proveedor, modelo, fecha, resultado, errores y la respuesta recibida, con los números de tarjeta enmascarados).</li>
+</ul>
+<p>Si la lectura falla (PDF ilegible, clave inválida, servicio no disponible), el resumen queda en <em>Error de lectura</em> con el motivo y no se crea nada: corregí el problema y usá <strong>Leer PDF</strong> otra vez.</p>
+
+<h2>3. Revisar la lectura</h2>
+<p>El botón <strong>A revisar</strong> filtra las líneas marcadas. Motivos habituales en <em>Problemas detectados</em>:</p>
+<ul>
+<li><strong>Tarjeta no identificada</strong>: elegí la tarjeta en la columna <em>Tarjeta</em>.</li>
+<li><strong>Dígitos desconocidos para un titular conocido</strong>: es una tarjeta reemplazada; ver <a href="kt-article:especiales">Casos especiales</a>.</li>
+<li><strong>Confianza baja de la IA</strong> o <strong>fecha fuera del período</strong>: compará con el PDF.</li>
+</ul>
+<p>Escribí lo que haga falta en <em>Observaciones</em> y usá <strong>Marcar como revisado</strong>. <strong>Volver a leer el PDF</strong> no duplica líneas ni borra lo que ya revisaste: las líneas que dejan de aparecer quedan marcadas, nunca se borran.</p>
+
+<h2>4. Iniciar el proceso</h2>
+<p><strong>Iniciar proceso</strong> pasa el resumen a <em>En proceso</em>. Si está configurado, en ese momento cada titular recibe por correo sus consumos sin comprobante.</p>
+
+<h2>5. Comprobantes y pagos</h2>
+<p>Después de cada lectura, el sistema busca el comprobante de cada compra:</p>
+<ol>
+<li>Primero entre los <strong>pagos hechos con el diario de la tarjeta</strong> por el mismo importe y en fechas cercanas: la factura de ese pago es el comprobante.</li>
+<li>Si no, entre las <strong>facturas de proveedor</strong> publicadas por el mismo importe y fecha.</li>
+</ol>
+<table class="table table-bordered">
+<thead><tr><th>Comprobante</th><th>Pago</th></tr></thead>
+<tbody>
+<tr><td><strong>Encontrado</strong>: vinculado (automático o elegido a mano).<br/><strong>A revisar</strong>: hay varios posibles; elegí el correcto en <em>Documento del comprobante</em>.<br/><strong>No encontrado</strong>: todavía no está cargado.</td>
+<td><strong>Pagado con el diario de la tarjeta</strong>: correcto.<br/><strong>Pagado con otro diario</strong>: error; el pago <u>no se modifica</u>, se corrige con una reversión y un pago nuevo.<br/><strong>Pendiente</strong>: el comprobante no tiene pago.<br/><strong>Pago generado</strong>: lo creó el módulo.</td></tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Pedir comprobantes</strong>: envía a cada titular un correo con sus compras sin comprobante y el plazo para enviarlos.</li>
+<li><strong>Reprocesar</strong>: cuando se cargan más facturas, busca de nuevo. No duplica nada y no cambia los comprobantes elegidos a mano.</li>
+<li><strong>Generar pagos</strong> (administradores, solo si está habilitado): paga con el diario de la tarjeta los comprobantes vinculados que no tienen pago y coinciden en importe.</li>
+</ul>
+
+<h2>6. Autorizar</h2>
+<p>Cada compra se <strong>autoriza</strong> o se marca <strong>No autorizado</strong> (pide el motivo). Lo hacen los aprobadores de cada tarjeta desde <em>Para autorizar</em>, o Tesorería desde el resumen (<strong>Autorizar pendientes</strong>). Con <strong>Crear deudas de empleados</strong> se genera el asiento de lo que el empleado le debe a la empresa (si está configurado).</p>
+
+<h2>7. Cerrar</h2>
+<p><strong>Marcar como terminado</strong> controla, según los ajustes:</p>
+<ul>
+<li>lectura terminada sin error y todas las compras con su tarjeta;</li>
+<li>autorizaciones resueltas;</li>
+<li>pagos con otro diario revisados;</li>
+<li>si el banco crea los comprobantes: totales cuadrados y configuración de cierre completa.</li>
+</ul>
+<p>Si el banco tiene el cierre activado, se crean los comprobantes del resumen (en el botón <strong>Documentos</strong>):</p>
+<ul>
+<li><strong>Consumos en pesos</strong> y <strong>consumos en dólares</strong>, en el diario de consumos, contra la cuenta de pasivo de la marca.</li>
+<li><strong>Gastos e impuestos</strong> del pie del resumen, en el diario de gastos, cada línea en su cuenta.</li>
+</ul>
+<p>Todos con fecha de cierre, vencimiento del resumen y proveedor el banco. Contabilidad los completa (número de comprobante, impuestos) y los publica. Después, <strong>Registrar el pago del resumen</strong> crea desde el diario del banco un pago por moneda, que se concilia con el extracto como cualquier otro pago (pasos 4 a 7 del <a href="kt-article:circuito">circuito</a>).</p>

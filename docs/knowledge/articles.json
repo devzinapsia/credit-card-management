@@ -1,0 +1,13 @@
+{
+  "zip_name": "knowledge_tarjetas_de_credito.zip",
+  "articles": [
+    {"key": "tc", "parent": null, "name": "Tarjetas de crédito", "icon": "💳", "body": "articles/00_tarjetas_de_credito.html"},
+    {"key": "circuito", "parent": "tc", "name": "Circuito de tarjetas de crédito", "icon": "🔁", "body": "SOURCE_ZIP:articles/a1/body.html"},
+    {"key": "puesta", "parent": "tc", "name": "Puesta en marcha del módulo", "icon": "⚙️", "body": "articles/02_puesta_en_marcha.html"},
+    {"key": "resumen", "parent": "tc", "name": "El resumen mensual paso a paso", "icon": "🧾", "body": "articles/03_resumen_paso_a_paso.html"},
+    {"key": "titulares", "parent": "tc", "name": "Titulares y aprobadores", "icon": "👤", "body": "articles/04_titulares_y_aprobadores.html"},
+    {"key": "especiales", "parent": "tc", "name": "Casos especiales", "icon": "🧩", "body": "articles/05_casos_especiales.html"},
+    {"key": "faq", "parent": "tc", "name": "Preguntas frecuentes y controles", "icon": "❓", "body": "articles/06_preguntas_frecuentes.html"}
+  ],
+  "source_zip": "../knowledge_export_20261127_1936.zip"
+}

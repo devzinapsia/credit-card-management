@@ -90,6 +90,17 @@ parámetros apagados o ganchos aislados (ver DECISIONS).
   - `i18n_tools/build_readme.py <módulo> <título>`: arma `README.rst` desde `readme/*.rst`.
   - `cycle.sh [módulo]`: ciclo instalar / verificar / desinstalar / reinstalar en `pi_ccm`.
 
+## Instructivo para Knowledge
+- Fuentes: `docs/knowledge/articles/*.html` + `docs/knowledge/articles.json`. El
+  artículo "Circuito de tarjetas de crédito" se toma tal cual (con imágenes)
+  de `docs/knowledge_export_20261127_1936.zip`.
+- Zip para *Knowledge > Transferencia > Importar* (módulo `knowledge_transfer`,
+  submódulo `zinapsia/knowledge`, formato 1): `docs/knowledge_tarjetas_de_credito.zip`.
+- **Regenerarlo con cada cambio del módulo** (pedido del usuario, 2026-11-28):
+  actualizar los artículos afectados y correr
+  `python3 docs/knowledge/build_knowledge_zip.py`. Validado importándolo en
+  `pi_ccm` (7 artículos, enlaces resueltos, 13 imágenes, sin advertencias).
+
 ## Hecho (fase 1)
 - Módulo `credit_card_management` 19.0.1.0.0: bancos → marcas → tarjetas
   (diario `credit`, empleado, últimos dígitos), configuración automática
