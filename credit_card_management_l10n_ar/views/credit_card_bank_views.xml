@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="credit_card_bank_view_form" model="ir.ui.view">
+        <field name="name">credit.card.bank.form.l10n_ar</field>
+        <field name="model">credit.card.bank</field>
+        <field name="inherit_id" ref="credit_card_management.credit_card_bank_view_form"/>
+        <field name="arch" type="xml">
+            <field name="taxes_account_id" position="after">
+                <field name="charges_document_type_id" invisible="not create_closing_documents"
+                       options="{'no_create': True}"/>
+                <field name="consumption_document_type_id" invisible="not create_closing_documents"
+                       options="{'no_create': True}"/>
+            </field>
+        </field>
+    </record>
+</odoo>
