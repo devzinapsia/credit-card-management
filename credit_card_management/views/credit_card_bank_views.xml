@@ -43,6 +43,33 @@
                         </group>
                     </group>
                     <notebook>
+                        <page string="Closing" name="closing">
+                            <group>
+                                <group string="Documents for the bank">
+                                    <field name="create_closing_documents"/>
+                                    <field name="post_closing_documents" invisible="not create_closing_documents"/>
+                                    <field name="consumption_journal_id" required="create_closing_documents"
+                                           invisible="not create_closing_documents" options="{'no_create': True}"/>
+                                    <field name="charges_journal_id" required="create_closing_documents"
+                                           invisible="not create_closing_documents" options="{'no_create': True}"/>
+                                    <field name="charges_account_id" required="create_closing_documents"
+                                           invisible="not create_closing_documents" options="{'no_create': True}"/>
+                                    <field name="taxes_account_id" invisible="not create_closing_documents"
+                                           options="{'no_create': True}"/>
+                                </group>
+                                <group string="Payment">
+                                    <field name="payment_grouping"/>
+                                </group>
+                            </group>
+                            <field name="charge_rule_ids" invisible="not create_closing_documents">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="keyword"/>
+                                    <field name="line_type"/>
+                                    <field name="account_id" options="{'no_create': True}"/>
+                                </list>
+                            </field>
+                        </page>
                         <page string="Card brands" name="brands">
                             <field name="brand_ids">
                                 <list editable="bottom">

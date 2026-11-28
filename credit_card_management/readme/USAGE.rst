@@ -27,4 +27,8 @@
 #. Click **Start process** to move the statement to **In process**, and
    **Mark as done** once every line has its card identified. A done
    statement can no longer be changed.
+#. When the bank creates closing documents, **Mark as done** creates them
+   (or use **Create closing documents** before). Accounting completes and
+   posts them; then **Register statement payment** pays them from the bank
+   journal, one payment per currency.
 #. Every AI reading is logged in *Settings > AI readings*.

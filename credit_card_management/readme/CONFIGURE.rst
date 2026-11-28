@@ -33,3 +33,12 @@
    Banks, brands and cards can also be maintained by hand in *Settings*.
 #. Optionally, in each card brand, add **reading notes** that describe the
    layout of that bank's statements.
+#. To book the closing, open each bank, tab **Closing**: enable **Create
+   closing documents**, choose the consumption journal (e.g. non fiscal
+   expenses), the charges journal (fiscal vendor bills), the bank charges
+   account, the default taxes account and the keyword rules of the taxes
+   (e.g. ``IVA`` to the VAT credit account, ``PERCEP`` to the perceptions
+   account). Choose **One payment per currency** to register the statement
+   payment from the bank journal.
+#. In the settings, choose how installment purchases are documented and the
+   closing rules (wrong journal payments reviewed, every voucher found).

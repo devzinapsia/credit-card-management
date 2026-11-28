@@ -23,3 +23,5 @@ access_credit_card_brand_cardholder,credit.card.brand cardholder,model_credit_ca
 access_credit_card_bank_cardholder,credit.card.bank cardholder,model_credit_card_bank,group_credit_card_cardholder,1,0,0,0
 access_credit_card_authorization_wizard_approver,credit.card.authorization.wizard approver,model_credit_card_authorization_wizard,group_credit_card_approver,1,1,1,1
 access_credit_card_authorization_wizard_user,credit.card.authorization.wizard user,model_credit_card_authorization_wizard,group_credit_card_user,1,1,1,1
+access_credit_card_charge_rule_user,credit.card.charge.rule user,model_credit_card_charge_rule,group_credit_card_user,1,0,0,0
+access_credit_card_charge_rule_manager,credit.card.charge.rule manager,model_credit_card_charge_rule,group_credit_card_manager,1,1,1,1

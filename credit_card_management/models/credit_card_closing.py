@@ -1,0 +1,392 @@
+from collections import defaultdict
+
+from odoo import Command, _, api, fields, models
+from odoo.exceptions import AccessError, UserError
+
+from .credit_card_account import normalize_tokens
+
+CONSUMPTION_TYPES = ("purchase", "installment", "refund")
+CHARGE_TYPES = ("fee", "tax", "interest")
+
+
+class AccountMove(models.Model):
+    _inherit = "account.move"
+
+    credit_card_statement_id = fields.Many2one(
+        "credit.card.statement", string="Credit card statement", readonly=True, copy=False,
+        index="btree_not_null", help="Card statement that created this document.",
+    )
+    credit_card_document_kind = fields.Selection(
+        [("consumption", "Consumption"), ("charges", "Charges and taxes")],
+        string="Card statement document", readonly=True, copy=False,
+    )
+
+
+class CreditCardBank(models.Model):
+    """Closing settings per bank (FRD 4.2 step 11, 5.8, 6.2, 6.3; D-08, D-09, D-10)."""
+
+    _inherit = "credit.card.bank"
+
+    create_closing_documents = fields.Boolean(
+        string="Create closing documents",
+        help="When the statement is done, create the vendor documents of the bank: one for the consumption "
+             "and one for the charges and taxes, per currency.",
+    )
+    post_closing_documents = fields.Boolean(
+        string="Post closing documents", help="Otherwise they stay in draft for accounting.",
+    )
+    consumption_journal_id = fields.Many2one(
+        "account.journal", string="Consumption journal",
+        domain="[('type', '=', 'purchase'), ('company_id', 'in', [company_id, False])]",
+        help="Purchase journal of the consumption documents (e.g. non fiscal expenses).",
+    )
+    charges_journal_id = fields.Many2one(
+        "account.journal", string="Charges journal",
+        domain="[('type', '=', 'purchase'), ('company_id', 'in', [company_id, False])]",
+        help="Purchase journal of the bank charges and taxes document (fiscal document).",
+    )
+    charges_account_id = fields.Many2one(
+        "account.account", string="Bank charges account",
+        help="Account of commissions, renewals, maintenance and interest.",
+    )
+    taxes_account_id = fields.Many2one(
+        "account.account", string="Default taxes account",
+        help="Account of the taxes and perceptions that no rule recognizes.",
+    )
+    charge_rule_ids = fields.One2many("credit.card.charge.rule", "bank_id", string="Charge rules")
+    payment_grouping = fields.Selection(
+        [("none", "Do not register"), ("per_currency", "One payment per currency")],
+        string="Statement payment", default="none", required=True,
+        help="Payments registered from the bank journal for the closing documents. The bank debits pesos "
+             "(consumption and charges) and dollars separately.",
+    )
+
+
+class CreditCardChargeRule(models.Model):
+    """Account of a charge or tax line, recognized by a word of its description (D-18)."""
+
+    _name = "credit.card.charge.rule"
+    _description = "Credit card charge rule"
+    _order = "bank_id, sequence, id"
+
+    bank_id = fields.Many2one("credit.card.bank", required=True, ondelete="cascade", index=True)
+    company_id = fields.Many2one(related="bank_id.company_id", store=True)
+    sequence = fields.Integer(default=10)
+    keyword = fields.Char(
+        required=True, help="Text searched in the line description, e.g. IVA, PERCEP, IIBB, SELLOS.",
+    )
+    line_type = fields.Selection(
+        [("any", "Any"), ("fee", "Fee"), ("tax", "Tax"), ("interest", "Interest")],
+        string="Applies to", default="any", required=True,
+    )
+    account_id = fields.Many2one("account.account", required=True)
+
+    def _matches(self, line):
+        self.ensure_one()
+        if self.line_type != "any" and self.line_type != line.line_type:
+            return False
+        return self.keyword.strip().lower() in (line.description or "").lower()
+
+
+class CreditCardTransaction(models.Model):
+    """Installments (FRD 5.7, UAT-12; D-07 open)."""
+
+    _inherit = "credit.card.transaction"
+
+    installment_origin_id = fields.Many2one(
+        "credit.card.transaction", string="Original purchase", readonly=True, copy=False,
+        index="btree_not_null", help="Transaction of a previous statement this installment belongs to.",
+    )
+    def _needs_voucher(self):
+        self.ensure_one()
+        if self.line_type == "installment":
+            return self.in_last_reading and bool(self.card_account_id)
+        return super()._needs_voucher()
+
+    def _installment_words(self):
+        self.ensure_one()
+        return {w for w in normalize_tokens(self.description) if len(w) > 2 and not w.isdigit()}
+
+    def _find_installment_origin(self, config):
+        """Hook: the previous installment of the same purchase, in older statements."""
+        self.ensure_one()
+        candidates = self.search([
+            ("id", "!=", self.id),
+            ("statement_id", "!=", self.statement_id.id),
+            ("card_account_id", "=", self.card_account_id.id),
+            ("line_type", "=", "installment"),
+            ("installment_total", "=", self.installment_total),
+            ("installment_number", "<", self.installment_number),
+            ("currency_id", "=", self.currency_id.id),
+            ("amount", ">=", self.amount - config["amount_tolerance"]),
+            ("amount", "<=", self.amount + config["amount_tolerance"]),
+        ], order="installment_number desc, date desc")
+        words = self._installment_words()
+        if words:
+            candidates = candidates.filtered(lambda c: words & c._installment_words())
+        return candidates[:1]
+
+    def _installment_purchase_amount(self):
+        """Hook: amount of the voucher of an installment purchase (D-07).
+
+        Default: the purchase was documented for its full amount (installment
+        amount times installments). With the per-installment mode each
+        installment has its own document.
+        """
+        self.ensure_one()
+        mode = self.env["credit.card.ai.service"]._param("installment_voucher_mode")
+        if mode == "per_installment":
+            return self.amount
+        return self.amount * (self.installment_total or 1)
+
+    def _find_voucher(self, config, used_vouchers, used_payments):
+        self.ensure_one()
+        if self.line_type != "installment":
+            return super()._find_voucher(config, used_vouchers, used_payments)
+        Move = self.env["account.move"]
+        mode = self.env["credit.card.ai.service"]._param("installment_voucher_mode")
+        if self.installment_number > 1 and mode != "per_installment":
+            origin = self._find_installment_origin(config)
+            if not origin:
+                return Move, _(
+                    "Installment %(n)s/%(total)s: the previous installment was not found. Check it by hand; "
+                    "no document nor payment is created.",
+                    n=self.installment_number, total=self.installment_total,
+                )
+            self.with_context(credit_card_from_matching=True).write({
+                "installment_origin_id": (origin.installment_origin_id or origin).id,
+            })
+            if origin.voucher_move_id:
+                return origin.voucher_move_id, False
+            return Move, _("Installment of %s, which has no voucher yet.", origin.statement_id.name)
+        # First installment (or one document per installment): search the
+        # purchase document for the full amount, never pay it automatically.
+        amount = self._installment_purchase_amount()
+        documents = Move.search(self._voucher_document_domain(config, amount=amount)) - used_vouchers
+        if len(documents) > 1:
+            documents = self._narrow_by_partner(documents, lambda m: m.partner_id)
+        return documents, False
+
+
+class CreditCardStatement(models.Model):
+    """Closing: documents for the bank and payment of the statement."""
+
+    _inherit = "credit.card.statement"
+
+    closing_move_ids = fields.One2many(
+        "account.move", "credit_card_statement_id", string="Closing documents", readonly=True,
+    )
+    closing_move_count = fields.Integer(compute="_compute_closing_move_count", string="Number of documents")
+    statement_payment_ids = fields.Many2many(
+        "account.payment", "credit_card_statement_payment_rel", "statement_id", "payment_id",
+        string="Statement payments", readonly=True, copy=False,
+    )
+    create_closing_documents = fields.Boolean(related="bank_id.create_closing_documents")
+    payment_grouping = fields.Selection(related="bank_id.payment_grouping")
+
+    @api.depends("closing_move_ids")
+    def _compute_closing_move_count(self):
+        for statement in self:
+            statement.closing_move_count = len(statement.closing_move_ids)
+
+    # ------------------------------------------------------------------
+    # Lines of each document
+    # ------------------------------------------------------------------
+    def _closing_lines(self, kind):
+        """Hook: lines of the statement that go to each closing document.
+
+        Consumption: purchases, installments and refunds of every card
+        (authorized or not: the company pays the whole statement). Charges:
+        fees, taxes and interest. Payments and the previous balance are
+        never booked again.
+        """
+        self.ensure_one()
+        types = CONSUMPTION_TYPES if kind == "consumption" else CHARGE_TYPES
+        return self.transaction_ids.filtered(lambda l: l.in_last_reading and l.line_type in types)
+
+    def _charge_account(self, line):
+        self.ensure_one()
+        bank = self.bank_id
+        rule = bank.charge_rule_ids.filtered(lambda r: r._matches(line))[:1]
+        if rule:
+            return rule.account_id
+        if line.line_type == "tax":
+            return bank.taxes_account_id or bank.charges_account_id
+        return bank.charges_account_id
+
+    def _prepare_closing_document_vals(self, kind, currency, lines):
+        """Hook: values of one closing document (bridges add fiscal data)."""
+        self.ensure_one()
+        bank, brand = self.bank_id, self.brand_id
+        total = sum(lines.mapped("amount"))
+        refund = total < 0
+        sign = -1 if refund else 1
+        if kind == "consumption":
+            label = _("%(brand)s statement in %(currency)s", brand=brand.name, currency=currency.name)
+            invoice_lines = [Command.create({
+                "name": label,
+                "account_id": brand.liability_account_id.id,
+                "quantity": 1,
+                "price_unit": sign * total,
+                "tax_ids": [Command.clear()],
+            })]
+            journal = bank.consumption_journal_id
+            ref = _("%(brand)s consumption in %(currency)s - %(statement)s",
+                    brand=brand.name, currency=currency.name, statement=self.name)
+        else:
+            invoice_lines = [Command.create({
+                "name": line.description,
+                "account_id": self._charge_account(line).id,
+                "quantity": 1,
+                "price_unit": sign * line.amount,
+                "tax_ids": [Command.clear()],
+            }) for line in lines]
+            journal = bank.charges_journal_id
+            ref = _("%(brand)s charges and taxes in %(currency)s - %(statement)s",
+                    brand=brand.name, currency=currency.name, statement=self.name)
+        return {
+            "move_type": "in_refund" if refund else "in_invoice",
+            "partner_id": bank.partner_id.id,
+            "journal_id": journal.id,
+            "currency_id": currency.id,
+            "invoice_date": self.closing_date,
+            "date": self.closing_date,
+            "invoice_payment_term_id": False,
+            "invoice_date_due": self.due_date,
+            "ref": ref,
+            "invoice_origin": self.name,
+            "credit_card_statement_id": self.id,
+            "credit_card_document_kind": kind,
+            "invoice_line_ids": invoice_lines,
+        }
+
+    def _check_closing_configuration(self):
+        self.ensure_one()
+        bank = self.bank_id
+        missing = []
+        if not bank.consumption_journal_id:
+            missing.append(_("consumption journal"))
+        if not bank.charges_journal_id:
+            missing.append(_("charges journal"))
+        if not bank.charges_account_id:
+            missing.append(_("bank charges account"))
+        if not self.brand_id.liability_account_id:
+            missing.append(_("liability account of the card brand"))
+        if missing:
+            raise UserError(_("Complete the closing settings of %(bank)s: %(missing)s.",
+                              bank=bank.name, missing=", ".join(str(m) for m in missing)))
+
+    def _create_closing_documents(self):
+        """Create the missing documents for the bank; idempotent (UAT-13, UAT-14, UAT-15)."""
+        moves = self.env["account.move"]
+        for statement in self:
+            statement._check_closing_configuration()
+            existing = statement.closing_move_ids.filtered(lambda m: m.state != "cancel")
+            for kind in ("consumption", "charges"):
+                groups = defaultdict(lambda: self.env["credit.card.transaction"])
+                for line in statement._closing_lines(kind):
+                    groups[line.currency_id] |= line
+                for currency, lines in groups.items():
+                    if not lines or currency.is_zero(sum(lines.mapped("amount"))):
+                        continue
+                    if existing.filtered(lambda m: m.credit_card_document_kind == kind and m.currency_id == currency):
+                        continue
+                    move = self.env["account.move"].sudo().create(
+                        statement._prepare_closing_document_vals(kind, currency, lines)
+                    )
+                    if statement.bank_id.post_closing_documents:
+                        move.action_post()
+                    moves |= move
+            if moves:
+                statement.message_post(body=_("Closing documents created: %s.", ", ".join(
+                    m.name if m.name and m.name != "/" else m.ref for m in moves)))
+        return moves
+
+    def action_create_closing_documents(self):
+        self._check_user_rights()
+        for statement in self:
+            if statement.state == "draft":
+                raise UserError(_("Start the process of the statement first."))
+            if not statement.bank_id.create_closing_documents:
+                raise UserError(_("The bank %s does not create closing documents.", statement.bank_id.name))
+            if not statement.totals_balanced:
+                raise UserError(_("The totals of the statement do not match the lines read."))
+        self.with_context(credit_card_allow_done_write=True)._create_closing_documents()
+        return True
+
+    def action_open_closing_documents(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Closing documents"),
+            "res_model": "account.move",
+            "view_mode": "list,form",
+            "domain": [("credit_card_statement_id", "=", self.id)],
+            "context": {"default_move_type": "in_invoice"},
+        }
+
+    # ------------------------------------------------------------------
+    # Payment of the statement (FRD 6.2; D-10)
+    # ------------------------------------------------------------------
+    def action_register_statement_payment(self):
+        self._check_user_rights()
+        if not self.env.user.has_group("credit_card_management.group_credit_card_manager"):
+            raise AccessError(_("Only credit card administrators can register the statement payment."))
+        for statement in self:
+            if statement.bank_id.payment_grouping != "per_currency":
+                raise UserError(_("The bank %s does not register the statement payment.", statement.bank_id.name))
+            documents = statement.closing_move_ids.filtered(lambda m: m.state != "cancel")
+            if not documents:
+                raise UserError(_("Create the closing documents first."))
+            if documents.filtered(lambda m: m.state != "posted"):
+                raise UserError(_("Post the closing documents before paying them."))
+            to_pay = documents.filtered(lambda m: m.payment_state not in ("paid", "in_payment", "reversed"))
+            if not to_pay:
+                raise UserError(_("The closing documents are already paid."))
+            payments = self.env["account.payment"]
+            for currency in to_pay.currency_id:
+                group = to_pay.filtered(lambda m: m.currency_id == currency)
+                wizard = self.env["account.payment.register"].with_context(
+                    active_model="account.move", active_ids=group.ids,
+                ).create({
+                    "journal_id": statement.bank_journal_id.id,
+                    "payment_date": statement.due_date,
+                    "group_payment": True,
+                })
+                payments |= wizard._create_payments()
+            statement.with_context(credit_card_allow_done_write=True).write({
+                "statement_payment_ids": [Command.link(p.id) for p in payments],
+            })
+            statement.message_post(body=_("Statement payments registered: %s.", ", ".join(payments.mapped("name"))))
+        return True
+
+    # ------------------------------------------------------------------
+    # Closing (FRD 5.8; D-17)
+    # ------------------------------------------------------------------
+    def _check_can_close(self):
+        errors = super()._check_can_close()
+        service = self.env["credit.card.ai.service"]
+        lines = self.transaction_ids.filtered("in_last_reading")
+        if service._flag("close_requires_payment_review"):
+            wrong = lines.filtered(lambda l: l.payment_state == "wrong_journal" and l.needs_review)
+            if wrong:
+                errors.append(_("%s transaction(s) paid with another journal are not reviewed.", len(wrong)))
+        if service._flag("close_requires_vouchers"):
+            pending = lines.filtered(lambda l: l._needs_voucher() and l.voucher_state != "found")
+            if pending:
+                errors.append(_("%s transaction(s) have no voucher.", len(pending)))
+        if self.bank_id.create_closing_documents:
+            if not self.totals_balanced:
+                errors.append(_("The totals of the statement do not match the lines read."))
+            try:
+                self._check_closing_configuration()
+            except UserError as error:
+                errors.append(error.args[0])
+        return errors
+
+    def action_done(self):
+        result = super().action_done()
+        to_book = self.filtered(lambda s: s.bank_id.create_closing_documents)
+        if to_book:
+            to_book.with_context(credit_card_allow_done_write=True)._create_closing_documents()
+        return result

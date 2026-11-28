@@ -53,7 +53,10 @@ class TestStatementReading(CreditCardCommon):
         self.assertTrue(statement.totals_balanced)
         self.assertEqual(len(statement.total_ids), 2)
         self.assertEqual(len(statement.card_total_ids), 3)
-        self.assertFalse(lines.filtered("needs_review"))
+        # UAT-12: a later installment without its previous one is left for review.
+        self.assertEqual(lines.filtered("needs_review"), installment)
+        self.assertEqual(installment.voucher_state, "to_review")
+        self.assertIn("previous installment was not found", installment.control_message)
         # Grid grouped by physical card (FRD 4.4).
         groups = self.env["credit.card.transaction"]._read_group(
             [("statement_id", "=", statement.id)], ["card_account_id"], ["__count"],
@@ -226,7 +229,9 @@ class TestStatementReading(CreditCardCommon):
         self.assertEqual(line.card_account_id, self.card_jane)
         self.assertNotIn("Card not identified", line.ai_review_reason or "")
         self.assertIn("Low AI confidence", line.ai_review_reason)
-        others = statement.transaction_ids.filtered(lambda t: t.description not in ("NEW FEE",) and t != line)
+        others = statement.transaction_ids.filtered(
+            lambda t: t.description not in ("NEW FEE",) and t != line and t.line_type != "installment"
+        )
         self.assertFalse(others.filtered("needs_review"))
 
     def test_pdf_filename_masked(self):

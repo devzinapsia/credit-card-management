@@ -21,6 +21,9 @@ PARAM_FIELDS = {
     "voucher_request_days": "voucher_request_days",
     "payment_generation": "payment_generation",
     "close_requires_authorization": "close_requires_authorization",
+    "installment_voucher_mode": "installment_voucher_mode",
+    "close_requires_payment_review": "close_requires_payment_review",
+    "close_requires_vouchers": "close_requires_vouchers",
 }
 # Settings form field -> res.company field (per company settings).
 COMPANY_FIELDS = {
@@ -103,6 +106,20 @@ class CreditCardSettings(models.TransientModel):
     close_requires_authorization = fields.Boolean(
         string="Close only with authorizations resolved",
         help="A statement cannot be done while a transaction waits for authorization.",
+    )
+    installment_voucher_mode = fields.Selection(
+        [("full", "One document for the whole purchase"), ("per_installment", "One document per installment")],
+        string="Installment vouchers",
+        help="How installment purchases are documented: the later installments reuse the voucher of the first one, "
+             "or each installment has its own document.",
+    )
+    close_requires_payment_review = fields.Boolean(
+        string="Close only with wrong journal payments reviewed",
+        help="Transactions paid with another journal must be marked as reviewed before closing.",
+    )
+    close_requires_vouchers = fields.Boolean(
+        string="Close only with every voucher found",
+        help="A statement cannot be done while a purchase has no voucher.",
     )
     company_id = fields.Many2one("res.company", default=lambda self: self.env.company, required=True)
     debt_mode = fields.Selection(

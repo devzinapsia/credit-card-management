@@ -25,6 +25,10 @@ DEFAULTS = {
     "payment_generation": "0",
     # Phase 3 (FRD 5.8 minimum closing rule; D-17)
     "close_requires_authorization": "1",
+    # Phase 4 (D-07, D-17)
+    "installment_voucher_mode": "full",
+    "close_requires_payment_review": "1",
+    "close_requires_vouchers": "0",
 }
 
 

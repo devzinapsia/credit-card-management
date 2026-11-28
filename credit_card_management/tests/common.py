@@ -105,7 +105,9 @@ class CreditCardCommon(AccountTestInvoicingCommon):
         cls.env.user.group_ids = [(4, cls.env.ref("credit_card_management.group_credit_card_manager").id)]
         cls.company = cls.env.company
         # Closing rules of later phases are switched on by their own tests.
-        cls.env["ir.config_parameter"].sudo().set_param("credit_card_management.close_requires_authorization", "0")
+        params = cls.env["ir.config_parameter"].sudo()
+        params.set_param("credit_card_management.close_requires_authorization", "0")
+        params.set_param("credit_card_management.close_requires_payment_review", "0")
         # The reading writes its messages in the requester's language.
         cls.env["res.lang"]._activate_lang("en_US")
         (cls.env.user.partner_id | cls.company.partner_id).lang = "en_US"

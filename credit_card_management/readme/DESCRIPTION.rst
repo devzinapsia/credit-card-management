@@ -40,6 +40,17 @@ Manages the corporate credit card statements of the company.
 * Self-service: cardholders see only their own transactions and can answer
   voucher requests with the voucher attached; approvers see the cards they
   approve.
+* Installments: a later installment is linked to the original purchase of a
+  previous statement and reuses its voucher; when the previous installment
+  is not found, the line is left for review and nothing is created or paid.
+* Closing: when a statement is done, the documents for the bank are created
+  per currency, following the circuit documented by Zinapsia: one for the
+  consumption of every card (to the liability account of the brand) and one
+  for the charges and taxes printed at the foot of the statement (accounts
+  by type and by keyword rules). Optionally, the statement payment is
+  registered from the bank journal, one payment per currency. Everything is
+  disabled by default per bank, documents are created in draft unless
+  configured, and creating them twice never duplicates them.
 * Statement states: Draft, In process and Done. A done statement is read only.
 
 **Privacy notice:** to read a statement, its PDF is sent to the third-party

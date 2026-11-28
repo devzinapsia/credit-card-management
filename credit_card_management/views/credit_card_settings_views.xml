@@ -58,6 +58,15 @@
                             <field name="payment_generation"/>
                         </group>
                     </group>
+                    <group string="Installments and closing" name="closing">
+                        <group>
+                            <field name="installment_voucher_mode"/>
+                        </group>
+                        <group>
+                            <field name="close_requires_payment_review"/>
+                            <field name="close_requires_vouchers"/>
+                        </group>
+                    </group>
                     <group string="Authorization and employee debt" name="authorization">
                         <group>
                             <field name="close_requires_authorization"/>

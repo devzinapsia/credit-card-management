@@ -114,12 +114,13 @@ class CreditCardTransaction(models.Model):
             ("date", "<=", self.date + window),
         ]
 
-    def _voucher_document_domain(self, config):
+    def _voucher_document_domain(self, config, amount=None):
         self.ensure_one()
         window = timedelta(days=config["date_window"])
-        amount = abs(self.amount)
+        signed = self.amount if amount is None else amount
+        amount = abs(signed)
         return [
-            ("move_type", "in", ("in_invoice", "in_receipt") if self.amount > 0 else ("in_refund",)),
+            ("move_type", "in", ("in_invoice", "in_receipt") if signed > 0 else ("in_refund",)),
             ("state", "=", "posted"),
             ("company_id", "=", self.company_id.id),
             ("currency_id", "=", self.currency_id.id),

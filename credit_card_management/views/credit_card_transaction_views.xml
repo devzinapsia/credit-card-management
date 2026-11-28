@@ -88,6 +88,7 @@
                             <field name="converted_amount" invisible="not converted_currency_id"/>
                             <field name="converted_currency_id" invisible="not converted_currency_id"/>
                             <field name="installment_label"/>
+                            <field name="installment_origin_id" invisible="not installment_origin_id"/>
                         </group>
                         <group string="Card">
                             <field name="statement_state" invisible="1"/>
