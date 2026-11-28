@@ -16,5 +16,5 @@ Se trabaja una fase por vez y se para al final de cada una para el OK.
 
 Módulos puente (`auto_install = True`):
 - `credit_card_management_l10n_ar` (hecho, fase 4): tipo de documento AFIP en el cierre.
-- `credit_card_management_documents`: archivar PDF y comprobantes en Documentos.
+- `credit_card_management_documents` (hecho): el PDF del resumen en Documentos, carpeta por banco.
 - `credit_card_management_hr_expense`: si el canal de comprobantes es Gastos (D-03).

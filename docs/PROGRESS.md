@@ -41,6 +41,11 @@ parámetros apagados o ganchos aislados (ver DECISIONS).
   - pago del resumen: un pago por moneda desde BGA1, numerado "OP-X";
   - deuda del empleado y su reversión.
 
+- Después: `c997138` [FIX] lectura de PDF sin `pypdf` (odoo.sh solo trae
+  PyPDF2), 19.0.1.4.2; puente `credit_card_management_documents` (PDF del
+  resumen en Documentos). Base de tests con Documentos: `ccm_docs_test`
+  (config `pi_ccm_20261127/ccm_docs_test.conf`, con Enterprise).
+
 ## Para revisar con el usuario
 1. Decisiones abiertas implementadas con valor por defecto (ver DECISIONS):
    D-02, D-03, D-04, D-06, D-07, D-11, D-12, D-13, D-16, D-17, D-18 y las
