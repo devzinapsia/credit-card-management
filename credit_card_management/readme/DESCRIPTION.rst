@@ -51,6 +51,12 @@ Manages the corporate credit card statements of the company.
   registered from the bank journal, one payment per currency. Everything is
   disabled by default per bank, documents are created in draft unless
   configured, and creating them twice never duplicates them.
+* Special cases: unknown consumption claimed to the bank (reference, user,
+  date and result: recognized, rejected or refunded), kept apart from the
+  authorization; refunds linked to the original purchase and to the vendor
+  credit note; direct debits (insurance, subscriptions) recognized by the
+  reading and matched like any purchase. Nothing is booked automatically
+  for these cases.
 * Statement states: Draft, In process and Done. A done statement is read only.
 
 **Privacy notice:** to read a statement, its PDF is sent to the third-party

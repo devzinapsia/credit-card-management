@@ -28,6 +28,7 @@
                 <field name="authorization_state" widget="badge" optional="show"
                        decoration-success="authorization_state == 'authorized'"
                        decoration-danger="authorization_state == 'not_authorized'"/>
+                <field name="claim_state" widget="badge" optional="hide" decoration-warning="claim_state == 'open'"/>
                 <field name="confidence" optional="hide"/>
                 <field name="needs_review" readonly="statement_state == 'done'" optional="show"/>
                 <field name="ai_review_reason" optional="show"/>
@@ -45,9 +46,9 @@
                 <button name="action_mark_reviewed" type="object" icon="fa-check" title="Mark as reviewed"
                         invisible="not needs_review or statement_state == 'done'"/>
                 <button name="action_authorize" type="object" icon="fa-thumbs-up" title="Authorize"
-                        invisible="authorization_state == 'authorized' or statement_state == 'done' or line_type not in ('purchase', 'installment', 'refund')"/>
+                        invisible="authorization_state == 'authorized' or statement_state == 'done' or line_type not in ('purchase', 'installment', 'refund', 'direct_debit')"/>
                 <button name="action_not_authorize" type="object" icon="fa-thumbs-down" title="Not authorized"
-                        invisible="authorization_state == 'not_authorized' or statement_state == 'done' or line_type not in ('purchase', 'installment', 'refund')"/>
+                        invisible="authorization_state == 'not_authorized' or statement_state == 'done' or line_type not in ('purchase', 'installment', 'refund', 'direct_debit')"/>
             </list>
         </field>
     </record>
@@ -64,11 +65,17 @@
                     <button name="action_mark_reviewed" type="object" string="Mark as reviewed"
                             invisible="not needs_review or statement_state == 'done'"/>
                     <button name="action_authorize" type="object" string="Authorize" class="btn-primary"
-                            invisible="authorization_state == 'authorized' or statement_state == 'done' or line_type not in ('purchase', 'installment', 'refund')"/>
+                            invisible="authorization_state == 'authorized' or statement_state == 'done' or line_type not in ('purchase', 'installment', 'refund', 'direct_debit')"/>
                     <button name="action_not_authorize" type="object" string="Not authorized"
-                            invisible="authorization_state == 'not_authorized' or statement_state == 'done' or line_type not in ('purchase', 'installment', 'refund')"/>
+                            invisible="authorization_state == 'not_authorized' or statement_state == 'done' or line_type not in ('purchase', 'installment', 'refund', 'direct_debit')"/>
                     <button name="action_reset_authorization" type="object" string="Authorization pending"
                             invisible="authorization_state == 'pending' or statement_state == 'done'"/>
+                    <button name="action_open_claim" type="object" string="Unknown consumption"
+                            groups="credit_card_management.group_credit_card_user"
+                            invisible="claim_state == 'open' or line_type in ('payment', 'tax', 'fee', 'interest')"/>
+                    <button name="action_resolve_claim" type="object" string="Resolve claim"
+                            groups="credit_card_management.group_credit_card_user"
+                            invisible="claim_state != 'open'"/>
                     <button name="action_create_employee_debt" type="object" string="Create employee debt"
                             groups="credit_card_management.group_credit_card_user"
                             invisible="authorization_state != 'not_authorized' or employee_debt_move_id or statement_state == 'done'"/>
@@ -123,6 +130,16 @@
                             <field name="employee_debt_move_id" invisible="not employee_debt_move_id"/>
                             <field name="employee_debt_reversal_id" invisible="not employee_debt_reversal_id"/>
                         </group>
+                        <group string="Claim and refunds" invisible="claim_state == 'none' and not refund_origin_id and not refund_ids">
+                            <field name="claim_state"/>
+                            <field name="claim_reference" invisible="not claim_reference"/>
+                            <field name="claim_date" invisible="not claim_date"/>
+                            <field name="claim_user_id" invisible="not claim_user_id"/>
+                            <field name="claim_resolution_date" invisible="not claim_resolution_date"/>
+                            <field name="claim_note" invisible="not claim_note"/>
+                            <field name="refund_origin_id" invisible="not refund_origin_id"/>
+                            <field name="refund_ids" widget="many2many_tags" invisible="not refund_ids"/>
+                        </group>
                         <group string="Review">
                             <field name="needs_review" readonly="statement_state == 'done'"/>
                             <field name="ai_review_reason"/>
@@ -160,7 +177,7 @@
                 <filter string="Without card" name="no_card" domain="[('card_account_id', '=', False)]"/>
                 <filter string="Not in last reading" name="not_last_reading" domain="[('in_last_reading', '=', False)]"/>
                 <separator/>
-                <filter string="Voucher pending" name="voucher_pending" domain="[('voucher_state', '!=', 'found'), ('line_type', 'in', ('purchase', 'refund')), ('in_last_reading', '=', True)]"/>
+                <filter string="Voucher pending" name="voucher_pending" domain="[('voucher_state', '!=', 'found'), ('line_type', 'in', ('purchase', 'refund', 'direct_debit')), ('in_last_reading', '=', True)]"/>
                 <filter string="Voucher not found" name="voucher_not_found" domain="[('voucher_state', '=', 'not_found')]"/>
                 <filter string="Voucher found" name="voucher_found" domain="[('voucher_state', '=', 'found')]"/>
                 <filter string="Voucher to review" name="voucher_to_review" domain="[('voucher_state', '=', 'to_review')]"/>
@@ -172,6 +189,10 @@
                 <filter string="Authorization pending" name="authorization_pending" domain="[('authorization_state', '=', 'pending')]"/>
                 <filter string="Authorized" name="authorized" domain="[('authorization_state', '=', 'authorized')]"/>
                 <filter string="Not authorized" name="not_authorized" domain="[('authorization_state', '=', 'not_authorized')]"/>
+                <separator/>
+                <filter string="In claim" name="in_claim" domain="[('claim_state', '=', 'open')]"/>
+                <filter string="Direct debits" name="direct_debits" domain="[('line_type', '=', 'direct_debit')]"/>
+                <filter string="Refunds" name="refunds" domain="[('line_type', '=', 'refund')]"/>
                 <separator/>
                 <filter string="Period" name="filter_period" date="date_to"/>
                 <filter string="Date" name="filter_date" date="date"/>
@@ -186,6 +207,7 @@
                     <filter string="Voucher" name="group_voucher" context="{'group_by': 'voucher_state'}"/>
                     <filter string="Payment" name="group_payment" context="{'group_by': 'payment_state'}"/>
                     <filter string="Authorization" name="group_authorization" context="{'group_by': 'authorization_state'}"/>
+                    <filter string="Claim" name="group_claim" context="{'group_by': 'claim_state'}"/>
                 </group>
             </search>
         </field>
@@ -295,7 +317,7 @@
         <field name="name">To authorize</field>
         <field name="res_model">credit.card.transaction</field>
         <field name="view_mode">list,form</field>
-        <field name="domain">[('approver_user_ids', 'in', [uid]), ('line_type', 'in', ('purchase', 'installment', 'refund'))]</field>
+        <field name="domain">[('approver_user_ids', 'in', [uid]), ('line_type', 'in', ('purchase', 'installment', 'refund', 'direct_debit'))]</field>
         <field name="view_ids" eval="[(5, 0, 0),
             (0, 0, {'view_mode': 'list', 'view_id': ref('credit_card_transaction_view_list_self')}),
             (0, 0, {'view_mode': 'form', 'view_id': ref('credit_card_transaction_view_form_self')})]"/>

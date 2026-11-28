@@ -12,7 +12,7 @@ from datetime import date
 
 from .sanitize import last_digits, mask_pan
 
-SCHEMA_VERSION = "1"
+SCHEMA_VERSION = "2"
 
 LINE_TYPES = [
     "purchase",
@@ -22,6 +22,7 @@ LINE_TYPES = [
     "interest",
     "payment",
     "refund",
+    "direct_debit",
     "other",
 ]
 
@@ -114,7 +115,9 @@ Rules:
   installment_total 6, line_type "installment".
 - line_type: purchase, installment, fee (commissions, renewals,
   maintenance), tax (VAT, perceptions, stamp, income tax withholdings),
-  interest, payment, refund, other.
+  interest, payment, refund, direct_debit (automatic debits charged to the
+  card: insurance, subscriptions, services, usually marked "DEBITO
+  AUTOMATICO", "DEB AUT" or "SEGURO"), other.
 - For tax lines that print a base amount and the tax amount, use the tax
   amount (the one included in the total to pay) and put the base in notes.
 - Do not emit the previous balance as a transaction: put it in

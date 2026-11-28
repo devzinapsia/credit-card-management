@@ -7,7 +7,7 @@ from .credit_card_account import normalize_tokens
 
 # Lines matched against vendor documents in this phase. Installments are
 # matched against their original purchase (phase 4).
-VOUCHER_LINE_TYPES = ("purchase", "refund")
+VOUCHER_LINE_TYPES = ("purchase", "refund", "direct_debit")
 VALID_PAYMENT_STATES = ("in_process", "paid")
 
 

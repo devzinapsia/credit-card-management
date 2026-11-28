@@ -65,6 +65,8 @@
                         <group>
                             <field name="close_requires_payment_review"/>
                             <field name="close_requires_vouchers"/>
+                            <field name="close_with_open_claims"/>
+                            <field name="exclude_claims_from_closing"/>
                         </group>
                     </group>
                     <group string="Authorization and employee debt" name="authorization">

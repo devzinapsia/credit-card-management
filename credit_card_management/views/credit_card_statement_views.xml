@@ -100,6 +100,10 @@
                             <field name="employee_debt_count" widget="statinfo" string="Employee debts"/>
                         </button>
                         <field name="not_authorized_count" invisible="1"/>
+                        <button name="action_open_transactions" type="object" class="oe_stat_button" icon="fa-gavel"
+                                invisible="not open_claim_count" context="{'search_default_in_claim': 1}">
+                            <field name="open_claim_count" widget="statinfo" string="In claim"/>
+                        </button>
                         <button name="action_open_closing_documents" type="object" class="oe_stat_button" icon="fa-file"
                                 invisible="not closing_move_count">
                             <field name="closing_move_count" widget="statinfo" string="Documents"/>

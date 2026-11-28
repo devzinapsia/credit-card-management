@@ -31,4 +31,9 @@
    (or use **Create closing documents** before). Accounting completes and
    posts them; then **Register statement payment** pays them from the bank
    journal, one payment per currency.
+#. A consumption the holder does not recognize is marked with **Unknown
+   consumption** (claim reference and notes) and followed until **Resolve
+   claim**: recognized, rejected or refunded by the bank, choosing the
+   refund line of a later statement. Claims can be followed after the
+   statement is done.
 #. Every AI reading is logged in *Settings > AI readings*.

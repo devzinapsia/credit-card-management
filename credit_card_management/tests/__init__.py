@@ -5,3 +5,4 @@ from . import test_statement_reading
 from . import test_vouchers
 from . import test_authorization
 from . import test_closing
+from . import test_special_cases

@@ -24,6 +24,8 @@ PARAM_FIELDS = {
     "installment_voucher_mode": "installment_voucher_mode",
     "close_requires_payment_review": "close_requires_payment_review",
     "close_requires_vouchers": "close_requires_vouchers",
+    "close_with_open_claims": "close_with_open_claims",
+    "exclude_claims_from_closing": "exclude_claims_from_closing",
 }
 # Settings form field -> res.company field (per company settings).
 COMPANY_FIELDS = {
@@ -120,6 +122,14 @@ class CreditCardSettings(models.TransientModel):
     close_requires_vouchers = fields.Boolean(
         string="Close only with every voucher found",
         help="A statement cannot be done while a purchase has no voucher.",
+    )
+    close_with_open_claims = fields.Boolean(
+        string="Allow closing with open claims",
+        help="Claims to the bank usually take longer than one statement.",
+    )
+    exclude_claims_from_closing = fields.Boolean(
+        string="Leave claimed consumption out of the closing documents",
+        help="By default the claimed consumption is booked, since the bank charges it until the claim is solved.",
     )
     company_id = fields.Many2one("res.company", default=lambda self: self.env.company, required=True)
     debt_mode = fields.Selection(

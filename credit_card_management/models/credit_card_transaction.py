@@ -11,13 +11,14 @@ LINE_TYPE_SELECTION = [
     ("interest", "Interest"),
     ("payment", "Payment"),
     ("refund", "Refund"),
+    ("direct_debit", "Direct debit"),
     ("other", "Other"),
 ]
 assert [key for key, _label in LINE_TYPE_SELECTION] == LINE_TYPES
 
 # Lines that belong to a card; the others (payments, account taxes...) can
 # legitimately have no card.
-CARD_LINE_TYPES = ("purchase", "installment", "refund")
+CARD_LINE_TYPES = ("purchase", "installment", "refund", "direct_debit")
 
 # Fields written by the AI reading. Everything else (card set by hand,
 # observations, review flag, authorization...) is a manual decision that a

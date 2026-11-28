@@ -5,7 +5,7 @@ from odoo.exceptions import AccessError, UserError
 
 from .credit_card_account import normalize_tokens
 
-CONSUMPTION_TYPES = ("purchase", "installment", "refund")
+CONSUMPTION_TYPES = ("purchase", "installment", "refund", "direct_debit")
 CHARGE_TYPES = ("fee", "tax", "interest")
 
 

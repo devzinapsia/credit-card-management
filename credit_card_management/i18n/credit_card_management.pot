@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 10:27+0000\n"
-"PO-Revision-Date: 2026-11-28 10:27+0000\n"
+"POT-Creation-Date: 2026-11-28 10:34+0000\n"
+"PO-Revision-Date: 2026-11-28 10:34+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -61,6 +61,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/credit_card_management/models/credit_card_voucher.py:0
 msgid "%s payment(s) generated with the card journals."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_claim.py:0
+msgid "%s transaction(s) are in claim."
 msgstr ""
 
 #. module: credit_card_management
@@ -279,6 +285,11 @@ msgid "All statements"
 msgstr ""
 
 #. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__close_with_open_claims
+msgid "Allow closing with open claims"
+msgstr ""
+
+#. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__payment_generation
 msgid "Allow payment generation"
 msgstr ""
@@ -300,6 +311,20 @@ msgstr ""
 #: code:addons/credit_card_management/models/credit_card_voucher.py:0
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__amount
 msgid "Amount"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_transaction__claim_state
+msgid ""
+"An unknown consumption claimed to the bank. Not the same as not authorized "
+"(FRD 9.2)."
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_claim_wizard_view_form
+msgid ""
+"An unknown consumption is claimed to the bank. It is not the same as not authorized: the\n"
+"                    claim can end recognized, rejected or refunded by the bank."
 msgstr ""
 
 #. module: credit_card_management
@@ -483,6 +508,13 @@ msgid "Brand"
 msgstr ""
 
 #. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_settings__exclude_claims_from_closing
+msgid ""
+"By default the claimed consumption is booked, since the bank charges it "
+"until the claim is solved."
+msgstr ""
+
+#. module: credit_card_management
 #: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_brand__brand__cabal
 #: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_setup_wizard_card__brand__cabal
 msgid "Cabal"
@@ -491,6 +523,7 @@ msgstr ""
 #. module: credit_card_management
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_authorization_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_card_replace_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_claim_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_setup_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_create_wizard_view_form
 msgid "Cancel"
@@ -499,6 +532,7 @@ msgstr ""
 #. module: credit_card_management
 #. odoo-python
 #: code:addons/credit_card_management/models/credit_card_voucher.py:0
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_claim_wizard__card_account_id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_card_total__card_account_id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__card_account_id
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_form
@@ -621,6 +655,72 @@ msgstr ""
 #. odoo-python
 #: code:addons/credit_card_management/wizards/setup_wizard.py:0
 msgid "Choose the bank journal the statements are paid from."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_claim.py:0
+msgid "Choose the result of the claim."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__claim_state
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+msgid "Claim"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_form
+msgid "Claim and refunds"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__claim_date
+msgid "Claim date"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__claim_note
+msgid "Claim notes"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_claim_wizard__reference
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__claim_reference
+msgid "Claim reference"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_claim_wizard__result__rejected
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_transaction__claim_state__rejected
+msgid "Claim rejected"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_claim.py:0
+msgid "Claim resolved by %(user)s: %(result)s. %(note)s"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__claim_resolution_date
+msgid "Claim resolved on"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__claim_user_id
+msgid "Claimed by"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_claim.py:0
+msgid "Claimed to the bank by %(user)s (reference %(ref)s). %(note)s"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_settings__close_with_open_claims
+msgid "Claims to the bank usually take longer than one statement."
 msgstr ""
 
 #. module: credit_card_management
@@ -759,6 +859,7 @@ msgstr ""
 
 #. module: credit_card_management
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_authorization_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_claim_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_setup_wizard_view_form
 msgid "Confirm"
 msgstr ""
@@ -854,6 +955,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__create_uid
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_card_replace_wizard__create_uid
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_charge_rule__create_uid
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_claim_wizard__create_uid
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__create_uid
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard__create_uid
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_bank__create_uid
@@ -874,6 +976,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__create_date
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_card_replace_wizard__create_date
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_charge_rule__create_date
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_claim_wizard__create_date
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__create_date
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard__create_date
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_bank__create_date
@@ -923,6 +1026,11 @@ msgstr ""
 #. module: credit_card_management
 #: model:ir.model,name:credit_card_management.model_credit_card_charge_rule
 msgid "Credit card charge rule"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model,name:credit_card_management.model_credit_card_claim_wizard
+msgid "Credit card claim"
 msgstr ""
 
 #. module: credit_card_management
@@ -1089,6 +1197,16 @@ msgid "Difference with voucher"
 msgstr ""
 
 #. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_transaction__line_type__direct_debit
+msgid "Direct debit"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+msgid "Direct debits"
+msgstr ""
+
+#. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_account_move__display_name
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_account__display_name
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_ai_log__display_name
@@ -1098,6 +1216,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__display_name
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_card_replace_wizard__display_name
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_charge_rule__display_name
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_claim_wizard__display_name
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__display_name
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard__display_name
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_bank__display_name
@@ -1376,6 +1495,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_card_replace_wizard__id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_charge_rule__id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_claim_wizard__id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard__id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_bank__id
@@ -1411,6 +1531,12 @@ msgstr ""
 #: model:ir.model.fields,help:credit_card_management.field_credit_card_transaction__message_has_error
 #: model:ir.model.fields,help:credit_card_management.field_credit_card_transaction__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+msgid "In claim"
 msgstr ""
 
 #. module: credit_card_management
@@ -1526,6 +1652,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__write_uid
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_card_replace_wizard__write_uid
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_charge_rule__write_uid
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_claim_wizard__write_uid
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__write_uid
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard__write_uid
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_bank__write_uid
@@ -1546,6 +1673,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__write_date
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_card_replace_wizard__write_date
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_charge_rule__write_date
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_claim_wizard__write_date
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__write_date
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard__write_date
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_bank__write_date
@@ -1580,6 +1708,11 @@ msgid "Last:"
 msgstr ""
 
 #. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__exclude_claims_from_closing
+msgid "Leave claimed consumption out of the closing documents"
+msgstr ""
+
+#. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__liability_account_id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_card__liability_account_id
 msgid "Liability account"
@@ -1594,6 +1727,11 @@ msgstr ""
 #. module: credit_card_management
 #: model:ir.model.fields,help:credit_card_management.field_credit_card_transaction__raw_item
 msgid "Line as returned by the AI, card numbers masked."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_claim_wizard__refund_line_id
+msgid "Line of a later statement where the bank gave the money back."
 msgstr ""
 
 #. module: credit_card_management
@@ -1736,6 +1874,11 @@ msgid ""
 msgstr ""
 
 #. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_claim_wizard__mode
+msgid "Mode"
+msgstr ""
+
+#. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__my_activity_date_deadline
 msgid "My Activity Deadline"
 msgstr ""
@@ -1841,6 +1984,11 @@ msgid "No bank is configured yet"
 msgstr ""
 
 #. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_transaction__claim_state__none
+msgid "No claim"
+msgstr ""
+
+#. module: credit_card_management
 #. odoo-python
 #: code:addons/credit_card_management/models/credit_card_voucher.py:0
 msgid "No date: the voucher cannot be searched."
@@ -1920,6 +2068,11 @@ msgid "Note"
 msgstr ""
 
 #. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_claim_wizard__note
+msgid "Notes"
+msgstr ""
+
+#. module: credit_card_management
 #: model:ir.model.fields,help:credit_card_management.field_credit_card_brand__ai_instructions
 msgid ""
 "Notes about the layout of this bank's statements, added to the AI "
@@ -1934,6 +2087,11 @@ msgstr ""
 #. module: credit_card_management
 #: model_terms:ir.actions.act_window,help:credit_card_management.action_credit_card_to_authorize
 msgid "Nothing to authorize"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_claim_wizard__reference
+msgid "Number given by the bank."
 msgstr ""
 
 #. module: credit_card_management
@@ -2049,6 +2207,12 @@ msgstr ""
 
 #. module: credit_card_management
 #. odoo-python
+#: code:addons/credit_card_management/models/credit_card_claim.py:0
+msgid "Only credit card users manage claims."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
 #: code:addons/credit_card_management/models/credit_card_statement.py:0
 msgid "Only draft statements can be deleted."
 msgstr ""
@@ -2078,6 +2242,16 @@ msgid "Only statements in process can go back to draft."
 msgstr ""
 
 #. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_claim_wizard__mode__open
+msgid "Open"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__open_claim_count
+msgid "Open claims"
+msgstr ""
+
+#. module: credit_card_management
 #: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_ai_log__provider__openai
 #: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_settings__ai_provider__openai
 msgid "OpenAI"
@@ -2101,6 +2275,11 @@ msgstr ""
 #. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__installment_origin_id
 msgid "Original purchase"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_transaction__refund_origin_id
+msgid "Original transaction this refund or credit corresponds to."
 msgstr ""
 
 #. module: credit_card_management
@@ -2412,6 +2591,12 @@ msgid "Reason"
 msgstr ""
 
 #. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_claim_wizard__result__confirmed
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_transaction__claim_state__confirmed
+msgid "Recognized"
+msgstr ""
+
+#. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_settings__recovery_account_id
 #: model:ir.model.fields,field_description:credit_card_management.field_res_company__credit_card_recovery_account_id
 msgid "Recovery account"
@@ -2425,6 +2610,41 @@ msgstr ""
 #. module: credit_card_management
 #: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_transaction__line_type__refund
 msgid "Refund"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_claim_wizard__refund_line_id
+msgid "Refund line"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_claim.py:0
+msgid "Refund of %(line)s (%(statement)s)."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_claim_wizard__result__refunded
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_transaction__claim_state__refunded
+msgid "Refunded by the bank"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_claim.py:0
+msgid ""
+"Refunded by the bank: decide whether the employee debt %s must be cancelled."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__refund_origin_id
+msgid "Refunded purchase"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__refund_ids
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+msgid "Refunds"
 msgstr ""
 
 #. module: credit_card_management
@@ -2481,8 +2701,25 @@ msgid "Requested by"
 msgstr ""
 
 #. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_claim_wizard__mode__resolve
+msgid "Resolve"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_claim.py:0
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_form
+msgid "Resolve claim"
+msgstr ""
+
+#. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__activity_user_id
 msgid "Responsible User"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_claim_wizard__result
+msgid "Result"
 msgstr ""
 
 #. module: credit_card_management
@@ -2761,6 +2998,13 @@ msgstr ""
 
 #. module: credit_card_management
 #. odoo-python
+#: code:addons/credit_card_management/models/credit_card_claim.py:0
+msgid ""
+"That transaction is in claim: resolve the claim if the bank refunded it."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
 #: code:addons/credit_card_management/models/credit_card_statement.py:0
 msgid "The AI did not return the statement totals: they could not be checked."
 msgstr ""
@@ -2979,6 +3223,18 @@ msgstr ""
 
 #. module: credit_card_management
 #. odoo-python
+#: code:addons/credit_card_management/models/credit_card_claim.py:0
+msgid "The transaction %s has no open claim."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_claim.py:0
+msgid "The transaction %s is already in claim."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
 #: code:addons/credit_card_management/models/credit_card_voucher.py:0
 msgid ""
 "The voucher was paid with %(journals)s instead of the card journal %(card)s."
@@ -3054,6 +3310,7 @@ msgstr ""
 
 #. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_card_replace_wizard__transaction_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_claim_wizard__transaction_id
 msgid "Transaction"
 msgstr ""
 
@@ -3128,9 +3385,21 @@ msgid "Unexpected error while reading the statement. See the server log."
 msgstr ""
 
 #. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_transaction__claim_state__open
+msgid "Unknown / in claim"
+msgstr ""
+
+#. module: credit_card_management
 #. odoo-python
 #: code:addons/credit_card_management/models/credit_card_statement.py:0
 msgid "Unknown card digits for a known holder: replaced card?"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_claim.py:0
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_form
+msgid "Unknown consumption"
 msgstr ""
 
 #. module: credit_card_management

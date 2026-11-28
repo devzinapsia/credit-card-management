@@ -55,6 +55,12 @@ Manages the corporate credit card statements of the company.
   registered from the bank journal, one payment per currency. Everything is
   disabled by default per bank, documents are created in draft unless
   configured, and creating them twice never duplicates them.
+* Special cases: unknown consumption claimed to the bank (reference, user,
+  date and result: recognized, rejected or refunded), kept apart from the
+  authorization; refunds linked to the original purchase and to the vendor
+  credit note; direct debits (insurance, subscriptions) recognized by the
+  reading and matched like any purchase. Nothing is booked automatically
+  for these cases.
 * Statement states: Draft, In process and Done. A done statement is read only.
 
 **Privacy notice:** to read a statement, its PDF is sent to the third-party
@@ -113,7 +119,8 @@ Configuration
    account). Choose **One payment per currency** to register the statement
    payment from the bank journal.
 #. In the settings, choose how installment purchases are documented and the
-   closing rules (wrong journal payments reviewed, every voucher found).
+   closing rules (wrong journal payments reviewed, every voucher found, open
+   claims, claimed consumption left out of the closing documents).
 
 Usage
 =====
@@ -151,6 +158,11 @@ Usage
    (or use **Create closing documents** before). Accounting completes and
    posts them; then **Register statement payment** pays them from the bank
    journal, one payment per currency.
+#. A consumption the holder does not recognize is marked with **Unknown
+   consumption** (claim reference and notes) and followed until **Resolve
+   claim**: recognized, rejected or refunded by the bank, choosing the
+   refund line of a later statement. Claims can be followed after the
+   statement is done.
 #. Every AI reading is logged in *Settings > AI readings*.
 
 Bug Tracker

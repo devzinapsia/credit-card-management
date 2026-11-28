@@ -41,4 +41,5 @@
    account). Choose **One payment per currency** to register the statement
    payment from the bank journal.
 #. In the settings, choose how installment purchases are documented and the
-   closing rules (wrong journal payments reviewed, every voucher found).
+   closing rules (wrong journal payments reviewed, every voucher found, open
+   claims, claimed consumption left out of the closing documents).

@@ -29,6 +29,9 @@ DEFAULTS = {
     "installment_voucher_mode": "full",
     "close_requires_payment_review": "1",
     "close_requires_vouchers": "0",
+    # Phase 5 (D-11, D-12, D-17)
+    "close_with_open_claims": "1",
+    "exclude_claims_from_closing": "0",
 }
 
 

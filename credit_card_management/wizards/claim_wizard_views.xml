@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="credit_card_claim_wizard_view_form" model="ir.ui.view">
+        <field name="name">credit.card.claim.wizard.form</field>
+        <field name="model">credit.card.claim.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <div class="text-muted mb-2" invisible="mode != 'open'">
+                    An unknown consumption is claimed to the bank. It is not the same as not authorized: the
+                    claim can end recognized, rejected or refunded by the bank.
+                </div>
+                <group>
+                    <field name="transaction_id" readonly="1"/>
+                    <field name="mode" invisible="1"/>
+                    <field name="card_account_id" invisible="1"/>
+                    <field name="reference" invisible="mode != 'open'"/>
+                    <field name="result" invisible="mode != 'resolve'" required="mode == 'resolve'"/>
+                    <field name="refund_line_id" invisible="mode != 'resolve' or result != 'refunded'"
+                           options="{'no_create': True}"/>
+                    <field name="note"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>
