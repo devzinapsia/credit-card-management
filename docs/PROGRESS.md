@@ -15,7 +15,26 @@ parámetros apagados o ganchos aislados (ver DECISIONS).
   `7d0cc70`, 19.0.1.3.0, 80 tests en verde; puente `credit_card_management_l10n_ar`
   `90bd6e2` (test en `ccm_ar_test`, base de pruebas con `l10n_ar`; la suite del
   módulo base también pasa ahí). Ciclos en pi_ccm OK (el puente se instala solo).
-- En curso: fase 5.
+- Fase 5 (reclamos, consumo desconocido, débitos automáticos, devoluciones):
+  `2b8e15c`, 19.0.1.4.0. Antes, `5fea796` corrige la moneda de la deuda del
+  empleado (bug de la fase 3 que encontró un test de la fase 5).
+- **Estado final**: las 5 fases implementadas, 88 tests en verde en `ccm_test`
+  y 89 en `ccm_ar_test` (con `l10n_ar` y el puente). Ciclo instalar /
+  verificar / desinstalar / reinstalar OK en `pi_ccm` para los dos módulos.
+  Sin push a `origin/19.0`.
+
+## Para revisar con el usuario
+1. Decisiones abiertas implementadas con valor por defecto (ver DECISIONS):
+   D-02, D-03, D-04, D-06, D-07, D-11, D-12, D-13, D-16, D-17, D-18 y las
+   propuestas D-P2-01, D-P3-01, D-P3-02, D-P4-01, D-P4-02, D-P5-01.
+2. Campo nuevo en `account.move` (`credit_card_statement_id`): ¿filtro o
+   agrupación en la lista de facturas? (pregunta "always ask" pendiente).
+3. Prueba real con IA: hace falta una clave y el OK explícito para enviar un
+   PDF real a un proveedor. Pendientes de confirmar en vivo: el campo de
+   esquema de Gemini, los nombres de `usage` de OpenAI y la calidad de
+   lectura de los 4 formatos.
+4. Datos de pi a corregir antes de la configuración automática (ver abajo).
+5. Push a `origin/19.0`.
 
 ## Entorno local (esta máquina)
 - Rutas: `~/.claude/local-paths.env` (todas las claves presentes).
