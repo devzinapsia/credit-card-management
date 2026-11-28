@@ -3,29 +3,75 @@
 Última actualización: 2026-11-27. Rama: `19.0`.
 
 ## Dónde estamos
-Paso 0 terminado y respondido por el usuario (2026-11-27, ver DECISIONS). Fase 1 en curso.
+Fase 1 terminada y commiteada (`4d0cc96 [ADD] credit_card_management: read
+card statements with AI`), sin push. Pendientes antes de la fase 2: D-T21
+(acceso a Ajustes) y las preguntas de la fase 2 (D-02, D-03, D-04, D-16).
 
 ## Entorno local (esta máquina)
 - Rutas: `~/.claude/local-paths.env` (todas las claves presentes).
-- Odoo 19: `$ODOO_19_SRC` (commit 40e9be2b5, 2026-11-10), python `venv19/bin/python`.
-- Base de pruebas con datos reales: **`pi_ccm`**, restaurada desde
-  `devzinapsia-pi-main-35851372_2026-11-26_222653_test_nofs.zip`, neutralizada
-  (`database.is_neutralized = true`), sin filestore.
-  Carpeta y config: `$ZINAPSIA_DB_BACKUPS_ROOT/pi_ccm_20261127/odoo_local.conf`
-  (addons de pi: ingadhoc, OCA, zinapsia + este repo; http deshabilitado, sin crons, SMTP a puerto 1).
-- Base limpia para tests: `ccm_test` (se crea en la fase 1).
+- Odoo 19 Community: `$ODOO_19_SRC` (commit 40e9be2b5, 2026-11-10); Enterprise en
+  `$ODOO_19_ENTERPRISE_SRC` (3f0044c6d, 2026-11-12).
+- **Base limpia de tests**: `ccm_test` (solo dependencias del módulo, sin demo).
+  Config durable: `$ZINAPSIA_DB_BACKUPS_ROOT/pi_ccm_20261127/ccm_test.conf`.
+  Python: `$ODOO_19_SRC/venv19/bin/python`.
+  `odoo-bin -c <ccm_test.conf> -d ccm_test -u credit_card_management --test-tags /credit_card_management --stop-after-init`
+- **Base con datos reales**: `pi_ccm`, restaurada del backup
+  `devzinapsia-pi-main-35851372_2026-11-26_222653_test_nofs.zip`, neutralizada,
+  sin filestore. Config: `$ZINAPSIA_DB_BACKUPS_ROOT/pi_ccm_20261127/odoo_local.conf`.
+  **Python: `$ZINAPSIA_DB_BACKUPS_ROOT/grupolara_20261029/venv/bin/python`**: es el
+  único venv local con `aeroolib`, que necesita `report_aeroo` de adhoc.
+- **Diferencia de versión**: la base de pi viene de un Odoo 19 más nuevo
+  (odoo.sh, 26/11) que el código local (10/11). Ejemplos: la regla
+  "Journal multi-company" usa `legal_entity_root_id` y `shared_to_branches` es
+  texto. Con el código local, un usuario no administrador falla al buscar
+  diarios en `pi_ccm`. Por eso 5 tests (configuración automática y tarjeta
+  reemplazada, que buscan diarios como administrador del módulo) fallan solo
+  en `pi_ccm`. La suite completa corre limpia en `ccm_test`.
+  El dominio original de la regla está en `pi_ccm_20261127/ir_rule_102_original_domain.txt`
+  (se probó cambiarlo y se restauró).
+- Traducciones: `pi_ccm_20261127/i18n_tools/` (`tr_es.py` con todas las cadenas,
+  `build_po.py` genera `es.po` y `es_AR.po` desde el `.pot` exportado con
+  `odoo-bin i18n export -c <ccm_test.conf> -d ccm_test -l pot -o <pot> credit_card_management`).
 
-## Hecho
-- Lectura completa del FRD y del artículo de knowledge (circuito real de tarjetas).
-- Verificación contra el código de Odoo 19 y la base pi (ver `DESIGN_PHASE1.md` §1).
-- `.gitignore` (excluye `docs/pdfsextractos/`, PDFs reales de clientes).
-- Borradores de `ROADMAP.md`, `DECISIONS.md`, `DESIGN_PHASE1.md`, este archivo.
+## Hecho (fase 1)
+- Módulo `credit_card_management` 19.0.1.0.0: bancos → marcas → tarjetas
+  (diario `credit`, empleado, últimos dígitos), configuración automática
+  estándar Zinapsia, asistente "Nuevo resumen de tarjeta", lectura con IA
+  asíncrona (cron) con capa de proveedores (Claude, Gemini, OpenAI vía
+  `requests`), esquema validado, totales por moneda y subtotales por tarjeta,
+  upsert idempotente, tarjeta reemplazada con creación de diario autorizada,
+  estados BORRADOR / EN PROCESO / TERMINADO, bloqueo del resumen terminado,
+  registro de auditoría de IA, tablero kanban, ajustes con claves encriptadas,
+  grupos Usuario / Administrador, reglas multicompañía, i18n es y es_AR.
+- Tests: 51 en `ccm_test`, todos en verde (UAT-01, 02, 03, 04, 15, 16, seguridad,
+  adaptadores con HTTP simulado, configuración automática, reemplazo).
+  En `pi_ccm`: 46 de 51; los 5 restantes dan `AttributeError: legal_entity_root_id`, por la diferencia de versión de arriba.
+- Ciclo en `pi_ccm`: instalar OK → verificado `installed 19.0.1.0.0` →
+  desinstalar OK (0 modelos, 0 tablas, 0 parámetros) → reinstalar OK.
+- Corrida en seco de la configuración automática sobre los 41 diarios reales
+  de pi (con rollback): 3 bancos, 4 marcas con su cuenta pasivo, 31 tarjetas;
+  segunda corrida sin duplicados; "0418" del PDF coincide con el diario "(418)".
 
-## Preguntas abiertas
-Las respuestas del Paso 0 (P1–P15) están volcadas en `DECISIONS.md`.
+## Datos de pi a corregir (detectados por la configuración automática)
+- TC5 "Tarjeta de crédito - Visa - **Creidcoop** - Juan (9431)": error de tipeo en el banco.
+- TC8 (Juan Perez) y TC9 (Ana Gomez) tienen los dos "(6811)" en Galicia
+  Visa; el PDF de Galicia muestra 6829 para Ana.
+- Titulares que no son empleados en pi: Titular C (TC3, TC7, TC11),
+  Titular D (TC12, TC14, TC17), Titular E (TC40).
+- BBVA tiene dos diarios bancarios en pesos (BBB4, BBB7) y dos proveedores
+  "BBVA": la configuración automática propone uno y avisa que se revise.
+
+## No verificado todavía
+- Ninguna llamada real a una API de IA (todo simulado). Pendiente: probar con
+  una clave real y un PDF de ejemplo, **solo con OK explícito del usuario**
+  (datos reales a un tercero). Puntos a confirmar en vivo: el campo de esquema
+  de Gemini (`responseJsonSchema`), los nombres de `usage` de OpenAI y el
+  manejo de nulos (`anyOf`) de cada proveedor.
+- La calidad de extracción sobre los 4 formatos reales (BBVA, Credicoop Visa,
+  Credicoop Cabal, Galicia).
 
 ## Cómo retomar
 1. Leer `CLAUDE.md`, el FRD, `ROADMAP.md`, `DECISIONS.md` y este archivo.
 2. `git branch` → `19.0`.
-3. Verificar que `pi_ccm` existe (`psql -l`); si no, restaurar según "Entorno local".
+3. Verificar que `ccm_test` y `pi_ccm` existen (`psql -l`); si no, restaurar según "Entorno local".
 4. Continuar por la primera fase con estado "Pendiente" en `ROADMAP.md`.
