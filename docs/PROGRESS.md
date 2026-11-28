@@ -25,8 +25,7 @@ parámetros apagados o ganchos aislados (ver DECISIONS).
   - `16bce54`: impuesto configurable en las líneas de gastos (hallazgo en pi,
     ver D-18).
 - **Estado final**: las 5 fases implementadas, 19.0.1.4.1. 90 tests en verde
-  en `ccm_test`; en `ccm_ar_test` (con `l10n_ar` y el puente) la suite pasó
-  completa (89) antes de los dos últimos commits. Ciclo instalar / verificar /
+  en `ccm_test` y 91 en `ccm_ar_test` (con `l10n_ar` y el puente). Ciclo instalar / verificar /
   desinstalar / reinstalar OK en `pi_ccm` para los dos módulos. Sin push a
   `origin/19.0`.
 - **Tests en `pi_ccm`**: no se pueden correr con el código local desde la
