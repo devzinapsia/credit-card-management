@@ -1,6 +1,6 @@
 {
     "name": "Gestión de tarjetas de crédito",
-    "version": "19.0.1.4.1",
+    "version": "19.0.1.4.2",
     "category": "Accounting/Accounting",
     "summary": "Resúmenes de tarjetas de crédito corporativas leídos con IA, "
     "consumos por tarjeta y empleado, control y cierre",
@@ -14,7 +14,7 @@
         "hr",
     ],
     "external_dependencies": {
-        "python": ["cryptography", "pypdf", "requests"],
+        "python": ["cryptography", "requests"],
     },
     "data": [
         "security/credit_card_security.xml",

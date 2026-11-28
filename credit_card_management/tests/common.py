@@ -5,10 +5,9 @@ from contextlib import contextmanager
 from datetime import date
 from unittest.mock import patch
 
-from pypdf import PdfWriter
-
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.tests import new_test_user
+from odoo.tools.pdf import PdfWriter
 
 from ..services.ai import ReadResult
 

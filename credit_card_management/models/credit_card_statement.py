@@ -181,8 +181,8 @@ class CreditCardStatement(models.Model):
 
     def _get_pdf_info(self, pdf_bytes, config):
         """Check the PDF before sending it; returns the page count."""
-        from pypdf import PdfReader
-        from pypdf.errors import PdfReadError
+        # Odoo's PDF layer: works with PyPDF2 (odoo.sh) and pypdf alike.
+        from odoo.tools.pdf import PdfReader, PdfReadError
 
         size_mb = len(pdf_bytes) / (1024 * 1024)
         if size_mb > config["max_file_mb"]:
@@ -191,8 +191,8 @@ class CreditCardStatement(models.Model):
                 size=size_mb, max=config["max_file_mb"],
             ))
         try:
-            pages = len(PdfReader(io.BytesIO(pdf_bytes)).pages)
-        except (PdfReadError, ValueError, OSError):
+            pages = len(PdfReader(io.BytesIO(pdf_bytes), strict=False).pages)
+        except (PdfReadError, ValueError, OSError, KeyError, TypeError):
             raise ReaderError("invalid_pdf", _("The file is not a readable PDF.")) from None
         if pages > config["max_pages"]:
             raise ReaderError("too_large", _(

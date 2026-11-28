@@ -139,7 +139,7 @@ class TestStatementReading(CreditCardCommon):
 
     def test_uat_03_unreadable_pdf_and_limits(self):
         statement = self._create_statement(pdf=b"%PDF-1.4 broken")
-        with mute_logger("pypdf._reader"):
+        with mute_logger("pypdf._reader", "PyPDF2._reader", "odoo.tools.pdf"):
             reader = self._read(statement)
         self.assertEqual(reader.calls, 0)
         self.assertEqual(statement.reading_status, "error")
