@@ -1,0 +1,24 @@
+#. Give the users one of the *Credit cards* access rights: **User** (creates
+   and processes statements) or **Administrator** (also banks, brands, cards
+   and the automatic setup).
+#. As a system administrator, go to *Credit cards > Settings > Settings*:
+
+   * choose the **AI provider** (Claude, Gemini or OpenAI);
+   * check the **model** (defaults: ``claude-sonnet-5-5``,
+     ``gemini-3.8-flash``, ``gpt-6.2-sol``; any model of the provider that
+     reads PDFs and returns structured JSON can be used);
+   * paste the provider **API key**. It is stored encrypted and is never shown
+     again, only its last 4 characters. Optionally set the server option
+     ``credit_card_management_key`` in the Odoo configuration file so the
+     encryption key lives outside the database;
+   * adjust the limits (PDF size and pages, timeout, retries) and the minimum
+     confidence below which a line is flagged for review.
+
+#. Run *Settings > Automatic setup*. It reads the credit card journals named
+   ``Tarjeta de crédito - Brand - Bank - Holder (digits)`` and proposes the
+   banks (with their bank partner and **bank journal**), the card brands
+   (with their liability account) and the cards with their holder. Review the
+   proposal and confirm; running it again only completes what is missing.
+   Banks, brands and cards can also be maintained by hand in *Settings*.
+#. Optionally, in each card brand, add **reading notes** that describe the
+   layout of that bank's statements.

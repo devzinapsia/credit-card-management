@@ -1,0 +1,166 @@
+import copy
+
+from odoo.exceptions import AccessError, UserError
+from odoo.tests import Form, tagged
+
+from ..wizards.setup_wizard import parse_journal_name
+from .common import PAYLOAD, CreditCardCommon
+
+
+@tagged("post_install", "-at_install")
+class TestSetupWizard(CreditCardCommon):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.zetabank_partner = cls.env["res.partner"].create({
+            "name": "Banco Zetabank Sociedad Anonima", "is_company": True, "supplier_rank": 7,
+        })
+        cls.zetabank_journal = cls.env["account.journal"].create({
+            "name": "Banco Zetabank 0001", "type": "bank", "code": "BGAT",
+        })
+        cls.liability_zetabank = cls.env["account.account"].create({
+            "name": "Tarjeta de credito Visa Zetabank a pagar", "code": "219902",
+            "account_type": "liability_credit_card",
+        })
+        cls.emp_juan = cls.env["hr.employee"].create({"name": "PEREZ, JUAN CARLOS"})
+        cls.emp_ana = cls.env["hr.employee"].create({"name": "GOMEZ, ANA"})
+        cls.j_juan = cls.env["account.journal"].create({
+            "name": "Tarjeta de crédito - Visa - Zetabank - Juan Perez (7300)", "type": "credit",
+            "code": "TCG1", "default_account_id": cls.liability_zetabank.id,
+        })
+        cls.j_ana = cls.env["account.journal"].create({
+            "name": "Tarjeta de crédito - Visa - Zetabank - Ana (418)", "type": "credit",
+            "code": "TCG2", "default_account_id": cls.liability_zetabank.id,
+        })
+        cls.j_odd = cls.env["account.journal"].create({
+            "name": "Corporate card misc", "type": "credit", "code": "TCG3",
+        })
+
+    def test_parse_journal_name(self):
+        self.assertEqual(
+            parse_journal_name("Tarjeta de crédito - Cabal - Credicoop - Juan (4821)"),
+            {"brand": "cabal", "bank_name": "Credicoop", "holder": "Juan", "digits": "4821"},
+        )
+        self.assertEqual(parse_journal_name("Card (123)")["digits"], "123")
+        self.assertFalse(parse_journal_name("Card")["bank_name"])
+
+    def _wizard(self):
+        return self.env["credit.card.setup.wizard"].with_user(self.cc_manager).create({})
+
+    def test_proposal(self):
+        wizard = self._wizard()
+        zetabank = wizard.bank_line_ids.filtered(lambda b: b.name == "Zetabank")
+        self.assertEqual(zetabank.partner_id, self.zetabank_partner)
+        self.assertEqual(zetabank.bank_journal_id, self.zetabank_journal)
+        juan = wizard.card_line_ids.filtered(lambda c: c.journal_id == self.j_juan)
+        self.assertEqual((juan.brand, juan.last_digits, juan.employee_id), ("visa", "7300", self.emp_juan))
+        self.assertTrue(juan.selected)
+        self.assertEqual(juan.liability_account_id, self.liability_zetabank)
+        ana = wizard.card_line_ids.filtered(lambda c: c.journal_id == self.j_ana)
+        self.assertEqual(ana.employee_id, self.emp_ana)
+        odd = wizard.card_line_ids.filtered(lambda c: c.journal_id == self.j_odd)
+        self.assertFalse(odd.selected)
+        self.assertTrue(odd.note)
+        # Already configured cards are recognised.
+        jane = wizard.card_line_ids.filtered(lambda c: c.journal_id == self.journal_jane)
+        self.assertEqual(jane.card_id, self.card_jane)
+
+    def test_confirm_creates_and_is_idempotent(self):
+        wizard = self._wizard()
+        wizard.action_confirm()
+        bank = self.env["credit.card.bank"].search([("name", "=", "Zetabank")])
+        self.assertEqual(len(bank), 1)
+        self.assertEqual(bank.bank_journal_id, self.zetabank_journal)
+        self.assertEqual(bank.partner_id, self.zetabank_partner)
+        brand = bank.brand_ids
+        self.assertEqual(brand.brand, "visa")
+        self.assertEqual(brand.liability_account_id, self.liability_zetabank)
+        self.assertEqual(set(brand.card_ids.mapped("last_digits")), {"7300", "418"})
+        counts = (self.env["credit.card.bank"].search_count([]), self.env["credit.card.account"].search_count([]))
+        self._wizard().action_confirm()
+        self.assertEqual(
+            (self.env["credit.card.bank"].search_count([]), self.env["credit.card.account"].search_count([])),
+            counts,
+        )
+
+    def test_confirm_requires_bank_journal(self):
+        wizard = self._wizard()
+        wizard.bank_line_ids.filtered(lambda b: b.name == "Zetabank").bank_journal_id = False
+        with self.assertRaises(UserError):
+            wizard.action_confirm()
+
+    def test_typo_and_duplicate_digits_are_flagged(self):
+        typo = self.env["account.journal"].create({
+            "name": "Tarjeta de crédito - Visa - Zetabnak - Jane (1111)", "type": "credit",
+            "code": "TCG4", "default_account_id": self.liability_zetabank.id,
+        })
+        duplicate = self.env["account.journal"].create({
+            "name": "Tarjeta de crédito - Visa - Zetabank - Ana (7300)", "type": "credit",
+            "code": "TCG5", "default_account_id": self.liability_zetabank.id,
+        })
+        wizard = self._wizard()
+        typo_line = wizard.card_line_ids.filtered(lambda c: c.journal_id == typo)
+        self.assertEqual(typo_line.bank_name, "Zetabank")
+        self.assertFalse(typo_line.selected)
+        self.assertIn("Zetabnak", typo_line.note)
+        self.assertNotIn("Zetabnak", wizard.bank_line_ids.mapped("name"))
+        dup_lines = wizard.card_line_ids.filtered(lambda c: c.journal_id in (duplicate | self.j_juan))
+        self.assertEqual(len(dup_lines), 2)
+        self.assertFalse(any(dup_lines.mapped("selected")))
+        dup_lines[0].selected = dup_lines[1].selected = True
+        with self.assertRaises(UserError):
+            wizard.action_confirm()
+
+    def test_only_managers(self):
+        with self.assertRaises(AccessError):
+            self.env["credit.card.setup.wizard"].with_user(self.cc_user).create({})
+
+
+@tagged("post_install", "-at_install")
+class TestCardReplacement(CreditCardCommon):
+
+    def test_replaced_card_creates_journal_after_confirmation(self):
+        payload = copy.deepcopy(PAYLOAD)
+        for line in payload["transactions"][3:6]:
+            line["card_last_digits"] = "5555"
+        payload["cards"][1]["card_last_digits"] = "5555"
+        statement = self._create_statement()
+        self._read(statement, payload)
+        lines = statement.transaction_ids.filtered(lambda t: t.extracted_card_digits == "5555")
+        self.assertEqual(len(lines), 3)
+        self.assertFalse(lines.card_account_id)
+        self.assertIn("replaced card", lines[0].ai_review_reason)
+        journals_before = self.env["account.journal"].search_count([("type", "=", "credit")])
+
+        action = lines[0].with_user(self.cc_manager).action_replace_card()
+        form = Form(self.env["credit.card.card.replace.wizard"].with_user(self.cc_manager).with_context(action["context"]))
+        self.assertEqual(form.previous_card_id, self.card_john)
+        self.assertEqual(form.employee_id, self.emp_john)
+        self.assertEqual(form.journal_name, "Tarjeta de crédito - Visa - Test - John Doe (5555)")
+        form.archive_previous = True
+        form.save().action_confirm()
+
+        self.assertEqual(self.env["account.journal"].search_count([("type", "=", "credit")]), journals_before + 1)
+        new_card = lines.card_account_id
+        self.assertEqual(len(new_card), 1)
+        self.assertEqual(new_card.last_digits, "5555")
+        self.assertEqual(new_card.employee_id, self.emp_john)
+        self.assertEqual(new_card.replaced_card_id, self.card_john)
+        self.assertEqual(new_card.journal_id.type, "credit")
+        self.assertEqual(new_card.journal_id.default_account_id, self.liability)
+        self.assertEqual(new_card.journal_id.name, "Tarjeta de crédito - Visa - Test - John Doe (5555)")
+        self.assertFalse(self.card_john.active)
+        self.assertEqual(statement.unidentified_count, 0)
+
+    def test_replacement_only_for_managers(self):
+        payload = copy.deepcopy(PAYLOAD)
+        payload["transactions"][3]["card_last_digits"] = "5555"
+        statement = self._create_statement()
+        self._read(statement, payload)
+        line = statement.transaction_ids.filtered(lambda t: t.extracted_card_digits == "5555")
+        with self.assertRaises(AccessError):
+            self.env["credit.card.card.replace.wizard"].with_user(self.cc_user).create({
+                "transaction_id": line.id, "new_digits": "5555", "previous_card_id": self.card_john.id,
+                "employee_id": self.emp_john.id, "journal_name": "x",
+            })

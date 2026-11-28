@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="credit_card_ai_log_view_list" model="ir.ui.view">
+        <field name="name">credit.card.ai.log.list</field>
+        <field name="model">credit.card.ai.log</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false"
+                  decoration-danger="status in ('error', 'invalid_response')" decoration-warning="status == 'needs_review'"
+                  decoration-info="status == 'running'">
+                <field name="date_start"/>
+                <field name="statement_id"/>
+                <field name="provider"/>
+                <field name="model_name"/>
+                <field name="status"/>
+                <field name="duration" optional="show"/>
+                <field name="transaction_count" optional="show"/>
+                <field name="input_tokens" optional="hide"/>
+                <field name="output_tokens" optional="hide"/>
+                <field name="user_id" optional="show"/>
+                <field name="error_message" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="credit_card_ai_log_view_form" model="ir.ui.view">
+        <field name="name">credit.card.ai.log.form</field>
+        <field name="model">credit.card.ai.log</field>
+        <field name="arch" type="xml">
+            <form create="false" edit="false" delete="false">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="statement_id"/>
+                            <field name="provider"/>
+                            <field name="model_name"/>
+                            <field name="status"/>
+                            <field name="user_id"/>
+                        </group>
+                        <group>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="duration"/>
+                            <field name="input_tokens"/>
+                            <field name="output_tokens"/>
+                        </group>
+                        <group string="PDF">
+                            <field name="pdf_sha256"/>
+                            <field name="pdf_size"/>
+                            <field name="page_count"/>
+                            <field name="schema_version"/>
+                        </group>
+                        <group string="Lines">
+                            <field name="transaction_count"/>
+                            <field name="created_count"/>
+                            <field name="updated_count"/>
+                            <field name="missing_count"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="error_message"/>
+                        <field name="response_attachment_id"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="credit_card_ai_log_view_search" model="ir.ui.view">
+        <field name="name">credit.card.ai.log.search</field>
+        <field name="model">credit.card.ai.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="statement_id"/>
+                <field name="model_name"/>
+                <filter string="Errors" name="errors" domain="[('status', 'in', ('error', 'invalid_response'))]"/>
+                <filter string="Date" name="filter_date" date="date_start"/>
+                <group>
+                    <filter string="Provider" name="group_provider" context="{'group_by': 'provider'}"/>
+                    <filter string="Status" name="group_status" context="{'group_by': 'status'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_credit_card_ai_log" model="ir.actions.act_window">
+        <field name="name">AI readings</field>
+        <field name="res_model">credit.card.ai.log</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

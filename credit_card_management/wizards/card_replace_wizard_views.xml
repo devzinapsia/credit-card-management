@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="credit_card_card_replace_wizard_view_form" model="ir.ui.view">
+        <field name="name">credit.card.card.replace.wizard.form</field>
+        <field name="model">credit.card.card.replace.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <div class="text-muted mb-2">
+                    The statement shows card digits that match no configured card. If the holder's card was replaced
+                    (loss, theft or renewal), confirm to create a new card journal, a copy of the previous one with the
+                    new digits, and assign the statement lines to it.
+                </div>
+                <group>
+                    <group>
+                        <field name="transaction_id" invisible="1"/>
+                        <field name="brand_id"/>
+                        <field name="new_digits"/>
+                        <field name="holder_read"/>
+                    </group>
+                    <group>
+                        <field name="previous_card_id" options="{'no_create': True}"/>
+                        <field name="employee_id" options="{'no_create': True}"/>
+                        <field name="journal_name"/>
+                        <field name="archive_previous"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Create card and journal" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_credit_card_card_replace_wizard" model="ir.actions.act_window">
+        <field name="name">Replaced card</field>
+        <field name="res_model">credit.card.card.replace.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

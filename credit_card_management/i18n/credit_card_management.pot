@@ -1,0 +1,2351 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* credit_card_management
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-27 23:57+0000\n"
+"PO-Revision-Date: 2026-11-27 23:57+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/wizards/setup_wizard.py:0
+msgid "%(a)s and %(b)s have the same digits %(digits)s."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/wizards/setup_wizard.py:0
+msgid "%(banks)s bank(s), %(created)s card(s) created, %(updated)s updated."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/wizards/statement_create_wizard.py:0
+msgid "%(brand)s statement %(month)s"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_statement.py:0
+msgid "%s transaction(s) have no card identified."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/wizards/setup_wizard.py:0
+msgid "%s: choose the bank partner and the bank journal."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/wizards/setup_wizard.py:0
+msgid "%s: choose the card brand."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/wizards/setup_wizard.py:0
+msgid "%s: choose the cardholder."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/wizards/setup_wizard.py:0
+msgid "%s: enter the last digits."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/wizards/setup_wizard.py:0
+msgid "%s: the bank is not in the bank list."
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_create_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
+msgid "<span>to</span>"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.constraint,message:credit_card_management.constraint_credit_card_brand_bank_brand_uniq
+msgid "A bank can have each card brand only once."
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
+msgid "A done statement can no longer be changed. Continue?"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_statement.py:0
+msgid ""
+"A done statement is read only. Corrections need a reversal or adjustment."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.constraint,message:credit_card_management.constraint_credit_card_account_journal_uniq
+msgid "A journal can be linked to only one card."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.constraint,message:credit_card_management.constraint_credit_card_transaction_key_uniq
+msgid "A statement cannot contain the same line twice."
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_form
+msgid "AI"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_ai_log__model_name
+msgid "AI model"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__ai_notes
+msgid "AI notes"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_res_config_settings__credit_card_ai_provider
+#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
+msgid "AI provider"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.actions.act_window,name:credit_card_management.action_credit_card_ai_log
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__ai_log_ids
+#: model:ir.ui.menu,name:credit_card_management.menu_credit_card_ai_logs
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
+msgid "AI readings"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_ai_log__response_attachment_id
+msgid "AI response"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_res_config_settings__credit_card_ai_max_retries
+msgid "AI retries"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_res_config_settings__credit_card_ai_timeout
+msgid "AI timeout (seconds)"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_brand__liability_account_id
+msgid "Account that holds the debt of the cards of this brand."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__message_needaction
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__message_needaction
+msgid "Action Needed"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_account__active
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_bank__active
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__active
+msgid "Active"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__activity_ids
+msgid "Activities"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__activity_state
+msgid "Activity State"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__activity_type_icon
+msgid "Activity Type Icon"
+msgstr ""
+
+#. module: credit_card_management
+#: model:res.groups,name:credit_card_management.group_credit_card_manager
+msgid "Administrator"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_account__card_alias
+msgid "Alias"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_brand_view_kanban
+msgid "All statements"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_brand__brand__amex
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_setup_wizard_card__brand__amex
+msgid "American Express"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__amount
+msgid "Amount"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_card_replace_wizard__archive_previous
+msgid "Archive the previous card"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_account_view_form
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_account_view_search
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_bank_view_form
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_bank_view_search
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_brand_view_form
+msgid "Archived"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_statement.py:0
+msgid "Attach the statement PDF first."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__message_attachment_count
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__message_attachment_count
+msgid "Attachment Count"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
+msgid "Audit"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__authorization_state
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+msgid "Authorization"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+msgid "Authorization pending"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_transaction__authorization_state__authorized
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+msgid "Authorized"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.ui.menu,name:credit_card_management.menu_credit_card_setup
+#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
+msgid "Automatic setup"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
+msgid "Back to draft"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_card_total__is_balanced
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__is_balanced
+msgid "Balanced"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_account__bank_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__bank_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_bank__name
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_card__bank_name
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__bank_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_create_wizard__bank_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__bank_id
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_account_view_search
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_search
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+msgid "Bank"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_create_wizard__brand_id
+msgid "Bank and card brand"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_bank__bank_journal_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_bank__bank_journal_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__bank_journal_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_create_wizard__bank_journal_id
+msgid "Bank journal"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_bank__bank_journal_id
+msgid "Bank journal the statements of this bank are paid from."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_bank__partner_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_bank__partner_id
+msgid "Bank partner"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.actions.act_window,name:credit_card_management.action_credit_card_bank
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard__bank_line_ids
+#: model:ir.ui.menu,name:credit_card_management.menu_credit_card_banks
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_setup_wizard_view_form
+msgid "Banks"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
+msgid "Bigger files or longer statements are rejected before being sent."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__brand
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_card__brand
+msgid "Brand"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_brand__brand__cabal
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_setup_wizard_card__brand__cabal
+msgid "Cabal"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_card_replace_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_setup_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_create_wizard_view_form
+msgid "Cancel"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_card_total__card_account_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__card_account_id
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_form
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+msgid "Card"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_account.py:0
+msgid "Card %(digits)s already exists for %(brand)s."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_account__brand_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_card_replace_wizard__brand_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__brand_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__brand_id
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_account_view_search
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_search
+msgid "Card brand"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.actions.act_window,name:credit_card_management.action_credit_card_brand
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_bank__brand_ids
+#: model:ir.ui.menu,name:credit_card_management.menu_credit_card_brands
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_bank_view_form
+msgid "Card brands"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_card_total__card_last_digits
+msgid "Card digits"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__extracted_card_digits
+msgid "Card digits read"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_account__journal_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_card__journal_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__journal_id
+msgid "Card journal"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_statement.py:0
+msgid "Card not identified."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__card_manually_set
+msgid "Card set manually"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_account__employee_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_card_replace_wizard__employee_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_card__employee_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__employee_id
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_account_view_search
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+msgid "Cardholder"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_account__user_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__user_id
+msgid "Cardholder user"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.actions.act_window,name:credit_card_management.action_credit_card_account
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__card_ids
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard__card_line_ids
+#: model:ir.ui.menu,name:credit_card_management.menu_credit_card_cards
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_brand_view_form
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_setup_wizard_view_form
+msgid "Cards"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_card_replace_wizard__archive_previous
+msgid "Check it when the previous card no longer exists (loss or theft)."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/wizards/setup_wizard.py:0
+msgid "Choose the bank journal the statements are paid from."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_ai_log__provider__claude
+#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
+msgid "Claude"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__res_config_settings__credit_card_ai_provider__claude
+msgid "Claude (Anthropic)"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_res_config_settings__credit_card_claude_api_key_hint
+msgid "Claude key saved"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_res_config_settings__credit_card_claude_model
+msgid "Claude model"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__done_by_id
+msgid "Closed by"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__done_date
+msgid "Closed on"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__closing_date
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_create_wizard__closing_date
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_search
+msgid "Closing date"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_search
+msgid "Closing month"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_bank__code
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_bank__code
+msgid "Code"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__color
+msgid "Color"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_account__company_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_ai_log__company_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_bank__company_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__company_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard__company_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__company_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_card_total__company_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_create_wizard__company_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__company_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__company_id
+msgid "Company"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__company_currency_id
+msgid "Company currency"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_account__company_id
+msgid "Company related to this journal"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__confidence
+msgid "Confidence"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model,name:credit_card_management.model_res_config_settings
+msgid "Config Settings"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_card__selected
+msgid "Configure"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_setup_wizard_view_form
+msgid "Confirm"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_form
+msgid "Control"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__converted_amount
+msgid "Converted amount"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_transaction__converted_amount
+msgid "Converted amount informed by the bank, if any."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__converted_currency_id
+msgid "Converted currency"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_create_wizard_view_form
+msgid "Create"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_create_wizard_view_form
+msgid "Create and read"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_card_replace_wizard_view_form
+msgid "Create card and journal"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.actions.act_window,help:credit_card_management.action_credit_card_bank
+msgid "Create the banks that issue your corporate credit cards"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.actions.act_window,help:credit_card_management.action_credit_card_statement
+msgid "Create your first card statement"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_account__create_uid
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_ai_log__create_uid
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_bank__create_uid
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__create_uid
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_card_replace_wizard__create_uid
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard__create_uid
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_bank__create_uid
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_card__create_uid
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__create_uid
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_card_total__create_uid
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_create_wizard__create_uid
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__create_uid
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_account__create_date
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_ai_log__create_date
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_bank__create_date
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__create_date
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_card_replace_wizard__create_date
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard__create_date
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_bank__create_date
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_card__create_date
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__create_date
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_card_total__create_date
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_create_wizard__create_date
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__create_date
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: credit_card_management
+#: model:res.groups,comment:credit_card_management.group_credit_card_user
+msgid ""
+"Creates and processes card statements, reviews transactions and closes "
+"statements. No access to the settings."
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
+msgid ""
+"Creates banks, card brands and cards from the credit card journals named "
+"'Tarjeta de crédito - Brand - Bank - Holder (digits)'. You review the "
+"proposal before anything is created."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model,name:credit_card_management.model_credit_card_account
+msgid "Credit card"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model,name:credit_card_management.model_credit_card_ai_log
+msgid "Credit card AI reading log"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model,name:credit_card_management.model_credit_card_ai_service
+msgid "Credit card AI service"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model,name:credit_card_management.model_credit_card_brand
+msgid "Credit card brand of a bank"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model,name:credit_card_management.model_credit_card_bank
+msgid "Credit card issuing bank"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model,name:credit_card_management.model_credit_card_statement
+msgid "Credit card statement"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model,name:credit_card_management.model_credit_card_statement_card_total
+msgid "Credit card statement subtotal per card"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model,name:credit_card_management.model_credit_card_statement_total
+msgid "Credit card statement total"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model,name:credit_card_management.model_credit_card_transaction
+msgid "Credit card transaction"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.ui.menu,name:credit_card_management.menu_credit_card_root
+#: model:res.groups.privilege,name:credit_card_management.res_groups_privilege_credit_card
+#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
+msgid "Credit cards"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.actions.act_window,name:credit_card_management.action_credit_card_setup_wizard
+#: model:ir.model,name:credit_card_management.model_credit_card_setup_wizard
+msgid "Credit cards automatic setup"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model,name:credit_card_management.model_credit_card_setup_wizard_bank
+msgid "Credit cards automatic setup: bank"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model,name:credit_card_management.model_credit_card_setup_wizard_card
+msgid "Credit cards automatic setup: card"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/wizards/setup_wizard.py:0
+msgid "Credit cards configured"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.actions.server,name:credit_card_management.ir_cron_read_statements_ir_actions_server
+msgid "Credit cards: read queued statements with AI"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_bank__currency_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__currency_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_card_total__currency_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__currency_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__currency_id
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+msgid "Currency"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.actions.act_window,name:credit_card_management.action_credit_card_dashboard
+#: model:ir.ui.menu,name:credit_card_management.menu_credit_card_dashboard
+msgid "Dashboard"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__date
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_ai_log_view_search
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+msgid "Date"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_statement.py:0
+msgid "Date outside the statement period."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__description
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_create_wizard__description
+msgid "Description"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_card_total__difference
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__difference
+msgid "Difference"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_account__display_name
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_ai_log__display_name
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_ai_service__display_name
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_bank__display_name
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__display_name
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_card_replace_wizard__display_name
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard__display_name
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_bank__display_name
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_card__display_name
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__display_name
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_card_total__display_name
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_create_wizard__display_name
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__display_name
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__display_name
+#: model:ir.model.fields,field_description:credit_card_management.field_res_config_settings__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_statement__state__done
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_search
+msgid "Done"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_statement__state__draft
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_search
+msgid "Draft"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__due_date
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_create_wizard__due_date
+msgid "Due date"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_ai_log__duration
+msgid "Duration (s)"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_ai_log__status__error
+msgid "Error"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_ai_log_view_search
+msgid "Errors"
+msgstr ""
+
+#. module: credit_card_management
+#: model:res.groups,comment:credit_card_management.group_credit_card_manager
+msgid ""
+"Everything a user can do, plus banks, card brands, cards and the automatic "
+"setup."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_bank__bank_id
+msgid "Existing bank"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_card__card_id
+msgid "Existing card"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_transaction__line_type__fee
+msgid "Fee"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_ai_log__date_end
+msgid "Finished"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__message_follower_ids
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__message_follower_ids
+msgid "Followers"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__message_partner_ids
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_statement__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_transaction__voucher_state__found
+msgid "Found"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_ai_log__provider__gemini
+#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
+msgid "Gemini"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__res_config_settings__credit_card_ai_provider__gemini
+msgid "Gemini (Google)"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_res_config_settings__credit_card_gemini_api_key_hint
+msgid "Gemini key saved"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_res_config_settings__credit_card_gemini_model
+msgid "Gemini model"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.actions.act_window,help:credit_card_management.action_credit_card_dashboard
+msgid ""
+"Go to Settings and run the automatic setup to create banks, brands and cards"
+" from your credit card journals."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__has_message
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__has_message
+msgid "Has Message"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_card__holder_name
+msgid "Holder in journal name"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_account__holder_name
+msgid "Holder name as printed on the bank statement; used to break ties."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_card_total__holder_name
+msgid "Holder on statement"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_card_replace_wizard__holder_read
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__extracted_holder_name
+msgid "Holder read"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_account__id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_ai_log__id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_ai_service__id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_bank__id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_card_replace_wizard__id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard__id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_bank__id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_card__id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_card_total__id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_create_wizard__id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__id
+#: model:ir.model.fields,field_description:credit_card_management.field_res_config_settings__id
+msgid "ID"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__activity_exception_icon
+msgid "Icon"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_statement__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_statement__message_needaction
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_transaction__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_statement__message_has_error
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_statement__message_has_sms_error
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_transaction__message_has_error
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_transaction__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__in_last_reading
+msgid "In last reading"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_statement__state__in_process
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_search
+msgid "In process"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_ai_log__input_tokens
+msgid "Input tokens"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__installment_label
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_transaction__line_type__installment
+msgid "Installment"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__installment_number
+msgid "Installment number"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_transaction__line_type__interest
+msgid "Interest"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_ai_log__status__invalid_response
+msgid "Invalid response"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__message_is_follower
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__message_is_follower
+msgid "Is Follower"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__ai_review_reason
+msgid "Issues detected"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_account__journal_id
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_transaction__journal_id
+msgid "Journal of type credit card used to pay vendor bills with this card."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__key
+msgid "Key"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_account__last_digits
+msgid "Last 3 or 4 digits of the card. Never store the full card number."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_account__write_uid
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_ai_log__write_uid
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_bank__write_uid
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__write_uid
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_card_replace_wizard__write_uid
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard__write_uid
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_bank__write_uid
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_card__write_uid
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__write_uid
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_card_total__write_uid
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_create_wizard__write_uid
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__write_uid
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_account__write_date
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_ai_log__write_date
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_bank__write_date
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__write_date
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_card_replace_wizard__write_date
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard__write_date
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_bank__write_date
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_card__write_date
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__write_date
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_card_total__write_date
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_create_wizard__write_date
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__write_date
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_account__last_digits
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_card__last_digits
+msgid "Last digits"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__last_statement_id
+msgid "Last statement"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_brand_view_kanban
+msgid "Last:"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__liability_account_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_card__liability_account_id
+msgid "Liability account"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
+msgid "Limits"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_statement.py:0
+msgid "Line %(n)s skipped: unknown currency %(code)s."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_transaction__raw_item
+msgid "Line as returned by the AI, card numbers masked."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__raw_item
+msgid "Line read"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_ai_log_view_form
+msgid "Lines"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_ai_log__created_count
+msgid "Lines created"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_ai_log__missing_count
+msgid "Lines no longer read"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_ai_log__transaction_count
+msgid "Lines read"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_res_config_settings__credit_card_ai_min_confidence
+#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
+msgid "Lines read with a lower confidence are flagged for review."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_ai_log__updated_count
+msgid "Lines updated"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_statement.py:0
+msgid "Low AI confidence (%s)."
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
+msgid "Mark as done"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_form
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_list
+msgid "Mark as reviewed"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_brand__brand__mastercard
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_setup_wizard_card__brand__mastercard
+msgid "Mastercard"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_res_config_settings__credit_card_ai_max_pages
+msgid "Maximum PDF pages"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_res_config_settings__credit_card_ai_max_file_mb
+msgid "Maximum PDF size (MB)"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_bank__amount_tolerance
+msgid ""
+"Maximum difference accepted between the totals printed on the statement and "
+"the sum of the extracted lines."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__description
+msgid "Merchant / description"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_ai_log__error_message
+msgid "Message"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__message_has_error
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__message_ids
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_res_config_settings__credit_card_ai_min_confidence
+msgid "Minimum AI confidence"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
+msgid "Model"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
+msgid "Model and API key from Google AI Studio."
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
+msgid "Model and API key from the Anthropic console."
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
+msgid "Model and API key from the OpenAI platform."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_bank__name
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__name
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__name
+msgid "Name"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_account__holder_name
+msgid "Name on the statement"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_brand__brand__naranja
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_setup_wizard_card__brand__naranja
+msgid "Naranja"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_account_view_form
+msgid "Never enter the full card number: only its last digits."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_statement.py:0
+msgid "New"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
+msgid "New API key"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_res_config_settings__credit_card_claude_api_key
+msgid "New Claude API key"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_res_config_settings__credit_card_gemini_api_key
+msgid "New Gemini API key"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_res_config_settings__credit_card_openai_api_key
+msgid "New OpenAI API key"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/wizards/card_replace_wizard.py:0
+msgid ""
+"New card %(card)s created to replace %(previous)s, with journal %(journal)s."
+" %(count)s line(s) assigned."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_card_replace_wizard__new_digits
+msgid "New card digits"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.actions.act_window,name:credit_card_management.action_credit_card_statement_create_wizard
+#: model:ir.model,name:credit_card_management.model_credit_card_statement_create_wizard
+msgid "New card statement"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_card_replace_wizard__journal_name
+msgid "New journal name"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.ui.menu,name:credit_card_management.menu_credit_card_new_statement
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_brand_view_kanban
+msgid "New statement"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__activity_summary
+msgid "Next Activity Summary"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__activity_type_id
+msgid "Next Activity Type"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.actions.act_window,help:credit_card_management.action_credit_card_dashboard
+msgid "No bank is configured yet"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/wizards/setup_wizard.py:0
+msgid "No single employee matches the holder name."
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.actions.act_window,help:credit_card_management.action_credit_card_transaction
+msgid "No transactions yet"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_transaction__authorization_state__not_authorized
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+msgid "Not authorized"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_transaction__voucher_state__not_found
+msgid "Not found"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+msgid "Not in last reading"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_statement__reading_status__pending
+msgid "Not read"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_bank__note
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_card__note
+msgid "Note"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_brand__ai_instructions
+msgid ""
+"Notes about the layout of this bank's statements, added to the AI "
+"instructions."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_transaction__review_reason
+msgid "Notes of the people who review the line."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__ai_log_count
+msgid "Number of AI readings"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__message_needaction_counter
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_bank__brand_count
+msgid "Number of brands"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_bank__card_count
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__card_count
+msgid "Number of cards"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__message_has_error_counter
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__installment_total
+msgid "Number of installments"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_statement__message_needaction_counter
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_transaction__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_statement__message_has_error_counter
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_transaction__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__transaction_count
+msgid "Number of transactions"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__review_reason
+msgid "Observations"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/wizards/card_replace_wizard.py:0
+msgid "Only credit card administrators can create cards."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_statement.py:0
+msgid "Only draft statements can be deleted."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_statement.py:0
+msgid "Only draft statements can be put in process."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_statement.py:0
+msgid "Only statements in process can be done."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_statement.py:0
+msgid "Only statements in process can go back to draft."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_ai_log__provider__openai
+#: model:ir.model.fields.selection,name:credit_card_management.selection__res_config_settings__credit_card_ai_provider__openai
+#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
+msgid "OpenAI"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_res_config_settings__credit_card_openai_api_key_hint
+msgid "OpenAI key saved"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_res_config_settings__credit_card_openai_model
+msgid "OpenAI model"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.actions.act_window,help:credit_card_management.action_credit_card_bank
+msgid "Or use the automatic setup, which reads your credit card journals."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_brand__brand__other
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_setup_wizard_card__brand__other
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_transaction__line_type__other
+msgid "Other"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_ai_log__output_tokens
+msgid "Output tokens"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_ai_log_view_form
+msgid "PDF"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_ai_log__pdf_sha256
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__pdf_sha256
+msgid "PDF fingerprint"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__pdf_filename
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_create_wizard__pdf_filename
+msgid "PDF name"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_statement.py:0
+msgid "PDF read with %(provider)s (%(model)s): %(status)s. %(message)s"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_ai_log__pdf_size
+msgid "PDF size (bytes)"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_ai_log__page_count
+msgid "Pages"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_transaction__payment_state__wrong_journal
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+msgid "Paid with another journal"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_transaction__payment_state__ok_journal
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+msgid "Paid with the card journal"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
+msgid "Paste a new key to replace the saved one"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__payment_state
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_transaction__line_type__payment
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+msgid "Payment"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_transaction__payment_state__generated
+msgid "Payment generated"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+msgid "Payment pending"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_transaction__authorization_state__pending
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_transaction__payment_state__pending
+msgid "Pending"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_create_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+msgid "Period"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__date_from
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_create_wizard__date_from
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__date_from
+msgid "Period from"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__date_to
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_create_wizard__date_to
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__date_to
+msgid "Period to"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__previous_balance
+msgid "Previous balance"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__amount_extracted
+msgid "Previous balance + lines"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_card_replace_wizard__previous_card_id
+msgid "Previous card"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_account__replaced_card_id
+msgid "Previous card this one replaced (loss, theft or renewal)."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_transaction__ai_review_reason
+msgid ""
+"Problems found by the system when reading the line. Updated on every "
+"reading."
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_setup_wizard_view_form
+msgid ""
+"Proposal built from the credit card journals. Check the bank partner, the bank journal and the\n"
+"                    cardholders, then confirm. Running it again only completes what is missing."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_ai_log__provider
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_ai_log_view_search
+msgid "Provider"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_transaction__line_type__purchase
+msgid "Purchase"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_statement__reading_status__queued
+msgid "Queued"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_statement__reading_status__done
+msgid "Read"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
+msgid "Read PDF"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
+msgid "Read PDF again"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_statement.py:0
+msgid "Read the PDF successfully before putting the statement in process."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_ai_log__status__needs_review
+msgid "Read with warnings"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_statement__reading_status__needs_review
+msgid "Read, to review"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_statement__reading_status__processing
+msgid "Reading"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_statement__reading_status__error
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_search
+msgid "Reading error"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__reading_message
+msgid "Reading message"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__ai_instructions
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_brand_view_form
+msgid "Reading notes"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__read_by_id
+msgid "Reading requested by"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__reading_status
+msgid "Reading status"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__reference
+msgid "Reference"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_transaction__line_type__refund
+msgid "Refund"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_account__user_id
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_transaction__user_id
+msgid "Related user name for the resource to manage its access."
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
+msgid "Remove"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.actions.act_window,name:credit_card_management.action_credit_card_card_replace_wizard
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_form
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_list
+msgid "Replaced card"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model,name:credit_card_management.model_credit_card_card_replace_wizard
+msgid "Replaced credit card"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_account__replaced_card_id
+msgid "Replaces card"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_ai_log__user_id
+msgid "Requested by"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__activity_user_id
+msgid "Responsible User"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_form
+#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
+msgid "Review"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
+msgid "Run automatic setup"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_ai_log__status__running
+msgid "Running"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__message_has_sms_error
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/wizards/setup_wizard.py:0
+msgid "Same digits as %(journals)s: check which journal name is wrong."
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
+msgid "Saved key"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_ai_log__schema_version
+msgid "Schema version"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/wizards/setup_wizard.py:0
+msgid "Select at least one card to configure."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__sequence
+msgid "Sequence"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
+msgid ""
+"Service that reads the statement PDFs. The PDF is sent to this third-party "
+"service."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.actions.act_window,name:credit_card_management.action_credit_card_settings
+#: model:ir.ui.menu,name:credit_card_management.menu_credit_card_config
+#: model:ir.ui.menu,name:credit_card_management.menu_credit_card_settings
+msgid "Settings"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/wizards/setup_wizard.py:0
+msgid "Several bank journals match: check the proposed one."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_statement.py:0
+msgid "Several cards match the digits read."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/wizards/setup_wizard.py:0
+msgid "Several partners match the bank: check the proposed one."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_bank__code
+msgid "Short name used to number the statements, e.g. GALICIA/2026-10."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_transaction__key
+msgid ""
+"Stable identifier of the line inside the statement, used to update it on a "
+"new reading."
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
+msgid "Start process"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_ai_log__date_start
+msgid "Started"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_ai_log__statement_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_card_replace_wizard__statement_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_card_total__statement_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__statement_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__statement_id
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+msgid "Statement"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__attachment_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_create_wizard__pdf_file
+msgid "Statement PDF"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_form
+msgid "Statement line"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
+msgid "Statement reading with AI"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__statement_state
+msgid "Statement status"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.actions.act_window,name:credit_card_management.action_credit_card_statement
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__statement_ids
+#: model:ir.ui.menu,name:credit_card_management.menu_credit_card_statements
+msgid "Statements"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__statement_draft_count
+msgid "Statements in draft"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__statement_in_process_count
+msgid "Statements in process"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_ai_log__status
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__state
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_ai_log_view_search
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_search
+msgid "Status"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_statement__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_ai_log__response_attachment_id
+msgid "Structured response returned by the AI, with card numbers masked."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_card_total__amount_reported
+msgid "Subtotal printed"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__card_total_ids
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
+msgid "Subtotals per card"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_ai_log__status__success
+msgid "Success"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_card_total__amount_extracted
+msgid "Sum of lines"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_transaction__line_type__tax
+msgid "Tax"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_statement.py:0
+msgid "The AI did not return the statement totals: they could not be checked."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_statement.py:0
+msgid "The PDF can only be read while the statement is in draft."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_statement.py:0
+msgid "The PDF has %(pages)s pages; the maximum allowed is %(max)s."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_statement.py:0
+msgid "The PDF has %(size).1f MB; the maximum allowed is %(max)s MB."
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
+msgid "The PDF is being read by the AI service. Reload the page in a moment."
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_create_wizard_view_form
+msgid ""
+"The PDF is sent to the AI service configured in the settings to read its "
+"lines."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_statement.py:0
+msgid "The PDF reading did not finish successfully."
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
+msgid ""
+"The PDF will be read again. Lines already reviewed keep their manual "
+"decisions. Continue?"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.constraint,message:credit_card_management.constraint_credit_card_bank_code_company_uniq
+msgid "The bank code must be unique per company."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_account.py:0
+msgid ""
+"The card digits must be the last 3 or 4 digits of the card, only numbers."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/wizards/card_replace_wizard.py:0
+msgid "The card digits must be the last 3 or 4 digits of the card."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_account.py:0
+msgid "The card journal must be of type Credit Card."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_statement.py:0
+msgid ""
+"The closing date read (%(read)s) differs from the one entered (%(entered)s)."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/wizards/statement_create_wizard.py:0
+msgid "The due date cannot be before the closing date."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_statement.py:0
+msgid ""
+"The due date read (%(read)s) differs from the one entered (%(entered)s)."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_statement.py:0
+msgid "The file is not a readable PDF."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/wizards/statement_create_wizard.py:0
+msgid "The file must be a PDF."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/wizards/setup_wizard.py:0
+msgid ""
+"The journal name does not follow the standard: complete bank and brand."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/wizards/setup_wizard.py:0
+msgid ""
+"The journal says bank '%(typo)s', probably '%(right)s': check it and fix the"
+" journal name."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/wizards/statement_create_wizard.py:0
+msgid "The period start must be before its end."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_statement.py:0
+msgid ""
+"The reading was interrupted before finishing. Read the PDF again if needed."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_statement.py:0
+msgid ""
+"The statement %(name)s cannot be done:\n"
+"%(errors)s"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/wizards/card_replace_wizard.py:0
+msgid "The statement is done."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_transaction.py:0
+msgid "The statement is done: its transactions can no longer be changed."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_transaction.py:0
+msgid "The statement is done: no transaction can be added."
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_card_replace_wizard_view_form
+msgid ""
+"The statement shows card digits that match no configured card. If the holder's card was replaced\n"
+"                    (loss, theft or renewal), confirm to create a new card journal, a copy of the previous one with the\n"
+"                    new digits, and assign the statement lines to it."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_statement.py:0
+msgid "This line is not in the last reading of the PDF."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__review_count
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__needs_review
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_transaction__voucher_state__to_review
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_search
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+msgid "To review"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_list
+msgid "Total"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__amount_reported
+msgid "Total to pay"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_bank__amount_tolerance
+msgid "Total tolerance"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__total_ids
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
+msgid "Totals"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__totals_balanced
+msgid "Totals balanced"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_statement.py:0
+msgid "Totals do not match the lines read: %s."
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
+msgid "Totals per currency"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_card_replace_wizard__transaction_id
+msgid "Transaction"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.actions.act_window,name:credit_card_management.action_credit_card_transaction
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__transaction_ids
+#: model:ir.ui.menu,name:credit_card_management.menu_credit_card_transactions
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
+msgid "Transactions"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.actions.act_window,help:credit_card_management.action_credit_card_transaction
+msgid "Transactions are created by reading a statement PDF."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_transaction.py:0
+msgid "Transactions can only be deleted while the statement is in draft."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_statement.py:0
+msgid "Transactions of %s"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__review_count
+msgid "Transactions to review"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__line_type
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+msgid "Type"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_statement__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_transaction__in_last_reading
+msgid "Unchecked when a new reading of the PDF no longer returns this line."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_statement.py:0
+msgid "Unexpected error while reading the statement. See the server log."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_statement.py:0
+msgid "Unknown card digits for a known holder: replaced card?"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.actions.act_window,help:credit_card_management.action_credit_card_statement
+msgid "Use \"New statement\" to upload the bank PDF; the AI reads its lines."
+msgstr ""
+
+#. module: credit_card_management
+#: model:res.groups,name:credit_card_management.group_credit_card_user
+msgid "User"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_bank__partner_id
+msgid ""
+"Vendor that issues the statements; the statement documents are registered to"
+" it."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_brand__brand__visa
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_setup_wizard_card__brand__visa
+msgid "Visa"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__voucher_state
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+msgid "Voucher"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+msgid "Voucher found"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+msgid "Voucher not found"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+msgid "Voucher to review"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__website_message_ids
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__website_message_ids
+msgid "Website Messages"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_statement__website_message_ids
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_transaction__website_message_ids
+msgid "Website communication history"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__unidentified_count
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+msgid "Without card"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_bank__wizard_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_card__wizard_id
+msgid "Wizard"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_statement.py:0
+msgid "You are not allowed to change the state of credit card statements."
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.res_config_settings_view_form
+msgid "Zinapsia standard setup"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_statement.py:0
+msgid "card"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_brand_view_kanban
+msgid "cards"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_account_view_form
+msgid "e.g. 6811"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_bank_view_form
+msgid "e.g. Galicia"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_brand_view_form
+msgid ""
+"e.g. Lines appear before the card subtotal line. Taxes print the base and "
+"the tax amount."
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_brand_view_kanban
+msgid "in draft"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_brand_view_kanban
+msgid "in process"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_statement.py:0
+msgid "statement"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_brand_view_kanban
+msgid "to review"
+msgstr ""

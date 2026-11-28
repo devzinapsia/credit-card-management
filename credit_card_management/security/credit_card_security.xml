@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_groups_privilege_credit_card" model="res.groups.privilege">
+        <field name="name">Credit cards</field>
+        <field name="category_id" ref="base.module_category_accounting"/>
+        <field name="sequence">40</field>
+    </record>
+
+    <record id="group_credit_card_user" model="res.groups">
+        <field name="name">User</field>
+        <field name="sequence">10</field>
+        <field name="comment">Creates and processes card statements, reviews transactions and closes statements. No access to the settings.</field>
+        <field name="privilege_id" ref="res_groups_privilege_credit_card"/>
+        <field name="implied_ids" eval="[(4, ref('account.group_account_invoice'))]"/>
+    </record>
+
+    <record id="group_credit_card_manager" model="res.groups">
+        <field name="name">Administrator</field>
+        <field name="sequence">20</field>
+        <field name="comment">Everything a user can do, plus banks, card brands, cards and the automatic setup.</field>
+        <field name="privilege_id" ref="res_groups_privilege_credit_card"/>
+        <field name="implied_ids" eval="[(4, ref('group_credit_card_user'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+
+    <!-- Multi-company rules -->
+    <record id="credit_card_bank_company_rule" model="ir.rule">
+        <field name="name">Credit card bank: multi-company</field>
+        <field name="model_id" ref="model_credit_card_bank"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="credit_card_brand_company_rule" model="ir.rule">
+        <field name="name">Credit card brand: multi-company</field>
+        <field name="model_id" ref="model_credit_card_brand"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="credit_card_account_company_rule" model="ir.rule">
+        <field name="name">Credit card: multi-company</field>
+        <field name="model_id" ref="model_credit_card_account"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="credit_card_statement_company_rule" model="ir.rule">
+        <field name="name">Credit card statement: multi-company</field>
+        <field name="model_id" ref="model_credit_card_statement"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="credit_card_transaction_company_rule" model="ir.rule">
+        <field name="name">Credit card transaction: multi-company</field>
+        <field name="model_id" ref="model_credit_card_transaction"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="credit_card_ai_log_company_rule" model="ir.rule">
+        <field name="name">Credit card AI log: multi-company</field>
+        <field name="model_id" ref="model_credit_card_ai_log"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

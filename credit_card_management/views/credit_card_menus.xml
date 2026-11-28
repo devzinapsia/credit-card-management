@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_credit_card_root" name="Credit cards" sequence="65"
+              web_icon="credit_card_management,static/description/icon.png"
+              groups="group_credit_card_user"/>
+
+    <menuitem id="menu_credit_card_dashboard" name="Dashboard" parent="menu_credit_card_root" sequence="1"
+              action="action_credit_card_dashboard"/>
+    <menuitem id="menu_credit_card_new_statement" name="New statement" parent="menu_credit_card_root" sequence="5"
+              action="action_credit_card_statement_create_wizard"/>
+    <menuitem id="menu_credit_card_statements" name="Statements" parent="menu_credit_card_root" sequence="10"
+              action="action_credit_card_statement"/>
+    <menuitem id="menu_credit_card_transactions" name="Transactions" parent="menu_credit_card_root" sequence="20"
+              action="action_credit_card_transaction"/>
+
+    <menuitem id="menu_credit_card_config" name="Settings" parent="menu_credit_card_root" sequence="90"/>
+    <menuitem id="menu_credit_card_settings" name="Settings" parent="menu_credit_card_config" sequence="1"
+              action="action_credit_card_settings" groups="base.group_system"/>
+    <menuitem id="menu_credit_card_setup" name="Automatic setup" parent="menu_credit_card_config" sequence="5"
+              action="action_credit_card_setup_wizard" groups="group_credit_card_manager"/>
+    <menuitem id="menu_credit_card_banks" name="Banks" parent="menu_credit_card_config" sequence="10"
+              action="action_credit_card_bank"/>
+    <menuitem id="menu_credit_card_brands" name="Card brands" parent="menu_credit_card_config" sequence="20"
+              action="action_credit_card_brand"/>
+    <menuitem id="menu_credit_card_cards" name="Cards" parent="menu_credit_card_config" sequence="30"
+              action="action_credit_card_account"/>
+    <menuitem id="menu_credit_card_ai_logs" name="AI readings" parent="menu_credit_card_config" sequence="40"
+              action="action_credit_card_ai_log"/>
+</odoo>

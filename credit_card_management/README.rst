@@ -1,0 +1,105 @@
+===============================
+Gestión de tarjetas de crédito
+===============================
+
+Manages the corporate credit card statements of the company.
+
+* Settings for the issuing banks, their card brands and the physical cards,
+  each one linked to its credit card journal and to the employee who holds
+  it. Only the last digits of a card are stored, never the full number.
+* Automatic setup following the Zinapsia standard: banks, brands and cards
+  are proposed from the credit card journals named
+  ``Tarjeta de crédito - Brand - Bank - Holder (digits)``, together with the
+  bank partner and the bank journal, for the user to review and confirm.
+* "New card statement" wizard: bank and brand, statement period, description,
+  bank journal, closing date, due date and the PDF of the statement.
+* Reading of the PDF with an AI service (Claude, Gemini or OpenAI, selectable
+  in the settings). The answer is validated against a schema, the totals per
+  currency and the subtotals per card are checked, and every doubtful line
+  is flagged for review. Every reading is logged (provider, model, date,
+  result, errors) and the raw answer is kept with card numbers masked.
+* Transactions grid grouped by physical card, with the voucher, payment and
+  authorization indicators and the filters of the functional scope.
+* Reading a statement again never duplicates lines and keeps the manual
+  decisions.
+* Replaced cards (loss, theft or renewal): when a statement shows new digits
+  for a known holder, the module proposes the new card journal and creates it
+  only after the user confirms.
+* Statement states: Draft, In process and Done. A done statement is read only.
+
+This first version creates no journal entries, invoices nor payments.
+
+**Privacy notice:** to read a statement, its PDF is sent to the third-party
+AI service selected in the settings (Anthropic, Google or OpenAI), under the
+terms of the account the company contracted with that provider. Do not use
+the AI reading if that is not acceptable for your documents.
+
+**Table of contents**
+
+.. contents::
+   :local:
+
+Configuration
+=============
+
+#. Give the users one of the *Credit cards* access rights: **User** (creates
+   and processes statements) or **Administrator** (also banks, brands, cards
+   and the automatic setup).
+#. As a system administrator, go to *Credit cards > Settings > Settings*:
+
+   * choose the **AI provider** (Claude, Gemini or OpenAI);
+   * check the **model** (defaults: ``claude-sonnet-5-5``,
+     ``gemini-3.8-flash``, ``gpt-6.2-sol``; any model of the provider that
+     reads PDFs and returns structured JSON can be used);
+   * paste the provider **API key**. It is stored encrypted and is never shown
+     again, only its last 4 characters. Optionally set the server option
+     ``credit_card_management_key`` in the Odoo configuration file so the
+     encryption key lives outside the database;
+   * adjust the limits (PDF size and pages, timeout, retries) and the minimum
+     confidence below which a line is flagged for review.
+
+#. Run *Settings > Automatic setup*. It reads the credit card journals named
+   ``Tarjeta de crédito - Brand - Bank - Holder (digits)`` and proposes the
+   banks (with their bank partner and **bank journal**), the card brands
+   (with their liability account) and the cards with their holder. Review the
+   proposal and confirm; running it again only completes what is missing.
+   Banks, brands and cards can also be maintained by hand in *Settings*.
+#. Optionally, in each card brand, add **reading notes** that describe the
+   layout of that bank's statements.
+
+Usage
+=====
+
+#. From the *Dashboard* or *New statement*, open the "New card statement"
+   wizard, fill in bank and brand, period, description, bank journal, closing
+   and due dates, attach the PDF and click **Create and read**.
+#. The statement is created in **Draft** and the PDF is queued to be read by
+   the AI service (a scheduled action runs it in the background). When the
+   reading ends, the statement shows the transactions, the totals per
+   currency against the printed totals and the subtotals per card.
+#. Review the lines flagged **To review** (card not identified, low
+   confidence, totals that do not match...). Assign the card by hand when
+   needed, write observations and mark them as reviewed. If a statement shows
+   the new digits of a replaced card, a credit card administrator can use
+   **Replaced card** to create the new card journal.
+#. **Read PDF again** is safe: existing lines are updated, nothing is
+   duplicated and manual decisions are kept. Lines that are no longer read
+   are flagged, never deleted.
+#. Click **Start process** to move the statement to **In process**, and
+   **Mark as done** once every line has its card identified. A done
+   statement can no longer be changed.
+#. Every AI reading is logged in *Settings > AI readings*.
+
+Bug Tracker
+===========
+
+Bugs are tracked on `GitHub Issues
+<https://github.com/devzinapsia/credit-card-management/issues>`_.
+
+Credits
+=======
+
+Authors
+-------
+
+* Zinapsia

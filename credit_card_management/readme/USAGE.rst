@@ -1,0 +1,19 @@
+#. From the *Dashboard* or *New statement*, open the "New card statement"
+   wizard, fill in bank and brand, period, description, bank journal, closing
+   and due dates, attach the PDF and click **Create and read**.
+#. The statement is created in **Draft** and the PDF is queued to be read by
+   the AI service (a scheduled action runs it in the background). When the
+   reading ends, the statement shows the transactions, the totals per
+   currency against the printed totals and the subtotals per card.
+#. Review the lines flagged **To review** (card not identified, low
+   confidence, totals that do not match...). Assign the card by hand when
+   needed, write observations and mark them as reviewed. If a statement shows
+   the new digits of a replaced card, a credit card administrator can use
+   **Replaced card** to create the new card journal.
+#. **Read PDF again** is safe: existing lines are updated, nothing is
+   duplicated and manual decisions are kept. Lines that are no longer read
+   are flagged, never deleted.
+#. Click **Start process** to move the statement to **In process**, and
+   **Mark as done** once every line has its card identified. A done
+   statement can no longer be changed.
+#. Every AI reading is logged in *Settings > AI readings*.

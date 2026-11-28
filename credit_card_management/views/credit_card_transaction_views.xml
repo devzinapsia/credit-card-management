@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="credit_card_transaction_view_list" model="ir.ui.view">
+        <field name="name">credit.card.transaction.list</field>
+        <field name="model">credit.card.transaction</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" create="false" delete="false"
+                  decoration-warning="needs_review" decoration-muted="not in_last_reading">
+                <field name="statement_id" optional="hide"/>
+                <field name="card_account_id" readonly="statement_state == 'done'" options="{'no_create': True}"/>
+                <field name="extracted_card_digits" optional="show"/>
+                <field name="employee_id" widget="many2one_avatar_employee" optional="show"/>
+                <field name="date"/>
+                <field name="description"/>
+                <field name="reference" optional="hide"/>
+                <field name="line_type" optional="show"/>
+                <field name="installment_label" optional="show"/>
+                <field name="amount" sum="Total"/>
+                <field name="currency_id" optional="show"/>
+                <field name="converted_amount" optional="hide"/>
+                <field name="converted_currency_id" optional="hide"/>
+                <field name="voucher_state" widget="badge" optional="show"
+                       decoration-success="voucher_state == 'found'" decoration-warning="voucher_state == 'to_review'"/>
+                <field name="payment_state" widget="badge" optional="show"
+                       decoration-success="payment_state in ('ok_journal', 'generated')"
+                       decoration-danger="payment_state == 'wrong_journal'"/>
+                <field name="authorization_state" widget="badge" optional="show"
+                       decoration-success="authorization_state == 'authorized'"
+                       decoration-danger="authorization_state == 'not_authorized'"/>
+                <field name="confidence" optional="hide"/>
+                <field name="needs_review" readonly="statement_state == 'done'" optional="show"/>
+                <field name="ai_review_reason" optional="show"/>
+                <field name="review_reason" readonly="statement_state == 'done'" optional="show"/>
+                <field name="bank_id" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="statement_state" column_invisible="True"/>
+                <field name="brand_id" column_invisible="True"/>
+                <field name="in_last_reading" column_invisible="True"/>
+                <field name="company_currency_id" column_invisible="True"/>
+                <button name="action_replace_card" type="object" icon="fa-credit-card" title="Replaced card"
+                        groups="credit_card_management.group_credit_card_manager"
+                        invisible="card_account_id or not extracted_card_digits or statement_state == 'done'"/>
+                <button name="action_mark_reviewed" type="object" icon="fa-check" title="Mark as reviewed"
+                        invisible="not needs_review or statement_state == 'done'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="credit_card_transaction_view_form" model="ir.ui.view">
+        <field name="name">credit.card.transaction.form</field>
+        <field name="model">credit.card.transaction</field>
+        <field name="arch" type="xml">
+            <form create="false" delete="false">
+                <header>
+                    <button name="action_replace_card" type="object" string="Replaced card"
+                            groups="credit_card_management.group_credit_card_manager"
+                            invisible="card_account_id or not extracted_card_digits or statement_state == 'done'"/>
+                    <button name="action_mark_reviewed" type="object" string="Mark as reviewed"
+                            invisible="not needs_review or statement_state == 'done'"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="description"/></h1>
+                    </div>
+                    <group>
+                        <group string="Statement line">
+                            <field name="statement_id"/>
+                            <field name="date"/>
+                            <field name="reference"/>
+                            <field name="line_type"/>
+                            <field name="amount"/>
+                            <field name="currency_id"/>
+                            <field name="converted_amount" invisible="not converted_currency_id"/>
+                            <field name="converted_currency_id" invisible="not converted_currency_id"/>
+                            <field name="installment_label"/>
+                        </group>
+                        <group string="Card">
+                            <field name="statement_state" invisible="1"/>
+                            <field name="brand_id" invisible="1"/>
+                            <field name="card_account_id" readonly="statement_state == 'done'" options="{'no_create': True}"/>
+                            <field name="employee_id"/>
+                            <field name="journal_id"/>
+                            <field name="extracted_card_digits"/>
+                            <field name="extracted_holder_name"/>
+                            <field name="card_manually_set"/>
+                        </group>
+                        <group string="Control">
+                            <field name="voucher_state"/>
+                            <field name="payment_state"/>
+                            <field name="authorization_state"/>
+                        </group>
+                        <group string="Review">
+                            <field name="needs_review" readonly="statement_state == 'done'"/>
+                            <field name="ai_review_reason"/>
+                            <field name="review_reason" readonly="statement_state == 'done'"/>
+                            <field name="confidence"/>
+                            <field name="in_last_reading"/>
+                        </group>
+                    </group>
+                    <group string="AI" name="ai">
+                        <field name="ai_notes"/>
+                        <field name="raw_item" widget="code" options="{'mode': 'json'}"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="credit_card_transaction_view_search" model="ir.ui.view">
+        <field name="name">credit.card.transaction.search</field>
+        <field name="model">credit.card.transaction</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="description"/>
+                <field name="employee_id"/>
+                <field name="card_account_id"/>
+                <field name="extracted_card_digits"/>
+                <field name="statement_id"/>
+                <field name="bank_id"/>
+                <field name="brand_id"/>
+                <field name="currency_id"/>
+                <field name="reference"/>
+                <field name="amount"/>
+                <filter string="To review" name="to_review" domain="[('needs_review', '=', True)]"/>
+                <filter string="Without card" name="no_card" domain="[('card_account_id', '=', False)]"/>
+                <filter string="Not in last reading" name="not_last_reading" domain="[('in_last_reading', '=', False)]"/>
+                <separator/>
+                <filter string="Voucher not found" name="voucher_not_found" domain="[('voucher_state', '=', 'not_found')]"/>
+                <filter string="Voucher found" name="voucher_found" domain="[('voucher_state', '=', 'found')]"/>
+                <filter string="Voucher to review" name="voucher_to_review" domain="[('voucher_state', '=', 'to_review')]"/>
+                <separator/>
+                <filter string="Payment pending" name="payment_pending" domain="[('payment_state', '=', 'pending')]"/>
+                <filter string="Paid with the card journal" name="payment_ok" domain="[('payment_state', 'in', ('ok_journal', 'generated'))]"/>
+                <filter string="Paid with another journal" name="payment_wrong" domain="[('payment_state', '=', 'wrong_journal')]"/>
+                <separator/>
+                <filter string="Authorization pending" name="authorization_pending" domain="[('authorization_state', '=', 'pending')]"/>
+                <filter string="Authorized" name="authorized" domain="[('authorization_state', '=', 'authorized')]"/>
+                <filter string="Not authorized" name="not_authorized" domain="[('authorization_state', '=', 'not_authorized')]"/>
+                <separator/>
+                <filter string="Period" name="filter_period" date="date_to"/>
+                <filter string="Date" name="filter_date" date="date"/>
+                <group>
+                    <filter string="Card" name="group_card" context="{'group_by': 'card_account_id'}"/>
+                    <filter string="Cardholder" name="group_employee" context="{'group_by': 'employee_id'}"/>
+                    <filter string="Bank" name="group_bank" context="{'group_by': 'bank_id'}"/>
+                    <filter string="Statement" name="group_statement" context="{'group_by': 'statement_id'}"/>
+                    <filter string="Period" name="group_period" context="{'group_by': 'date_to:month'}"/>
+                    <filter string="Currency" name="group_currency" context="{'group_by': 'currency_id'}"/>
+                    <filter string="Type" name="group_line_type" context="{'group_by': 'line_type'}"/>
+                    <filter string="Voucher" name="group_voucher" context="{'group_by': 'voucher_state'}"/>
+                    <filter string="Payment" name="group_payment" context="{'group_by': 'payment_state'}"/>
+                    <filter string="Authorization" name="group_authorization" context="{'group_by': 'authorization_state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_credit_card_transaction" model="ir.actions.act_window">
+        <field name="name">Transactions</field>
+        <field name="res_model">credit.card.transaction</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">No transactions yet</p>
+            <p>Transactions are created by reading a statement PDF.</p>
+        </field>
+    </record>
+</odoo>

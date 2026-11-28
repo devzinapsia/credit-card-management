@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="credit_card_account_view_list" model="ir.ui.view">
+        <field name="name">credit.card.account.list</field>
+        <field name="model">credit.card.account</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="bank_id"/>
+                <field name="brand_id"/>
+                <field name="last_digits"/>
+                <field name="employee_id" widget="many2one_avatar_employee"/>
+                <field name="journal_id"/>
+                <field name="card_alias" optional="show"/>
+                <field name="holder_name" optional="hide"/>
+                <field name="replaced_card_id" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="credit_card_account_view_form" model="ir.ui.view">
+        <field name="name">credit.card.account.form</field>
+        <field name="model">credit.card.account</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="brand_id"/>
+                            <field name="bank_id"/>
+                            <field name="journal_id"/>
+                            <field name="last_digits" placeholder="e.g. 6811"/>
+                        </group>
+                        <group>
+                            <field name="employee_id" widget="many2one_avatar_employee"/>
+                            <field name="holder_name"/>
+                            <field name="card_alias"/>
+                            <field name="replaced_card_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <div class="text-muted">Never enter the full card number: only its last digits.</div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="credit_card_account_view_search" model="ir.ui.view">
+        <field name="name">credit.card.account.search</field>
+        <field name="model">credit.card.account</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="last_digits"/>
+                <field name="employee_id"/>
+                <field name="journal_id"/>
+                <field name="brand_id"/>
+                <field name="bank_id"/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter string="Bank" name="group_bank" context="{'group_by': 'bank_id'}"/>
+                    <filter string="Card brand" name="group_brand" context="{'group_by': 'brand_id'}"/>
+                    <filter string="Cardholder" name="group_employee" context="{'group_by': 'employee_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_credit_card_account" model="ir.actions.act_window">
+        <field name="name">Cards</field>
+        <field name="res_model">credit.card.account</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

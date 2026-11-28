@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ir_cron_read_statements" model="ir.cron">
+        <field name="name">Credit cards: read queued statements with AI</field>
+        <field name="model_id" ref="model_credit_card_statement"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_read_queued_statements()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+        <field name="user_id" ref="base.user_root"/>
+    </record>
+</odoo>
