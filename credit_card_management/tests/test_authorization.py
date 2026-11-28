@@ -1,3 +1,5 @@
+import re
+
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import Form, tagged, new_test_user
 
@@ -36,14 +38,40 @@ class TestAuthorization(CreditCardCommon):
         self.assertEqual(lines, self.jane_line)
         with self.assertRaises(AccessError):
             self.john_lines[0].with_user(self.jane_user).read(["amount"])
-        statements = self.env["credit.card.statement"].with_user(self.jane_user).search([])
-        self.assertEqual(statements, self.statement)
+        # No access to the statement: its PDF and chatter hold every employee's purchases.
+        for user in (self.jane_user, self.boss_user):
+            with self.assertRaises(AccessError):
+                self.statement.with_user(user).read(["name"])
+            with self.assertRaises(AccessError):
+                self.statement.attachment_id.with_user(user).read(["raw"])
+            messages = self.env["mail.message"].with_user(user).search([
+                ("model", "=", "credit.card.statement"), ("res_id", "=", self.statement.id),
+            ])
+            self.assertFalse(messages)
         # Cardholders answer voucher requests in the line (D-03).
         self.jane_line.with_user(self.jane_user).message_post(body="Voucher attached")
         with self.assertRaises(AccessError):
             self.jane_line.with_user(self.jane_user).action_authorize()
         with self.assertRaises(AccessError):
             self.jane_line.with_user(self.jane_user).write({"review_reason": "x"})
+
+    def test_self_service_views_render(self):
+        """The self-service lists load without touching restricted models."""
+        for user, action in ((self.jane_user, "action_credit_card_my_transactions"),
+                             (self.boss_user, "action_credit_card_to_authorize")):
+            act = self.env.ref("credit_card_management.%s" % action)
+            view = act.view_ids.filtered(lambda v: v.view_mode == "list").view_id
+            arch = self.env["credit.card.transaction"].with_user(user).get_view(view.id, "list")
+            names = set(re.findall(r'<field name="([a-z_]+)"', arch["arch"]))
+            spec = {name: ({"fields": {"display_name": {}}} if self.env["credit.card.transaction"]._fields[name].type
+                           == "many2one" else {}) for name in names}
+            result = self.env["credit.card.transaction"].with_user(user).web_search_read(
+                domain=[], specification=spec,
+            )
+            self.assertTrue(result["records"])
+            self.assertEqual(result["records"][0]["statement_name"], self.statement.name)
+            form = act.view_ids.filtered(lambda v: v.view_mode == "form").view_id
+            self.env["credit.card.transaction"].with_user(user).get_view(form.id, "form")
 
     def test_approver_authorizes_only_assigned_cards(self):
         visible = self.env["credit.card.transaction"].with_user(self.boss_user).search([])

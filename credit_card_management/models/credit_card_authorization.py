@@ -91,7 +91,7 @@ class CreditCardTransaction(models.Model):
         user = self.env.user
         is_user = user.has_group("credit_card_management.group_credit_card_user")
         for line in self:
-            if line.statement_id.state == "done":
+            if line.statement_state == "done":
                 raise UserError(_("The statement is done: authorizations can no longer change."))
             if is_user:
                 continue

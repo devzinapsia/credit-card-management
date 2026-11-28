@@ -392,6 +392,10 @@ class CreditCardStatement(models.Model):
         """Plain HTML for third-party mail clients: no icon fonts nor SVG."""
         from markupsafe import Markup, escape
 
+        from odoo.tools import format_amount
+
+        lang = employee.sudo().work_contact_id.lang or self.env.lang
+
         rows = Markup("").join(
             Markup(
                 '<tr><td style="padding:4px;border:1px solid #ccc">%s</td>'
@@ -401,8 +405,8 @@ class CreditCardStatement(models.Model):
             ) % (
                 line.date and line.date.strftime("%d/%m/%Y") or "",
                 line.description or "",
-                "{:,.2f}".format(line.amount),
-                line.currency_id.name,
+                format_amount(self.env, line.amount, line.currency_id, lang_code=lang),
+                "",
                 line.card_account_id.last_digits or line.extracted_card_digits or "",
             )
             for line in lines.sorted("date")
@@ -416,6 +420,8 @@ class CreditCardStatement(models.Model):
             "before %(deadline)s.",
             name=employee.name, statement=self.name, deadline=deadline.strftime("%d/%m/%Y"),
         )
+        if employee.sudo().user_id:
+            intro += " " + _("You can attach each voucher in Credit cards > My transactions.")
         return Markup("<p>%s</p><table style=\"border-collapse:collapse\">%s%s</table>") % (
             escape(intro), header, rows,
         )

@@ -49,6 +49,9 @@ class CreditCardTransaction(models.Model):
         "credit.card.statement", required=True, ondelete="cascade", index=True, readonly=True,
     )
     statement_state = fields.Selection(related="statement_id.state", string="Statement status")
+    # Read as superuser (related field): cardholders see the statement name
+    # without having access to the statement itself.
+    statement_name = fields.Char(related="statement_id.name", string="Statement name")
     company_id = fields.Many2one(related="statement_id.company_id", store=True, index=True)
     company_currency_id = fields.Many2one(related="company_id.currency_id", string="Company currency")
     bank_id = fields.Many2one(related="statement_id.bank_id", store=True, index=True)
@@ -145,7 +148,7 @@ class CreditCardTransaction(models.Model):
     def _check_statement_open(self):
         if self.env.context.get("credit_card_allow_done_write"):
             return
-        if self.filtered(lambda line: line.statement_id.state == "done"):
+        if self.filtered(lambda line: line.statement_state == "done"):
             raise UserError(_("The statement is done: its transactions can no longer be changed."))
 
     @api.model_create_multi
@@ -166,7 +169,7 @@ class CreditCardTransaction(models.Model):
         return super().write(vals)
 
     def unlink(self):
-        if self.filtered(lambda line: line.statement_id.state != "draft"):
+        if self.filtered(lambda line: line.statement_state != "draft"):
             raise UserError(_("Transactions can only be deleted while the statement is in draft."))
         return super().unlink()
 

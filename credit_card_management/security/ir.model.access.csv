@@ -17,7 +17,6 @@ access_credit_card_setup_wizard_bank_manager,credit.card.setup.wizard.bank manag
 access_credit_card_setup_wizard_card_manager,credit.card.setup.wizard.card manager,model_credit_card_setup_wizard_card,group_credit_card_manager,1,1,1,1
 access_credit_card_settings_manager,credit.card.settings manager,model_credit_card_settings,group_credit_card_manager,1,1,1,1
 access_credit_card_transaction_cardholder,credit.card.transaction cardholder,model_credit_card_transaction,group_credit_card_cardholder,1,0,0,0
-access_credit_card_statement_cardholder,credit.card.statement cardholder,model_credit_card_statement,group_credit_card_cardholder,1,0,0,0
 access_credit_card_account_cardholder,credit.card.account cardholder,model_credit_card_account,group_credit_card_cardholder,1,0,0,0
 access_credit_card_brand_cardholder,credit.card.brand cardholder,model_credit_card_brand,group_credit_card_cardholder,1,0,0,0
 access_credit_card_bank_cardholder,credit.card.bank cardholder,model_credit_card_bank,group_credit_card_cardholder,1,0,0,0

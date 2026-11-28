@@ -229,7 +229,7 @@
         <field name="priority">50</field>
         <field name="arch" type="xml">
             <list create="false" delete="false" edit="false" decoration-warning="voucher_state != 'found'">
-                <field name="statement_id"/>
+                <field name="statement_name"/>
                 <field name="card_account_id"/>
                 <field name="employee_id" widget="many2one_avatar_employee" optional="show"/>
                 <field name="date"/>
@@ -273,7 +273,7 @@
                     </div>
                     <group>
                         <group>
-                            <field name="statement_id"/>
+                            <field name="statement_name"/>
                             <field name="card_account_id"/>
                             <field name="employee_id"/>
                             <field name="date"/>
@@ -299,6 +299,30 @@
         </field>
     </record>
 
+    <record id="credit_card_transaction_view_search_self" model="ir.ui.view">
+        <field name="name">credit.card.transaction.search.self</field>
+        <field name="model">credit.card.transaction</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="description"/>
+                <field name="employee_id"/>
+                <field name="card_account_id"/>
+                <field name="amount"/>
+                <filter string="Voucher pending" name="voucher_pending" domain="[('voucher_state', '!=', 'found'), ('line_type', 'in', ('purchase', 'refund', 'direct_debit')), ('in_last_reading', '=', True)]"/>
+                <filter string="Authorization pending" name="authorization_pending" domain="[('authorization_state', '=', 'pending')]"/>
+                <filter string="Authorized" name="authorized" domain="[('authorization_state', '=', 'authorized')]"/>
+                <filter string="Not authorized" name="not_authorized" domain="[('authorization_state', '=', 'not_authorized')]"/>
+                <filter string="Date" name="filter_date" date="date"/>
+                <group>
+                    <filter string="Card" name="group_card" context="{'group_by': 'card_account_id'}"/>
+                    <filter string="Cardholder" name="group_employee" context="{'group_by': 'employee_id'}"/>
+                    <filter string="Period" name="group_period" context="{'group_by': 'date_to:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
     <record id="action_credit_card_my_transactions" model="ir.actions.act_window">
         <field name="name">My transactions</field>
         <field name="res_model">credit.card.transaction</field>
@@ -307,6 +331,7 @@
         <field name="view_ids" eval="[(5, 0, 0),
             (0, 0, {'view_mode': 'list', 'view_id': ref('credit_card_transaction_view_list_self')}),
             (0, 0, {'view_mode': 'form', 'view_id': ref('credit_card_transaction_view_form_self')})]"/>
+        <field name="search_view_id" ref="credit_card_transaction_view_search_self"/>
         <field name="context">{'search_default_voucher_pending': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_empty_folder">No transactions of your cards</p>
@@ -321,6 +346,7 @@
         <field name="view_ids" eval="[(5, 0, 0),
             (0, 0, {'view_mode': 'list', 'view_id': ref('credit_card_transaction_view_list_self')}),
             (0, 0, {'view_mode': 'form', 'view_id': ref('credit_card_transaction_view_form_self')})]"/>
+        <field name="search_view_id" ref="credit_card_transaction_view_search_self"/>
         <field name="context">{'search_default_authorization_pending': 1, 'search_default_group_employee': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Nothing to authorize</p>

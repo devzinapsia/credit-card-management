@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 10:34+0000\n"
-"PO-Revision-Date: 2026-11-28 10:34+0000\n"
+"POT-Creation-Date: 2026-11-28 10:42+0000\n"
+"PO-Revision-Date: 2026-11-28 10:42+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -395,6 +395,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__authorization_pending_count
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_form
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search_self
 msgid "Authorization pending"
 msgstr ""
 
@@ -425,6 +426,7 @@ msgstr ""
 #. module: credit_card_management
 #: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_transaction__authorization_state__authorized
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search_self
 msgid "Authorized"
 msgstr ""
 
@@ -537,6 +539,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__card_account_id
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_form
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search_self
 msgid "Card"
 msgstr ""
 
@@ -612,6 +615,7 @@ msgstr ""
 #: model:res.groups,name:credit_card_management.group_credit_card_cardholder
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_account_view_search
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search_self
 msgid "Cardholder"
 msgstr ""
 
@@ -1133,6 +1137,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__date
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_ai_log_view_search
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search_self
 msgid "Date"
 msgstr ""
 
@@ -2032,6 +2037,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_list
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_list_self
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search_self
 msgid "Not authorized"
 msgstr ""
 
@@ -2415,6 +2421,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_create_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search_self
 msgid "Period"
 msgstr ""
 
@@ -2891,6 +2898,11 @@ msgstr ""
 #. module: credit_card_management
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_form
 msgid "Statement line"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__statement_name
+msgid "Statement name"
 msgstr ""
 
 #. module: credit_card_management
@@ -3485,6 +3497,7 @@ msgstr ""
 
 #. module: credit_card_management
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search_self
 msgid "Voucher pending"
 msgstr ""
 
@@ -3606,6 +3619,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/credit_card_management/models/credit_card_authorization.py:0
 msgid "You are not an approver of the card of %s."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "You can attach each voucher in Credit cards > My transactions."
 msgstr ""
 
 #. module: credit_card_management

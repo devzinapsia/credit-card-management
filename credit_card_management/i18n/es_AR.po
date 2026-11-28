@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 10:34+0000\n"
-"PO-Revision-Date: 2026-11-28 10:34+0000\n"
+"POT-Creation-Date: 2026-11-28 10:42+0000\n"
+"PO-Revision-Date: 2026-11-28 10:42+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -398,6 +398,7 @@ msgstr "Autorización y deuda del empleado"
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__authorization_pending_count
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_form
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search_self
 msgid "Authorization pending"
 msgstr "Autorización pendiente"
 
@@ -428,6 +429,7 @@ msgstr "Autorizar pendientes"
 #. module: credit_card_management
 #: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_transaction__authorization_state__authorized
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search_self
 msgid "Authorized"
 msgstr "Autorizado"
 
@@ -540,6 +542,7 @@ msgstr "Cancelar"
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__card_account_id
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_form
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search_self
 msgid "Card"
 msgstr "Tarjeta"
 
@@ -615,6 +618,7 @@ msgstr "Resumen de tarjeta que creó este documento."
 #: model:res.groups,name:credit_card_management.group_credit_card_cardholder
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_account_view_search
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search_self
 msgid "Cardholder"
 msgstr "Titular"
 
@@ -1136,6 +1140,7 @@ msgstr "Tablero"
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__date
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_ai_log_view_search
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search_self
 msgid "Date"
 msgstr "Fecha"
 
@@ -2035,6 +2040,7 @@ msgstr "No se envió el pedido de comprobantes a %s: el empleado no tiene correo
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_list
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_list_self
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search_self
 msgid "Not authorized"
 msgstr "No autorizado"
 
@@ -2418,6 +2424,7 @@ msgstr "Pendiente"
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_create_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search_self
 msgid "Period"
 msgstr "Período"
 
@@ -2897,6 +2904,11 @@ msgstr "PDF del resumen"
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_form
 msgid "Statement line"
 msgstr "Línea del resumen"
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__statement_name
+msgid "Statement name"
+msgstr "Nombre del resumen"
 
 #. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_bank__payment_grouping
@@ -3501,6 +3513,7 @@ msgstr "Pagos del comprobante"
 
 #. module: credit_card_management
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search_self
 msgid "Voucher pending"
 msgstr "Comprobante pendiente"
 
@@ -3623,6 +3636,12 @@ msgstr "No tiene permiso para cambiar el estado de los resúmenes de tarjeta de 
 #: code:addons/credit_card_management/models/credit_card_authorization.py:0
 msgid "You are not an approver of the card of %s."
 msgstr "No es aprobador de la tarjeta de %s."
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "You can attach each voucher in Credit cards > My transactions."
+msgstr "Puede adjuntar cada comprobante en Tarjetas de crédito > Mis consumos."
 
 #. module: credit_card_management
 #. odoo-python

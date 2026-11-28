@@ -47,7 +47,9 @@
     </record>
 
     <!-- Users see everything; cardholders and approvers only their part.
-         Group rules are combined with OR, so users need their own rule. -->
+         Group rules are combined with OR, so users need their own rule.
+         Cardholders and approvers have no access to the statements: reading
+         one would give its PDF and chatter, with every employee's purchases. -->
     <record id="credit_card_transaction_user_rule" model="ir.rule">
         <field name="name">Credit card transaction: users see all</field>
         <field name="model_id" ref="model_credit_card_transaction"/>
@@ -77,15 +79,6 @@
         <field name="model_id" ref="model_credit_card_statement"/>
         <field name="domain_force">[(1, '=', 1)]</field>
         <field name="groups" eval="[(4, ref('group_credit_card_user'))]"/>
-    </record>
-    <record id="credit_card_statement_cardholder_rule" model="ir.rule">
-        <field name="name">Credit card statement: with own or approved transactions</field>
-        <field name="model_id" ref="model_credit_card_statement"/>
-        <field name="domain_force">['|', ('transaction_ids.user_id', '=', user.id), ('transaction_ids.approver_user_ids', 'in', [user.id])]</field>
-        <field name="groups" eval="[(4, ref('group_credit_card_cardholder'))]"/>
-        <field name="perm_write" eval="False"/>
-        <field name="perm_create" eval="False"/>
-        <field name="perm_unlink" eval="False"/>
     </record>
     <record id="credit_card_account_user_rule" model="ir.rule">
         <field name="name">Credit card: users see all</field>
