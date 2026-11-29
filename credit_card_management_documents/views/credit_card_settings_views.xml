@@ -5,17 +5,18 @@
         <field name="model">credit.card.settings</field>
         <field name="inherit_id" ref="credit_card_management.credit_card_settings_view_form"/>
         <field name="arch" type="xml">
-            <group name="authorization" position="after">
-                <group string="Documents" name="documents">
-                    <field name="documents_folder_id" readonly="1"/>
-                    <div colspan="2" class="text-muted">
-                        The PDF of each statement is also stored in Documents, in a folder per bank. Only the credit card
-                        users can see it, because it lists the purchases of every cardholder.
-                    </div>
-                    <button name="action_credit_card_sync_documents" type="object" string="Update folder members"
-                            class="btn-link" colspan="2"/>
-                </group>
-            </group>
+            <block name="authorization" position="after">
+                <block title="Documents" name="documents">
+                    <setting id="credit_card_documents" string="Statements folder" company_dependent="1"
+                             help="The PDF of each statement is also stored in Documents, in a folder per bank. Only the credit card users can see it, because it lists the purchases of every cardholder.">
+                        <field name="documents_folder_id" readonly="1"/>
+                        <div class="mt-2">
+                            <button name="action_credit_card_sync_documents" type="object" string="Update folder members"
+                                    class="btn-link" icon="oi-arrow-right"/>
+                        </div>
+                    </setting>
+                </block>
+            </block>
         </field>
     </record>
 </odoo>

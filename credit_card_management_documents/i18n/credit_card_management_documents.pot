@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 11:40+0000\n"
-"PO-Revision-Date: 2026-11-28 11:40+0000\n"
+"POT-Creation-Date: 2026-11-29 11:27+0000\n"
+"PO-Revision-Date: 2026-11-29 11:27+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -82,6 +82,7 @@ msgstr ""
 
 #. module: credit_card_management_documents
 #: model:ir.model.fields,field_description:credit_card_management_documents.field_credit_card_settings__documents_folder_id
+#: model_terms:ir.ui.view,arch_db:credit_card_management_documents.credit_card_settings_view_form
 msgid "Statements folder"
 msgstr ""
 
@@ -93,8 +94,9 @@ msgstr ""
 #. module: credit_card_management_documents
 #: model_terms:ir.ui.view,arch_db:credit_card_management_documents.credit_card_settings_view_form
 msgid ""
-"The PDF of each statement is also stored in Documents, in a folder per bank. Only the credit card\n"
-"                        users can see it, because it lists the purchases of every cardholder."
+"The PDF of each statement is also stored in Documents, in a folder per bank."
+" Only the credit card users can see it, because it lists the purchases of "
+"every cardholder."
 msgstr ""
 
 #. module: credit_card_management_documents

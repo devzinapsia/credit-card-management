@@ -1,6 +1,6 @@
 {
     "name": "Gestión de tarjetas de crédito - Documentos",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.0.1",
     "category": "Accounting/Accounting",
     "summary": "Guarda el PDF de cada resumen de tarjeta en Documentos, en una carpeta por banco",
     "author": "Zinapsia",
