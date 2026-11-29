@@ -1,4 +1,5 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
 
 
 class CreditCardBank(models.Model):
@@ -14,6 +15,7 @@ class CreditCardBank(models.Model):
     active = fields.Boolean(default=True)
     company_id = fields.Many2one(
         "res.company", required=True, default=lambda self: self.env.company, index=True,
+        help="Company you are working in; the bank journal belongs to it.",
     )
     currency_id = fields.Many2one(related="company_id.currency_id")
     partner_id = fields.Many2one(
@@ -48,6 +50,21 @@ class CreditCardBank(models.Model):
         for bank in self:
             bank.brand_count = len(bank.brand_ids)
             bank.card_count = len(bank.brand_ids.card_ids)
+
+    @api.onchange("company_id")
+    def _onchange_company_id(self):
+        if self.bank_journal_id.company_id and self.bank_journal_id.company_id != self.company_id:
+            self.bank_journal_id = False
+
+    @api.constrains("company_id", "bank_journal_id")
+    def _check_bank_journal_company(self):
+        for bank in self:
+            if bank.bank_journal_id.company_id and bank.bank_journal_id.company_id != bank.company_id:
+                raise ValidationError(_(
+                    "The bank journal %(journal)s belongs to %(journal_company)s, not to %(company)s.",
+                    journal=bank.bank_journal_id.name, journal_company=bank.bank_journal_id.company_id.name,
+                    company=bank.company_id.name,
+                ))
 
     @api.onchange("name")
     def _onchange_name(self):

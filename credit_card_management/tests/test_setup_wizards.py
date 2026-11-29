@@ -1,6 +1,6 @@
 import copy
 
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import Form, tagged
 
 from ..wizards.setup_wizard import parse_journal_name
@@ -111,6 +111,63 @@ class TestSetupWizard(CreditCardCommon):
         dup_lines[0].selected = dup_lines[1].selected = True
         with self.assertRaises(UserError):
             wizard.action_confirm()
+
+    def test_active_company_without_card_journals(self):
+        """The wizard reads the active company; without card journals it says so."""
+        other = self.env["res.company"].create({"name": "Second company without cards"})
+        self.cc_manager.sudo().company_ids = [(4, other.id)]
+        wizard = self.env["credit.card.setup.wizard"].with_user(self.cc_manager).with_context(
+            allowed_company_ids=[other.id, self.company.id],
+        ).create({})
+        self.assertEqual(wizard.company_id, other)
+        self.assertEqual(wizard.journal_count, 0)
+        self.assertFalse(wizard.card_line_ids)
+        main = self.env["credit.card.setup.wizard"].with_user(self.cc_manager).create({})
+        self.assertEqual(main.company_id, self.company)
+        self.assertEqual(main.journal_count, len(main.card_line_ids))
+        self.assertTrue(main.card_line_ids)
+
+    def test_bank_company_and_journal(self):
+        other = self.env["res.company"].create({"name": "Second company for banks"})
+        self.cc_manager.sudo().company_ids = [(4, other.id)]
+        Bank = self.env["credit.card.bank"].with_user(self.cc_manager).with_context(
+            allowed_company_ids=[other.id, self.company.id],
+        )
+        self.assertEqual(Form(Bank).company_id, other, "always the company you work in")
+        other_journal = self.env["account.journal"].sudo().create({
+            "name": "Other bank", "type": "bank", "code": "OBK", "company_id": other.id,
+        })
+        with self.assertRaises(ValidationError):
+            Bank.create({"name": "Mixed", "code": "MIX", "partner_id": self.zetabank_partner.id,
+                         "company_id": self.company.id, "bank_journal_id": other_journal.id})
+
+    def test_card_form(self):
+        other_bank = self.env["credit.card.bank"].create({
+            "name": "Otherbank", "code": "OTHER", "partner_id": self.zetabank_partner.id,
+            "bank_journal_id": self.bank_journal.id,
+        })
+        other_visa = self.env["credit.card.brand"].create({"bank_id": other_bank.id, "brand": "visa"})
+        form = Form(self.env["credit.card.account"])
+        self.assertEqual(form.company_id, self.company)
+        self.assertNotIn("****", self.env["credit.card.account"].new({}).display_name or "")
+        form.bank_id = other_bank
+        form.brand_id = other_visa
+        form.bank_id = self.bank
+        self.assertFalse(form.brand_id, "a brand of another bank is cleared")
+        form.brand_id = self.brand
+        self.assertEqual(form.bank_id, self.bank)
+        journal = self._create_card_journal("Tarjeta de crédito - Visa - Test - Worker (4321)", "TCW1")
+        form.journal_id = journal
+        form.employee_id = self.emp_jane
+        form.last_digits = "4321"
+        card = form.save()
+        self.assertEqual(card.display_name, "%s ****4321 %s" % (self.brand.name, self.emp_jane.name))
+        other = self.env["res.company"].create({"name": "Company of a foreign journal"})
+        foreign = self.env["account.journal"].sudo().create({
+            "name": "Foreign card", "type": "credit", "code": "FCC", "company_id": other.id,
+        })
+        with self.assertRaises(ValidationError):
+            card.journal_id = foreign
 
     def test_only_managers(self):
         with self.assertRaises(AccessError):

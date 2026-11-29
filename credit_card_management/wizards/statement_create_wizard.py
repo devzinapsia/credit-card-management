@@ -14,7 +14,7 @@ class CreditCardStatementCreateWizard(models.TransientModel):
     company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company)
     brand_id = fields.Many2one(
         "credit.card.brand", string="Bank and card brand", required=True,
-        domain="[('company_id', 'in', [company_id, False])]",
+        domain="[('company_id', '=', company_id)]",
     )
     bank_id = fields.Many2one(related="brand_id.bank_id")
     date_from = fields.Date(string="Period from", required=True)
@@ -33,6 +33,7 @@ class CreditCardStatementCreateWizard(models.TransientModel):
     def _onchange_brand_id(self):
         if not self.brand_id:
             return
+        self.company_id = self.brand_id.company_id
         self.bank_journal_id = self.brand_id.bank_id.bank_journal_id
         last = self.env["credit.card.statement"].search(
             [("brand_id", "=", self.brand_id.id)], order="closing_date desc", limit=1,
@@ -53,6 +54,8 @@ class CreditCardStatementCreateWizard(models.TransientModel):
 
     def _check_values(self):
         self.ensure_one()
+        if self.brand_id.company_id and self.company_id != self.brand_id.company_id:
+            self.company_id = self.brand_id.company_id
         if self.date_from > self.date_to:
             raise UserError(_("The period start must be before its end."))
         if self.due_date < self.closing_date:

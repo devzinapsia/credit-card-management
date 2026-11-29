@@ -31,13 +31,13 @@
                     </div>
                     <group>
                         <group>
+                            <field name="company_id" groups="base.group_multi_company" readonly="1"/>
                             <field name="code"/>
                             <field name="partner_id"/>
-                            <field name="bank_journal_id"/>
+                            <field name="bank_journal_id" options="{'no_create': True}"/>
                         </group>
                         <group>
                             <field name="amount_tolerance"/>
-                            <field name="company_id" groups="base.group_multi_company"/>
                             <field name="currency_id" invisible="1"/>
                             <field name="active" invisible="1"/>
                         </group>

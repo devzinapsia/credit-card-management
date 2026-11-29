@@ -9,7 +9,14 @@
                     Proposal built from the credit card journals. Check the bank partner, the bank journal and the
                     cardholders, then confirm. Running it again only completes what is missing.
                 </div>
-                <field name="company_id" invisible="1"/>
+                <group>
+                    <field name="company_id" readonly="1" groups="base.group_multi_company"/>
+                    <field name="journal_count"/>
+                </group>
+                <div class="alert alert-warning" role="alert" invisible="journal_count">
+                    The company has no journal of type credit card. Create one journal per card, named
+                    'Tarjeta de crédito - Brand - Bank - Holder (digits)', or switch to the company that has them.
+                </div>
                 <separator string="Banks"/>
                 <field name="bank_line_ids">
                     <list editable="bottom" create="false">

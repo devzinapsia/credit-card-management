@@ -96,6 +96,7 @@ class CreditCardCardReplaceWizard(models.TransientModel):
             raise UserError(_("The statement is done."))
         journal = self._create_journal()
         card = self.env["credit.card.account"].create({
+            "company_id": self.previous_card_id.company_id.id,
             "brand_id": self.brand_id.id,
             "journal_id": journal.id,
             "employee_id": self.employee_id.id,

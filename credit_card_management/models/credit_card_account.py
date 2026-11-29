@@ -37,25 +37,43 @@ class CreditCardAccount(models.Model):
     _order = "brand_id, employee_id, last_digits"
     _rec_names_search = ["journal_id", "last_digits", "card_alias", "employee_id"]
 
-    brand_id = fields.Many2one("credit.card.brand", string="Card brand", required=True, ondelete="restrict", index=True)
-    bank_id = fields.Many2one(related="brand_id.bank_id", store=True, index=True)
-    company_id = fields.Many2one(related="journal_id.company_id", store=True, index=True)
+    company_id = fields.Many2one(
+        "res.company", required=True, index=True, default=lambda self: self.env.company,
+        help="Company you are working in: the card journal and the cardholder belong to it.",
+    )
+    bank_id = fields.Many2one(
+        "credit.card.bank", string="Bank", compute="_compute_bank_id", store=True, readonly=False,
+        index=True, domain="[('company_id', '=', company_id)]",
+        help="Issuing bank. Choose it first: the card brands are filtered by bank, "
+             "so two Visa cards of different banks are not confused.",
+    )
+    brand_id = fields.Many2one(
+        "credit.card.brand", string="Card brand", required=True, ondelete="restrict", index=True,
+        domain="[('bank_id', '=?', bank_id), ('company_id', '=', company_id)]",
+        help="Brand of the card for this bank, e.g. Galicia Visa.",
+    )
     journal_id = fields.Many2one(
         "account.journal",
         string="Card journal",
         required=True,
         ondelete="restrict",
-        domain="[('type', '=', 'credit')]",
+        domain="[('type', '=', 'credit'), ('company_id', '=', company_id)]",
         help="Journal of type credit card used to pay vendor bills with this card.",
     )
-    employee_id = fields.Many2one("hr.employee", string="Cardholder", required=True, index=True)
+    employee_id = fields.Many2one(
+        "hr.employee", string="Cardholder", required=True, index=True,
+        domain="[('company_id', 'in', [company_id, False])]",
+        help="Employee who holds the card, of the company you are working in.",
+    )
     user_id = fields.Many2one(related="employee_id.user_id", store=True, string="Cardholder user")
     last_digits = fields.Char(
         string="Last digits", required=True,
         size=4,
         help="Last 3 or 4 digits of the card. Never store the full card number.",
     )
-    card_alias = fields.Char(string="Alias")
+    card_alias = fields.Char(
+        string="Alias", help="Optional short name to recognise the card, e.g. 'Visa sales team'.",
+    )
     holder_name = fields.Char(
         string="Name on the statement",
         help="Holder name as printed on the bank statement; used to break ties.",
@@ -70,11 +88,35 @@ class CreditCardAccount(models.Model):
         "A journal can be linked to only one card.",
     )
 
+    @api.depends("brand_id")
+    def _compute_bank_id(self):
+        for card in self:
+            if card.brand_id:
+                card.bank_id = card.brand_id.bank_id
+
+    @api.onchange("bank_id")
+    def _onchange_bank_id(self):
+        if self.brand_id and self.brand_id.bank_id != self.bank_id:
+            self.brand_id = False
+
     @api.depends("brand_id.name", "last_digits", "employee_id.name", "card_alias")
     def _compute_display_name(self):
         for card in self:
-            label = card.card_alias or card.employee_id.name or ""
-            card.display_name = "%s ****%s %s" % (card.brand_id.name or "", card.last_digits or "", label)
+            parts = [
+                card.brand_id.name,
+                "****%s" % card.last_digits if card.last_digits else False,
+                card.card_alias or card.employee_id.name,
+            ]
+            # A new card has no digits yet: no "****" in the breadcrumb.
+            card.display_name = " ".join(p for p in parts if p) or False
+
+    @api.constrains("company_id", "journal_id", "brand_id")
+    def _check_company(self):
+        for card in self:
+            if card.journal_id.company_id and card.journal_id.company_id != card.company_id:
+                raise ValidationError(_("The card journal %s belongs to another company.", card.journal_id.name))
+            if card.brand_id.company_id and card.brand_id.company_id != card.company_id:
+                raise ValidationError(_("The card brand %s belongs to another company.", card.brand_id.name))
 
     @api.constrains("last_digits")
     def _check_last_digits(self):

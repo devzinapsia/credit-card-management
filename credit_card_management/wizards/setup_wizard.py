@@ -53,19 +53,37 @@ class CreditCardSetupWizard(models.TransientModel):
     _name = "credit.card.setup.wizard"
     _description = "Credit cards automatic setup"
 
-    company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company)
+    company_id = fields.Many2one(
+        "res.company", required=True, default=lambda self: self.env.company,
+        help="Company you are working in: its credit card journals are read.",
+    )
+    journal_count = fields.Integer(string="Credit card journals", readonly=True)
     bank_line_ids = fields.One2many("credit.card.setup.wizard.bank", "wizard_id", string="Banks")
     card_line_ids = fields.One2many("credit.card.setup.wizard.card", "wizard_id", string="Cards")
+
+    @api.model
+    def _credit_journals(self, company):
+        return self.env["account.journal"].search(
+            [("type", "=", "credit"), ("company_id", "=", company.id)], order="code",
+        )
 
     @api.model
     def default_get(self, fields_list):
         values = super().default_get(fields_list)
         company = self.env["res.company"].browse(values.get("company_id")) or self.env.company
+        values.update(self._proposal_values(company, fields_list))
+        return values
+
+    @api.model
+    def _proposal_values(self, company, fields_list=("bank_line_ids", "card_line_ids", "journal_count")):
         bank_lines, card_lines = self._propose(company)
+        values = {}
         if "bank_line_ids" in fields_list:
-            values["bank_line_ids"] = [Command.create(vals) for vals in bank_lines]
+            values["bank_line_ids"] = [Command.clear()] + [Command.create(vals) for vals in bank_lines]
         if "card_line_ids" in fields_list:
-            values["card_line_ids"] = [Command.create(vals) for vals in card_lines]
+            values["card_line_ids"] = [Command.clear()] + [Command.create(vals) for vals in card_lines]
+        if "journal_count" in fields_list:
+            values["journal_count"] = len(card_lines)
         return values
 
     # ------------------------------------------------------------------
@@ -73,9 +91,7 @@ class CreditCardSetupWizard(models.TransientModel):
     # ------------------------------------------------------------------
     @api.model
     def _propose(self, company):
-        journals = self.env["account.journal"].search(
-            [("type", "=", "credit"), ("company_id", "=", company.id)], order="code",
-        )
+        journals = self._credit_journals(company)
         employees = self.env["hr.employee"].search([("company_id", "in", [company.id, False])])
         Card = self.env["credit.card.account"].with_context(active_test=False)
         card_lines = []
@@ -254,6 +270,7 @@ class CreditCardSetupWizard(models.TransientModel):
             if not brand.liability_account_id and line.liability_account_id:
                 brand.liability_account_id = line.liability_account_id
             vals = {
+                "company_id": self.company_id.id,
                 "brand_id": brand.id,
                 "journal_id": line.journal_id.id,
                 "employee_id": line.employee_id.id,
