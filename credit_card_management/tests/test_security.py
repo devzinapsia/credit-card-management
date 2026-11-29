@@ -44,7 +44,7 @@ class TestSecurity(CreditCardCommon):
     def test_api_key_encrypted_and_never_returned(self):
         Settings = self.env["credit.card.settings"].with_user(self.cc_manager)
         settings = Settings.create({"ai_provider": "claude", "claude_api_key": FAKE_KEY})
-        settings.action_save()
+        settings.execute()
         stored = self.env["ir.config_parameter"].sudo().get_param("credit_card_management.claude_api_key")
         self.assertTrue(stored.startswith(crypto.PREFIX))
         self.assertNotIn(FAKE_KEY, stored)
@@ -57,7 +57,7 @@ class TestSecurity(CreditCardCommon):
         self.assertEqual(values["claude_model"], "claude-sonnet-5-5")
         # Saving again without a new key keeps the stored one.
         fresh.write({"claude_model": "claude-haiku-5-5"})
-        fresh.action_save()
+        fresh.execute()
         self.assertEqual(self.env["credit.card.ai.service"]._get_api_key("claude"), FAKE_KEY)
         self.assertEqual(self.env["credit.card.ai.service"]._get_config()["model"], "claude-haiku-5-5")
         fresh.action_clear_claude_key()

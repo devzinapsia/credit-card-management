@@ -210,7 +210,8 @@ class CreditCardSettings(models.TransientModel):
         for settings in self:
             settings._store_api_key("openai", settings.openai_api_key)
 
-    def action_save(self):
+    def execute(self):
+        """Save the settings; called by the Settings screen (base_settings), like res.config.settings."""
         self.ensure_one()
         self._check_manager()
         params = self.env["ir.config_parameter"].sudo()
@@ -226,12 +227,19 @@ class CreditCardSettings(models.TransientModel):
             company_field: (self[field_name].id if isinstance(self[field_name], models.BaseModel) else self[field_name])
             for field_name, company_field in COMPANY_FIELDS.items()
         })
-        return {"type": "ir.actions.client", "tag": "reload"}
+        return self._reopen()
+
+    def _reopen(self):
+        """Open the settings again from scratch (no record id in the URL, no pager),
+        like the standard Settings screen does after saving."""
+        action = self.env["ir.actions.actions"]._for_xml_id("credit_card_management.action_credit_card_settings")
+        action["target"] = "main"
+        return action
 
     def _clear_api_key(self, provider):
         self._check_manager()
         self.env["credit.card.ai.service"]._set_api_key(provider, "")
-        return {"type": "ir.actions.client", "tag": "reload"}
+        return self._reopen()
 
     def action_clear_claude_key(self):
         return self._clear_api_key("claude")

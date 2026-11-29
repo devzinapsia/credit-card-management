@@ -1,92 +1,197 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- Same screen as the standard Settings (js_class base_settings), on the
+         module's own model so credit card administrators can use it without
+         system rights (D-T21). -->
     <record id="credit_card_settings_view_form" model="ir.ui.view">
         <field name="name">credit.card.settings.form</field>
         <field name="model">credit.card.settings</field>
         <field name="arch" type="xml">
-            <form string="Credit card settings">
-                <header>
-                    <button name="action_save" type="object" string="Save" class="btn-primary"/>
-                    <button name="action_open_setup" type="object" string="Run automatic setup"/>
-                </header>
-                <sheet>
-                    <group string="Statement reading with AI" name="ai">
-                        <group>
+            <form string="Settings" class="oe_form_configuration" js_class="base_settings">
+                <field name="company_id" invisible="1"/>
+                <app data-string="Credit cards" string="Credit cards" name="credit_card_management">
+                    <block title="Automatic setup" name="setup">
+                        <setting id="credit_card_setup" string="Zinapsia standard setup"
+                                 help="Creates banks, card brands and cards from the credit card journals named 'Tarjeta de crédito - Brand - Bank - Holder (digits)'. You review the proposal before anything is created.">
+                            <button name="action_open_setup" type="object" string="Run automatic setup"
+                                    class="btn-link" icon="oi-arrow-right"/>
+                        </setting>
+                    </block>
+                    <block title="Statement reading with AI" name="ai">
+                        <setting id="credit_card_ai_provider" string="AI provider"
+                                 help="Service that reads the statement PDFs. The PDF is sent to this third-party service.">
                             <field name="ai_provider"/>
-                            <field name="claude_model" invisible="ai_provider != 'claude'" required="ai_provider == 'claude'"/>
-                            <field name="claude_api_key" password="True" invisible="ai_provider != 'claude'"
-                                   placeholder="Paste a new key to replace the saved one"/>
-                            <label for="claude_api_key_hint" invisible="ai_provider != 'claude' or not claude_api_key_hint"/>
-                            <div class="o_row" invisible="ai_provider != 'claude' or not claude_api_key_hint">
-                                <field name="claude_api_key_hint" nolabel="1"/>
-                                <button name="action_clear_claude_key" type="object" string="Remove" class="btn-link"/>
+                        </setting>
+                        <setting id="credit_card_ai_claude" string="Claude" invisible="ai_provider != 'claude'"
+                                 help="Model and API key from the Anthropic console.">
+                            <div class="content-group">
+                                <div class="row mt-2">
+                                    <label for="claude_model" string="Model" class="col-lg-4 o_light_label"/>
+                                    <field name="claude_model" class="col-lg-8" required="ai_provider == 'claude'"/>
+                                </div>
+                                <div class="row">
+                                    <label for="claude_api_key" string="New API key" class="col-lg-4 o_light_label"/>
+                                    <field name="claude_api_key" password="True" class="col-lg-8"
+                                           placeholder="Paste a new key to replace the saved one"/>
+                                </div>
+                                <div class="row" invisible="not claude_api_key_hint">
+                                    <label for="claude_api_key_hint" string="Saved key" class="col-lg-4 o_light_label"/>
+                                    <field name="claude_api_key_hint" class="col-lg-4"/>
+                                    <button name="action_clear_claude_key" type="object" string="Remove" class="btn-link col-lg-4"/>
+                                </div>
                             </div>
-                            <field name="gemini_model" invisible="ai_provider != 'gemini'" required="ai_provider == 'gemini'"/>
-                            <field name="gemini_api_key" password="True" invisible="ai_provider != 'gemini'"
-                                   placeholder="Paste a new key to replace the saved one"/>
-                            <label for="gemini_api_key_hint" invisible="ai_provider != 'gemini' or not gemini_api_key_hint"/>
-                            <div class="o_row" invisible="ai_provider != 'gemini' or not gemini_api_key_hint">
-                                <field name="gemini_api_key_hint" nolabel="1"/>
-                                <button name="action_clear_gemini_key" type="object" string="Remove" class="btn-link"/>
+                        </setting>
+                        <setting id="credit_card_ai_gemini" string="Gemini" invisible="ai_provider != 'gemini'"
+                                 help="Model and API key from Google AI Studio.">
+                            <div class="content-group">
+                                <div class="row mt-2">
+                                    <label for="gemini_model" string="Model" class="col-lg-4 o_light_label"/>
+                                    <field name="gemini_model" class="col-lg-8" required="ai_provider == 'gemini'"/>
+                                </div>
+                                <div class="row">
+                                    <label for="gemini_api_key" string="New API key" class="col-lg-4 o_light_label"/>
+                                    <field name="gemini_api_key" password="True" class="col-lg-8"
+                                           placeholder="Paste a new key to replace the saved one"/>
+                                </div>
+                                <div class="row" invisible="not gemini_api_key_hint">
+                                    <label for="gemini_api_key_hint" string="Saved key" class="col-lg-4 o_light_label"/>
+                                    <field name="gemini_api_key_hint" class="col-lg-4"/>
+                                    <button name="action_clear_gemini_key" type="object" string="Remove" class="btn-link col-lg-4"/>
+                                </div>
                             </div>
-                            <field name="openai_model" invisible="ai_provider != 'openai'" required="ai_provider == 'openai'"/>
-                            <field name="openai_api_key" password="True" invisible="ai_provider != 'openai'"
-                                   placeholder="Paste a new key to replace the saved one"/>
-                            <label for="openai_api_key_hint" invisible="ai_provider != 'openai' or not openai_api_key_hint"/>
-                            <div class="o_row" invisible="ai_provider != 'openai' or not openai_api_key_hint">
-                                <field name="openai_api_key_hint" nolabel="1"/>
-                                <button name="action_clear_openai_key" type="object" string="Remove" class="btn-link"/>
+                        </setting>
+                        <setting id="credit_card_ai_openai" string="OpenAI" invisible="ai_provider != 'openai'"
+                                 help="Model and API key from the OpenAI platform.">
+                            <div class="content-group">
+                                <div class="row mt-2">
+                                    <label for="openai_model" string="Model" class="col-lg-4 o_light_label"/>
+                                    <field name="openai_model" class="col-lg-8" required="ai_provider == 'openai'"/>
+                                </div>
+                                <div class="row">
+                                    <label for="openai_api_key" string="New API key" class="col-lg-4 o_light_label"/>
+                                    <field name="openai_api_key" password="True" class="col-lg-8"
+                                           placeholder="Paste a new key to replace the saved one"/>
+                                </div>
+                                <div class="row" invisible="not openai_api_key_hint">
+                                    <label for="openai_api_key_hint" string="Saved key" class="col-lg-4 o_light_label"/>
+                                    <field name="openai_api_key_hint" class="col-lg-4"/>
+                                    <button name="action_clear_openai_key" type="object" string="Remove" class="btn-link col-lg-4"/>
+                                </div>
                             </div>
-                        </group>
-                        <group>
-                            <field name="ai_max_file_mb"/>
-                            <field name="ai_max_pages"/>
-                            <field name="ai_timeout"/>
-                            <field name="ai_max_retries"/>
+                        </setting>
+                        <setting id="credit_card_ai_limits" string="Limits"
+                                 help="Bigger files or longer statements are rejected before being sent.">
+                            <div class="content-group">
+                                <div class="row mt-2">
+                                    <label for="ai_max_file_mb" class="col-lg-6 o_light_label"/>
+                                    <field name="ai_max_file_mb" class="col-lg-6"/>
+                                </div>
+                                <div class="row">
+                                    <label for="ai_max_pages" class="col-lg-6 o_light_label"/>
+                                    <field name="ai_max_pages" class="col-lg-6"/>
+                                </div>
+                                <div class="row">
+                                    <label for="ai_timeout" class="col-lg-6 o_light_label"/>
+                                    <field name="ai_timeout" class="col-lg-6"/>
+                                </div>
+                                <div class="row">
+                                    <label for="ai_max_retries" class="col-lg-6 o_light_label"/>
+                                    <field name="ai_max_retries" class="col-lg-6"/>
+                                </div>
+                            </div>
+                        </setting>
+                        <setting id="credit_card_ai_review" string="Minimum AI confidence"
+                                 help="Lines read with a lower confidence are flagged for review.">
                             <field name="ai_min_confidence"/>
-                        </group>
-                    </group>
-                    <group string="Vouchers and payments" name="vouchers">
-                        <group>
-                            <field name="voucher_date_window"/>
-                            <field name="voucher_amount_tolerance"/>
+                        </setting>
+                    </block>
+                    <block title="Vouchers and payments" name="vouchers">
+                        <setting id="credit_card_voucher_search" string="Voucher search"
+                                 help="Vouchers and payments are searched this many days before and after the transaction date, for the same amount within the tolerance.">
+                            <div class="content-group">
+                                <div class="row mt-2">
+                                    <label for="voucher_date_window" class="col-lg-6 o_light_label"/>
+                                    <field name="voucher_date_window" class="col-lg-6"/>
+                                </div>
+                                <div class="row">
+                                    <label for="voucher_amount_tolerance" class="col-lg-6 o_light_label"/>
+                                    <field name="voucher_amount_tolerance" class="col-lg-6"/>
+                                </div>
+                            </div>
+                        </setting>
+                        <setting id="credit_card_voucher_auto_link"
+                                 help="Link a voucher when exactly one matches. Otherwise it is only suggested for review.">
                             <field name="voucher_auto_link"/>
-                        </group>
-                        <group>
+                        </setting>
+                        <setting id="credit_card_voucher_request"
+                                 help="Email each cardholder the transactions without voucher when a statement moves to In process.">
                             <field name="voucher_request_on_process"/>
-                            <field name="voucher_request_days"/>
+                            <div class="content-group">
+                                <div class="row mt-2">
+                                    <label for="voucher_request_days" class="col-lg-6 o_light_label"/>
+                                    <field name="voucher_request_days" class="col-lg-6"/>
+                                </div>
+                            </div>
+                        </setting>
+                        <setting id="credit_card_payment_generation"
+                                 help="Credit card administrators can generate the missing payment of a voucher with the card journal.">
                             <field name="payment_generation"/>
-                        </group>
-                    </group>
-                    <group string="Installments and closing" name="closing">
-                        <group>
+                        </setting>
+                    </block>
+                    <block title="Installments and closing" name="closing">
+                        <setting id="credit_card_installment_mode" string="Installment vouchers"
+                                 help="How installment purchases are documented: the later installments reuse the voucher of the first one, or each installment has its own document.">
                             <field name="installment_voucher_mode"/>
-                        </group>
-                        <group>
+                        </setting>
+                        <setting id="credit_card_close_payment_review"
+                                 help="Transactions paid with another journal must be marked as reviewed before closing.">
                             <field name="close_requires_payment_review"/>
+                        </setting>
+                        <setting id="credit_card_close_vouchers"
+                                 help="A statement cannot be done while a purchase has no voucher.">
                             <field name="close_requires_vouchers"/>
+                        </setting>
+                        <setting id="credit_card_close_claims"
+                                 help="Claims to the bank usually take longer than one statement.">
                             <field name="close_with_open_claims"/>
+                        </setting>
+                        <setting id="credit_card_exclude_claims"
+                                 help="By default the claimed consumption is booked, since the bank charges it until the claim is solved.">
                             <field name="exclude_claims_from_closing"/>
-                        </group>
-                    </group>
-                    <group string="Authorization and employee debt" name="authorization">
-                        <group>
+                        </setting>
+                    </block>
+                    <block title="Authorization and employee debt" name="authorization">
+                        <setting id="credit_card_close_authorization"
+                                 help="A statement cannot be done while a transaction waits for authorization.">
                             <field name="close_requires_authorization"/>
+                        </setting>
+                        <setting id="credit_card_debt" string="Employee debt" company_dependent="1"
+                                 help="What to do with the transactions the company does not authorize.">
                             <field name="debt_mode"/>
-                            <field name="debt_auto_post" invisible="debt_mode != 'entry'"/>
-                        </group>
-                        <group invisible="debt_mode != 'entry'">
-                            <field name="company_id" invisible="1"/>
-                            <field name="debt_journal_id" required="debt_mode == 'entry'" options="{'no_create': True}"/>
-                            <field name="debt_account_id" required="debt_mode == 'entry'" options="{'no_create': True}"/>
-                            <field name="recovery_account_id" required="debt_mode == 'entry'" options="{'no_create': True}"/>
-                        </group>
-                    </group>
-                    <div class="text-muted">
-                        The PDF of each statement is sent to the selected AI provider. API keys are stored encrypted
-                        and are never shown again.
-                    </div>
-                </sheet>
+                            <div class="content-group" invisible="debt_mode != 'entry'">
+                                <div class="row mt-2">
+                                    <label for="debt_journal_id" class="col-lg-5 o_light_label"/>
+                                    <field name="debt_journal_id" class="col-lg-7" required="debt_mode == 'entry'"
+                                           options="{'no_create': True}"/>
+                                </div>
+                                <div class="row">
+                                    <label for="debt_account_id" class="col-lg-5 o_light_label"/>
+                                    <field name="debt_account_id" class="col-lg-7" required="debt_mode == 'entry'"
+                                           options="{'no_create': True}"/>
+                                </div>
+                                <div class="row">
+                                    <label for="recovery_account_id" class="col-lg-5 o_light_label"/>
+                                    <field name="recovery_account_id" class="col-lg-7" required="debt_mode == 'entry'"
+                                           options="{'no_create': True}"/>
+                                </div>
+                                <div class="row">
+                                    <label for="debt_auto_post" class="col-lg-5 o_light_label"/>
+                                    <field name="debt_auto_post" class="col-lg-7"/>
+                                </div>
+                            </div>
+                        </setting>
+                    </block>
+                </app>
             </form>
         </field>
     </record>
@@ -95,6 +200,6 @@
         <field name="name">Settings</field>
         <field name="res_model">credit.card.settings</field>
         <field name="view_mode">form</field>
-        <field name="target">current</field>
+        <field name="context">{'module': 'credit_card_management'}</field>
     </record>
 </odoo>
