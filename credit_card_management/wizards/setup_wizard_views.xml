@@ -10,7 +10,7 @@
                     cardholders, then confirm. Running it again only completes what is missing.
                 </div>
                 <group>
-                    <field name="company_id" readonly="1" groups="base.group_multi_company"/>
+                    <field name="company_id" readonly="1" force_save="1" groups="base.group_multi_company"/>
                     <field name="journal_count"/>
                 </group>
                 <div class="alert alert-warning" role="alert" invisible="journal_count">
@@ -24,23 +24,23 @@
                         <field name="code"/>
                         <field name="partner_id" options="{'no_create': True}"/>
                         <field name="bank_journal_id" options="{'no_create': True}"/>
-                        <field name="bank_id" readonly="1" optional="hide"/>
-                        <field name="note" readonly="1" class="text-warning"/>
+                        <field name="bank_id" readonly="1" force_save="1" optional="hide"/>
+                        <field name="note" readonly="1" force_save="1" class="text-warning"/>
                     </list>
                 </field>
                 <separator string="Cards"/>
                 <field name="card_line_ids">
                     <list editable="bottom" create="false" decoration-muted="not selected">
                         <field name="selected" widget="boolean_toggle"/>
-                        <field name="journal_id" readonly="1"/>
+                        <field name="journal_id" readonly="1" force_save="1"/>
                         <field name="bank_name"/>
                         <field name="brand"/>
                         <field name="last_digits"/>
-                        <field name="holder_name" readonly="1" optional="show"/>
+                        <field name="holder_name" readonly="1" force_save="1" optional="show"/>
                         <field name="employee_id" options="{'no_create': True}"/>
-                        <field name="liability_account_id" readonly="1" optional="hide"/>
-                        <field name="card_id" readonly="1" optional="hide"/>
-                        <field name="note" readonly="1" class="text-warning"/>
+                        <field name="liability_account_id" readonly="1" force_save="1" optional="hide"/>
+                        <field name="card_id" readonly="1" force_save="1" optional="hide"/>
+                        <field name="note" readonly="1" force_save="1" class="text-warning"/>
                     </list>
                 </field>
                 <footer>

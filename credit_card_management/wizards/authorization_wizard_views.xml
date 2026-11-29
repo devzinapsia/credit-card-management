@@ -9,7 +9,7 @@
                     The employee will owe these transactions to the company. The company still pays the bank statement.
                 </div>
                 <group>
-                    <field name="transaction_ids" widget="many2many_tags" readonly="1"/>
+                    <field name="transaction_ids" widget="many2many_tags" readonly="1" force_save="1"/>
                     <field name="reason" placeholder="Why is it not authorized?"/>
                 </group>
                 <footer>

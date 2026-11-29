@@ -10,7 +10,7 @@
                     claim can end recognized, rejected or refunded by the bank.
                 </div>
                 <group>
-                    <field name="transaction_id" readonly="1"/>
+                    <field name="transaction_id" readonly="1" force_save="1"/>
                     <field name="mode" invisible="1"/>
                     <field name="card_account_id" invisible="1"/>
                     <field name="reference" invisible="mode != 'open'"/>

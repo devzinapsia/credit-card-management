@@ -84,6 +84,16 @@ class TestSetupWizard(CreditCardCommon):
             counts,
         )
 
+    def test_confirm_through_the_form(self):
+        """Bug: confirming from the screen lost the read-only columns of the lines (journal)."""
+        form = Form(self.env["credit.card.setup.wizard"].with_user(self.cc_manager))
+        wizard = form.save()
+        self.assertTrue(wizard.card_line_ids)
+        self.assertTrue(all(wizard.card_line_ids.mapped("journal_id")))
+        self.assertTrue(all(wizard.bank_line_ids.mapped("name")))
+        wizard.action_confirm()
+        self.assertEqual(self.env["credit.card.bank"].search_count([("name", "=", "Zetabank")]), 1)
+
     def test_confirm_requires_bank_journal(self):
         wizard = self._wizard()
         wizard.bank_line_ids.filtered(lambda b: b.name == "Zetabank").bank_journal_id = False
