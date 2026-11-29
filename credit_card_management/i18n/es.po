@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 11:27+0000\n"
-"PO-Revision-Date: 2026-11-29 11:27+0000\n"
+"POT-Creation-Date: 2026-11-29 11:44+0000\n"
+"PO-Revision-Date: 2026-11-29 11:44+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -15,12 +15,6 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
 "Language: es\n"
-
-#. module: credit_card_management
-#. odoo-python
-#: code:addons/credit_card_management/wizards/setup_wizard.py:0
-msgid "%(a)s and %(b)s have the same digits %(digits)s."
-msgstr "%(a)s y %(b)s tienen los mismos dígitos %(digits)s."
 
 #. module: credit_card_management
 #. odoo-python
@@ -123,6 +117,15 @@ msgstr "%s: ingrese los últimos dígitos."
 #: code:addons/credit_card_management/wizards/setup_wizard.py:0
 msgid "%s: the bank is not in the bank list."
 msgstr "%s: el banco no está en la lista de bancos."
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_account_view_form
+msgid ""
+".\n"
+"                        Its statement lines are told apart by the holder name: fill in the name on the statement."
+msgstr ""
+".\n"
+"                        Sus consumos del resumen se distinguen por el nombre del titular: complete el nombre en el resumen."
 
 #. module: credit_card_management
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_create_wizard_view_form
@@ -332,6 +335,11 @@ msgid ""
 msgstr ""
 "Un consumo desconocido se reclama al banco. No es lo mismo que no autorizado: el\n"
 "                    reclamo puede terminar reconocido, rechazado o devuelto por el banco."
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_account_view_form
+msgid "Another card of this brand has the same last digits:"
+msgstr "Otra tarjeta de esta marca tiene los mismos últimos dígitos:"
 
 #. module: credit_card_management
 #: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_charge_rule__line_type__any
@@ -562,12 +570,6 @@ msgid "Card"
 msgstr "Tarjeta"
 
 #. module: credit_card_management
-#. odoo-python
-#: code:addons/credit_card_management/models/credit_card_account.py:0
-msgid "Card %(digits)s already exists for %(brand)s."
-msgstr "La tarjeta %(digits)s ya existe para %(brand)s."
-
-#. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_account__brand_id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_card_replace_wizard__brand_id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__brand_id
@@ -652,6 +654,11 @@ msgstr "Usuario del titular"
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_setup_wizard_view_form
 msgid "Cards"
 msgstr "Tarjetas"
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_account__same_digits_card_ids
+msgid "Cards with the same digits"
+msgstr "Tarjetas con los mismos dígitos"
 
 #. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_bank__charge_rule_ids
@@ -2406,6 +2413,13 @@ msgid "Other"
 msgstr "Otro"
 
 #. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_account__same_digits_card_ids
+msgid ""
+"Other active cards of this brand with the same last digits: their statement "
+"lines are told apart by the holder name."
+msgstr "Otras tarjetas activas de esta marca con los mismos últimos dígitos: sus consumos del resumen se distinguen por el nombre del titular."
+
+#. module: credit_card_management
 #: model:ir.model.fields,help:credit_card_management.field_credit_card_bank__post_closing_documents
 msgid "Otherwise they stay in draft for accounting."
 msgstr "Si no, quedan en borrador para Contabilidad."
@@ -2881,8 +2895,10 @@ msgstr "Error de entrega del SMS"
 #. module: credit_card_management
 #. odoo-python
 #: code:addons/credit_card_management/wizards/setup_wizard.py:0
-msgid "Same digits as %(journals)s: check which journal name is wrong."
-msgstr "Mismos dígitos que %(journals)s: revise cuál nombre de diario está mal."
+msgid ""
+"Same digits as %(journals)s: check the journal names. If both are right, "
+"select them: their statement lines will be told apart by the holder name."
+msgstr "Mismos dígitos que %(journals)s: revise los nombres de los diarios. Si los dos están bien, selecciónelos: sus consumos del resumen se distinguirán por el nombre del titular."
 
 #. module: credit_card_management
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_settings_view_form

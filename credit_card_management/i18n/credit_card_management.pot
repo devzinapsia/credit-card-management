@@ -6,20 +6,14 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 11:27+0000\n"
-"PO-Revision-Date: 2026-11-29 11:27+0000\n"
+"POT-Creation-Date: 2026-11-29 11:44+0000\n"
+"PO-Revision-Date: 2026-11-29 11:44+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
-
-#. module: credit_card_management
-#. odoo-python
-#: code:addons/credit_card_management/wizards/setup_wizard.py:0
-msgid "%(a)s and %(b)s have the same digits %(digits)s."
-msgstr ""
 
 #. module: credit_card_management
 #. odoo-python
@@ -121,6 +115,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/credit_card_management/wizards/setup_wizard.py:0
 msgid "%s: the bank is not in the bank list."
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_account_view_form
+msgid ""
+".\n"
+"                        Its statement lines are told apart by the holder name: fill in the name on the statement."
 msgstr ""
 
 #. module: credit_card_management
@@ -328,6 +329,11 @@ msgstr ""
 msgid ""
 "An unknown consumption is claimed to the bank. It is not the same as not authorized: the\n"
 "                    claim can end recognized, rejected or refunded by the bank."
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_account_view_form
+msgid "Another card of this brand has the same last digits:"
 msgstr ""
 
 #. module: credit_card_management
@@ -559,12 +565,6 @@ msgid "Card"
 msgstr ""
 
 #. module: credit_card_management
-#. odoo-python
-#: code:addons/credit_card_management/models/credit_card_account.py:0
-msgid "Card %(digits)s already exists for %(brand)s."
-msgstr ""
-
-#. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_account__brand_id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_card_replace_wizard__brand_id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__brand_id
@@ -648,6 +648,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_brand_view_form
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_setup_wizard_view_form
 msgid "Cards"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_account__same_digits_card_ids
+msgid "Cards with the same digits"
 msgstr ""
 
 #. module: credit_card_management
@@ -2403,6 +2408,13 @@ msgid "Other"
 msgstr ""
 
 #. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_account__same_digits_card_ids
+msgid ""
+"Other active cards of this brand with the same last digits: their statement "
+"lines are told apart by the holder name."
+msgstr ""
+
+#. module: credit_card_management
 #: model:ir.model.fields,help:credit_card_management.field_credit_card_bank__post_closing_documents
 msgid "Otherwise they stay in draft for accounting."
 msgstr ""
@@ -2876,7 +2888,9 @@ msgstr ""
 #. module: credit_card_management
 #. odoo-python
 #: code:addons/credit_card_management/wizards/setup_wizard.py:0
-msgid "Same digits as %(journals)s: check which journal name is wrong."
+msgid ""
+"Same digits as %(journals)s: check the journal names. If both are right, "
+"select them: their statement lines will be told apart by the holder name."
 msgstr ""
 
 #. module: credit_card_management

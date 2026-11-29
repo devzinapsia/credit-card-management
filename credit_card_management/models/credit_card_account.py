@@ -124,19 +124,26 @@ class CreditCardAccount(models.Model):
             if not re.fullmatch(r"\d{3,4}", card.last_digits or ""):
                 raise ValidationError(_("The card digits must be the last 3 or 4 digits of the card, only numbers."))
 
-    @api.constrains("last_digits", "brand_id", "active")
-    def _check_unique_digits(self):
-        for card in self.filtered("active"):
-            duplicate = self.search([
-                ("id", "!=", card.id),
+    # Two cards of the same brand may share their last digits (it happens in
+    # real data): no uniqueness constraint. The statement lines are then
+    # assigned by the holder name, or left for review (_match_card_account).
+    same_digits_card_ids = fields.Many2many(
+        "credit.card.account", string="Cards with the same digits", compute="_compute_same_digits_card_ids",
+        help="Other active cards of this brand with the same last digits: their statement lines are told "
+             "apart by the holder name.",
+    )
+
+    @api.depends("brand_id", "last_digits")
+    def _compute_same_digits_card_ids(self):
+        for card in self:
+            if not (card.brand_id and card.last_digits):
+                card.same_digits_card_ids = False
+                continue
+            card.same_digits_card_ids = self.search([
+                ("id", "not in", card.ids),
                 ("brand_id", "=", card.brand_id.id),
                 ("last_digits", "=", card.last_digits),
-            ], limit=1)
-            if duplicate:
-                raise ValidationError(_(
-                    "Card %(digits)s already exists for %(brand)s.",
-                    digits=card.last_digits, brand=card.brand_id.name,
-                ))
+            ])
 
     @api.constrains("journal_id")
     def _check_journal_type(self):

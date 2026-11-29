@@ -128,8 +128,10 @@ class CreditCardSetupWizard(models.TransientModel):
         * A bank name very close to a more used one is probably a typo
           ("Creidcoop" vs "Credicoop"): the cards are proposed with the right
           name but left unselected, to be checked.
-        * Two journals with the same digits in the same bank and brand cannot
-          both be right: they are left unselected.
+        * Two journals with the same digits in the same bank and brand are
+          suspicious: they are left unselected with a warning. If both are
+          right the user selects them; their statement lines are told apart
+          by the holder name.
         """
         counts = Counter(line["bank_name"] for line in card_lines if line["bank_name"])
         for name in list(counts):
@@ -158,7 +160,8 @@ class CreditCardSetupWizard(models.TransientModel):
                 others = journals.browse([o["journal_id"] for o in lines if o is not line])
                 line["selected"] = False
                 line["note"] = "\n".join(filter(None, [line["note"], _(
-                    "Same digits as %(journals)s: check which journal name is wrong.",
+                    "Same digits as %(journals)s: check the journal names. If both are right, select them: "
+                    "their statement lines will be told apart by the holder name.",
                     journals=", ".join(others.mapped("code")),
                 )]))
 
@@ -226,15 +229,6 @@ class CreditCardSetupWizard(models.TransientModel):
                 errors.append(_("%s: choose the cardholder.", card.journal_id.name))
             if not card.last_digits:
                 errors.append(_("%s: enter the last digits.", card.journal_id.name))
-        seen = {}
-        for card in cards.filtered(lambda c: c.bank_name and c.last_digits):
-            key = (card.bank_name.lower(), card.brand, card.last_digits.lstrip("0"))
-            if key in seen:
-                errors.append(_(
-                    "%(a)s and %(b)s have the same digits %(digits)s.",
-                    a=seen[key].journal_id.name, b=card.journal_id.name, digits=card.last_digits,
-                ))
-            seen[key] = card
         used_banks = {card.bank_name.lower() for card in cards if card.bank_name}
         for key in used_banks & set(bank_lines):
             line = bank_lines[key]

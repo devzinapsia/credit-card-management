@@ -118,9 +118,15 @@ class TestSetupWizard(CreditCardCommon):
         dup_lines = wizard.card_line_ids.filtered(lambda c: c.journal_id in (duplicate | self.j_juan))
         self.assertEqual(len(dup_lines), 2)
         self.assertFalse(any(dup_lines.mapped("selected")))
+        # Both journals are right: selecting them is allowed (only a warning).
+        wizard.card_line_ids.filtered(lambda c: c.journal_id == typo).bank_name = False
+        wizard.card_line_ids.filtered(lambda c: c.journal_id == typo).selected = False
         dup_lines[0].selected = dup_lines[1].selected = True
-        with self.assertRaises(UserError):
-            wizard.action_confirm()
+        wizard.action_confirm()
+        cards = self.env["credit.card.account"].search([("journal_id", "in", (duplicate | self.j_juan).ids)])
+        self.assertEqual(len(cards), 2)
+        self.assertEqual(set(cards.mapped("last_digits")), {"7300"})
+        self.assertEqual(cards[0].same_digits_card_ids, cards[1])
 
     def test_active_company_without_card_journals(self):
         """The wizard reads the active company; without card journals it says so."""

@@ -287,6 +287,18 @@ class TestStatementReading(CreditCardCommon):
         draft = self._create_statement()
         self.assertEqual(draft.name, "OTHER Visa/2026-10")
 
+    def test_same_digits_told_apart_by_holder(self):
+        twin_journal = self._create_card_journal("Tarjeta de crédito - Visa - Test - Max Twin (6811)", "TCT8")
+        emp_twin = self.env["hr.employee"].sudo().create({"name": "TWIN, MAX"})
+        twin = self.env["credit.card.account"].create({
+            "brand_id": self.brand.id, "journal_id": twin_journal.id, "employee_id": emp_twin.id,
+            "last_digits": "6811", "holder_name": "MAX TWIN",
+        })
+        Card = self.env["credit.card.account"]
+        self.assertEqual(Card._match_card_account(self.brand, "6811", "ROE JANE"), (self.card_jane, "matched"))
+        self.assertEqual(Card._match_card_account(self.brand, "6811", "MAX TWIN"), (twin, "matched"))
+        self.assertEqual(Card._match_card_account(self.brand, "6811", None)[1], "ambiguous")
+
     def test_uat_16_close_without_rights_blocked(self):
         statement = self._create_statement()
         self._read(statement)

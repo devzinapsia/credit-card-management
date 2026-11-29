@@ -42,6 +42,11 @@
                             <field name="active" invisible="1"/>
                         </group>
                     </group>
+                    <div class="alert alert-warning" role="alert" invisible="not same_digits_card_ids">
+                        Another card of this brand has the same last digits:
+                        <field name="same_digits_card_ids" widget="many2many_tags" readonly="1" class="d-inline"/>.
+                        Its statement lines are told apart by the holder name: fill in the name on the statement.
+                    </div>
                     <div class="text-muted">Never enter the full card number: only its last digits.</div>
                 </sheet>
             </form>
