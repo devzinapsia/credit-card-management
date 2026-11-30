@@ -3,7 +3,9 @@
 The JSON schema sent to the providers only uses the keywords every provider
 accepts in structured output mode (objects with ``additionalProperties:
 false``, every property required, nullability through ``anyOf`` with
-``null``, ``enum``). Ranges, lengths and dates are checked here in Python
+``null``, ``enum``). Claude accepts at most 16 nullable (union) properties,
+so optional free text uses "" and the installment numbers use 0 instead
+of null; the validation turns them back into "no value". Ranges, lengths and dates are checked here in Python
 because the providers' schema subsets do not enforce them.
 """
 
@@ -12,7 +14,7 @@ from datetime import date
 
 from .sanitize import last_digits, mask_pan
 
-SCHEMA_VERSION = "2"
+SCHEMA_VERSION = "3"
 
 LINE_TYPES = [
     "purchase",
@@ -77,16 +79,16 @@ STATEMENT_JSON_SCHEMA = _obj({
             "holder_name": _nullable(_STR),
             "date": _nullable(_STR),
             "description": _STR,
-            "reference": _nullable(_STR),
+            "reference": _STR,
             "line_type": {"type": "string", "enum": LINE_TYPES},
             "amount": _NUM,
             "currency": _STR,
             "converted_amount": _nullable(_NUM),
-            "converted_currency": _nullable(_STR),
-            "installment_number": _nullable(_INT),
-            "installment_total": _nullable(_INT),
+            "converted_currency": _STR,
+            "installment_number": _INT,
+            "installment_total": _INT,
             "confidence": _NUM,
-            "notes": _nullable(_STR),
+            "notes": _STR,
         }),
     },
 })
@@ -112,7 +114,10 @@ Rules:
   de NAME") AFTER the card's lines: assign those lines to that card.
 - holder_name: the holder printed for the card, as written.
 - installments: "C.03/06" or "CUOTA 3/6" -> installment_number 3,
-  installment_total 6, line_type "installment".
+  installment_total 6, line_type "installment". Lines that are not
+  installments: installment_number 0 and installment_total 0.
+- reference, notes and converted_currency: empty string "" when there is
+  nothing to put.
 - line_type: purchase, installment, fee (commissions, renewals,
   maintenance), tax (VAT, perceptions, stamp, income tax withholdings),
   interest, payment, refund, direct_debit (automatic debits charged to the
@@ -184,6 +189,8 @@ def _text(value, size=None):
     if value is None:
         return None
     text = mask_pan(str(value).strip())
+    if not text:
+        return None
     return text[:size] if size else text
 
 
@@ -271,6 +278,9 @@ def validate_and_normalize(payload):
             line_issues.append("Unknown line type %r." % (line_type,))
             line_type = "other"
         number, total = item.get("installment_number"), item.get("installment_total")
+        # 0 (or null) means "not an installment" (schema v3 avoids nullables).
+        if number in (0, None) and total in (0, None):
+            number = total = None
         if not (isinstance(number, int) and isinstance(total, int) and 1 <= number <= total):
             if number is not None or total is not None:
                 line_issues.append("Inconsistent installment %s/%s." % (number, total))

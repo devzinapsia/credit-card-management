@@ -173,6 +173,28 @@ class TestAiAdapters(BaseCase):
                     walk(value)
         walk(STATEMENT_JSON_SCHEMA)
 
+    def test_schema_within_claude_union_limit(self):
+        """Claude rejects schemas with more than 16 nullable (union) properties."""
+        def unions(node):
+            if isinstance(node, dict):
+                own = 1 if ("anyOf" in node or isinstance(node.get("type"), list)) else 0
+                return own + sum(unions(value) for value in node.values())
+            if isinstance(node, list):
+                return sum(unions(value) for value in node)
+            return 0
+        self.assertLessEqual(unions(STATEMENT_JSON_SCHEMA), 16)
+
+    def test_empty_values_mean_no_value(self):
+        payload = json.loads(json.dumps(PAYLOAD))
+        line = payload["transactions"][0]
+        line.update({"reference": "", "notes": " ", "converted_currency": "",
+                     "installment_number": 0, "installment_total": 0})
+        data, issues = validate_and_normalize(payload)
+        result = data["transactions"][0]
+        for field in ("reference", "notes", "converted_currency", "installment_number", "installment_total"):
+            self.assertIsNone(result[field], field)
+        self.assertFalse(result["issues"])
+
     def test_validation_normalizes(self):
         payload = json.loads(json.dumps(PAYLOAD))
         payload["transactions"][2]["currency"] = "U$S"
