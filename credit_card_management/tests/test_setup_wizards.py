@@ -42,6 +42,11 @@ class TestSetupWizard(CreditCardCommon):
             parse_journal_name("Tarjeta de crédito - Cabal - Credicoop - Juan (4821)"),
             {"brand": "cabal", "bank_name": "Credicoop", "holder": "Juan", "digits": "4821"},
         )
+        # Bank before brand is also understood.
+        swapped = parse_journal_name("Tarjeta de Crédito - Galicia - Visa - Juan Perez (1325)")
+        self.assertEqual((swapped["brand"], swapped["bank_name"], swapped["holder"], swapped["digits"]),
+                         ("visa", "Galicia", "Juan Perez", "1325"))
+        self.assertEqual(parse_journal_name("Tarjeta de crédito - Patagonia - Galicia - Ana (1111)")["brand"], "other")
         self.assertEqual(parse_journal_name("Card (123)")["digits"], "123")
         self.assertFalse(parse_journal_name("Card")["bank_name"])
 

@@ -1,6 +1,6 @@
 {
     "name": "Gestión de tarjetas de crédito",
-    "version": "19.0.1.4.5",
+    "version": "19.0.1.4.6",
     "category": "Accounting/Accounting",
     "summary": "Resúmenes de tarjetas de crédito corporativas leídos con IA, "
     "consumos por tarjeta y empleado, control y cierre",

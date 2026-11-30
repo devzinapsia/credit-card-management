@@ -31,9 +31,14 @@ def parse_journal_name(name):
     """Split a card journal name following the Zinapsia standard."""
     match = JOURNAL_NAME_RE.match(name or "")
     if match:
+        brand_text, bank_text = match["brand"], match["bank"]
+        # Some journals are named "Bank - Brand" instead of "Brand - Bank":
+        # when only the second part is a known brand, swap them.
+        if parse_brand(brand_text) == "other" and parse_brand(bank_text) not in ("other", False):
+            brand_text, bank_text = bank_text, brand_text
         return {
-            "brand": parse_brand(match["brand"]),
-            "bank_name": match["bank"].strip(),
+            "brand": parse_brand(brand_text),
+            "bank_name": bank_text.strip(),
             "holder": match["holder"].strip(),
             "digits": match["digits"],
         }
