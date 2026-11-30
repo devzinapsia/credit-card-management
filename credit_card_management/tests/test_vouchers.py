@@ -172,6 +172,34 @@ class TestVouchers(CreditCardCommon):
         statement.action_generate_payments()
         self.assertEqual(self.env["account.payment"].search_count([]), count)
 
+    def test_identical_bills_told_apart_by_card_journal(self):
+        """Two equal bills of one vendor in a foreign currency, each paid in local currency with its card."""
+        eur = self.setup_other_currency("EUR")
+        vendor = self.env["res.partner"].create({"name": "ANTHROPIC TEST PBC", "supplier_rank": 1})
+        bills = {}
+        for key, journal, day in (("jane", self.journal_jane, "2026-09-21"), ("john", self.journal_john, "2026-09-23")):
+            bill = self.init_invoice("in_invoice", partner=vendor, invoice_date=day, amounts=[20.0], taxes=[],
+                                     currency=eur, post=True)
+            self.env["account.payment.register"].with_context(active_model="account.move", active_ids=bill.ids).create({
+                "journal_id": journal.id, "payment_date": day, "currency_id": self.company.currency_id.id,
+            })._create_payments()
+            bills[key] = bill
+        lines = [
+            _line("6811", "ROE JANE", "2026-09-22", "ANTHROPIC CLAUDE", 20.0, "EUR"),
+            _line("6829", "DOE JOHN", "2026-09-23", "ANTHROPIC CLAUDE", 20.0, "EUR"),
+        ]
+        payload = dict(self.payload, transactions=lines, statement=dict(
+            self.payload["statement"], totals=[{"currency": "EUR", "previous_balance": 0.0, "total_to_pay": 40.0}],
+        ))
+        statement = self._create_statement()
+        self._read(statement, payload)
+        for key, card in (("jane", self.card_jane), ("john", self.card_john)):
+            line = statement.transaction_ids.filtered(lambda l: l.card_account_id == card)
+            self.assertEqual(line.voucher_move_id, bills[key], key)
+            self.assertEqual((line.voucher_state, line.payment_state), ("found", "ok_journal"), key)
+            self.assertFalse(line.needs_review, key)
+
+
     def test_uat_06_voucher_request_email(self):
         statement = self._statement()
         statement.action_start_process()

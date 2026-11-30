@@ -99,6 +99,19 @@ class CreditCardTransaction(models.Model):
         narrowed = records.filtered(lambda r: words & normalize_tokens(partner_getter(r).name))
         return narrowed or records
 
+    def _narrow_by_card_journal(self, moves):
+        """Keep the documents already paid with the journal of this card.
+
+        Bills in a foreign currency are usually paid in local currency, so
+        the payment is not found by amount; but each card has its own
+        journal, which tells apart identical bills of the same vendor.
+        """
+        self.ensure_one()
+        paid = moves.filtered(lambda m: self.journal_id in (
+            m._get_reconciled_payments() | m.matched_payment_ids
+        ).filtered(lambda p: p.state in VALID_PAYMENT_STATES).journal_id)
+        return paid or moves
+
     def _voucher_payment_domain(self, config):
         self.ensure_one()
         window = timedelta(days=config["date_window"])
@@ -137,7 +150,8 @@ class CreditCardTransaction(models.Model):
            the same date (the documented circuit: bills paid with the
            journal of the card) gives its bill.
         2. Otherwise, posted vendor documents for the same amount and date.
-        Several results are narrowed by the merchant name.
+        Several results are narrowed first to the documents paid with the
+        card journal, then by the merchant name.
         """
         self.ensure_one()
         Move = self.env["account.move"]
@@ -157,6 +171,8 @@ class CreditCardTransaction(models.Model):
             )
             return bills, _("Several payments of the card journal match.")
         documents = Move.search(self._voucher_document_domain(config)) - used_vouchers
+        if len(documents) > 1:
+            documents = self._narrow_by_card_journal(documents)
         if len(documents) > 1:
             documents = self._narrow_by_partner(documents, lambda m: m.partner_id)
         return documents, False
