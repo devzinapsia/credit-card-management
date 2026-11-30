@@ -413,6 +413,9 @@ class CreditCardStatement(models.Model):
                     partner_ids=partner.ids,
                     subtype_xmlid="mail.mt_comment",
                     email_layout_xmlid="mail.mail_notification_light",
+                    # Odoo never emails the author: the user who starts the
+                    # process may be a cardholder too and must get theirs.
+                    notify_author=partner == self.env.user.partner_id,
                 )
                 employee_lines.with_context(credit_card_from_matching=True).write({
                     "voucher_request_date": fields.Datetime.now(),

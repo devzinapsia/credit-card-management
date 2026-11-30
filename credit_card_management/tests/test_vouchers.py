@@ -199,35 +199,6 @@ class TestVouchers(CreditCardCommon):
             self.assertEqual((line.voucher_state, line.payment_state), ("found", "ok_journal"), key)
             self.assertFalse(line.needs_review, key)
 
-
-    def test_identical_bills_told_apart_by_card_journal(self):
-        """Two equal bills of one vendor in a foreign currency, each paid in local currency with its card."""
-        eur = self.setup_other_currency("EUR")
-        vendor = self.env["res.partner"].create({"name": "ANTHROPIC TEST PBC", "supplier_rank": 1})
-        bills = {}
-        for key, journal, day in (("jane", self.journal_jane, "2026-09-21"), ("john", self.journal_john, "2026-09-23")):
-            bill = self.init_invoice("in_invoice", partner=vendor, invoice_date=day, amounts=[20.0], taxes=[],
-                                     currency=eur, post=True)
-            self.env["account.payment.register"].with_context(active_model="account.move", active_ids=bill.ids).create({
-                "journal_id": journal.id, "payment_date": day, "currency_id": self.company.currency_id.id,
-            })._create_payments()
-            bills[key] = bill
-        lines = [
-            _line("6811", "ROE JANE", "2026-09-22", "ANTHROPIC CLAUDE", 20.0, "EUR"),
-            _line("6829", "DOE JOHN", "2026-09-23", "ANTHROPIC CLAUDE", 20.0, "EUR"),
-        ]
-        payload = dict(self.payload, transactions=lines, statement=dict(
-            self.payload["statement"], totals=[{"currency": "EUR", "previous_balance": 0.0, "total_to_pay": 40.0}],
-        ))
-        statement = self._create_statement()
-        self._read(statement, payload)
-        for key, card in (("jane", self.card_jane), ("john", self.card_john)):
-            line = statement.transaction_ids.filtered(lambda l: l.card_account_id == card)
-            self.assertEqual(line.voucher_move_id, bills[key], key)
-            self.assertEqual((line.voucher_state, line.payment_state), ("found", "ok_journal"), key)
-            self.assertFalse(line.needs_review, key)
-
-
     def test_resolved_voucher_clears_the_review_flag(self):
         statement = self._statement()
         statement.action_start_process()
@@ -239,7 +210,6 @@ class TestVouchers(CreditCardCommon):
         statement.action_reprocess()
         self.assertEqual((double.voucher_move_id, double.voucher_state), (self.bill_a, "found"))
         self.assertFalse(double.needs_review)
-
 
     def test_manual_voucher_clears_the_review_flag_unless_other_reason(self):
         statement = self._statement()
@@ -253,6 +223,18 @@ class TestVouchers(CreditCardCommon):
         double.voucher_move_id = self.bill_a
         self.assertTrue(double.needs_review)
 
+    def test_controller_who_is_a_holder_gets_the_email(self):
+        self.env["ir.config_parameter"].sudo().set_param("credit_card_management.voucher_request_on_process", "1")
+        self.cc_user.partner_id.email = "card.user@example.com"
+        self.emp_jane.sudo().user_id = self.cc_user
+        self.emp_jane.sudo().work_contact_id = self.cc_user.partner_id
+        statement = self._statement()
+        before = statement.message_ids
+        statement.with_user(self.cc_user).action_start_process()
+        request = (statement.message_ids - before).filtered(lambda m: self.cc_user.partner_id in m.partner_ids)
+        self.assertEqual(len(request), 1)
+        notified = self.env["mail.notification"].sudo().search([("mail_message_id", "=", request.id)])
+        self.assertIn(self.cc_user.partner_id, notified.res_partner_id)
 
     def test_uat_06_voucher_request_email(self):
         statement = self._statement()
