@@ -43,7 +43,7 @@
 <p>Después de cada lectura, el sistema busca el comprobante de cada compra:</p>
 <ol>
 <li>Primero entre los <strong>pagos hechos con el diario de la tarjeta</strong> por el mismo importe y en fechas cercanas: la factura de ese pago es el comprobante.</li>
-<li>Si no, entre las <strong>facturas de proveedor</strong> publicadas por el mismo importe y fecha.</li>
+<li>Si no, entre las <strong>facturas de proveedor</strong> publicadas por el mismo importe y fecha. Si hay varias iguales (por ejemplo, la suscripción mensual del mismo proveedor en dos tarjetas), se queda con la que ya está <strong>pagada con el diario de esa tarjeta</strong>, aunque el pago se haya hecho en pesos por una factura en dólares.</li>
 </ol>
 <table class="table table-bordered">
 <thead><tr><th>Comprobante</th><th>Pago</th></tr></thead>
@@ -53,8 +53,8 @@
 </tbody>
 </table>
 <ul>
-<li><strong>Pedir comprobantes</strong>: envía a cada titular un correo con sus compras sin comprobante y el plazo para enviarlos.</li>
-<li><strong>Reprocesar</strong>: cuando se cargan más facturas, busca de nuevo. No duplica nada y no cambia los comprobantes elegidos a mano.</li>
+<li><strong>Pedir comprobantes</strong>: envía a cada titular un correo con sus compras sin comprobante y el plazo para enviarlos. Si quien inicia el proceso también es titular, recibe el suyo.</li>
+<li><strong>Reprocesar</strong>: cuando se cargan más facturas, busca de nuevo. No duplica nada y no cambia los comprobantes elegidos a mano. Si una línea estaba <em>a revisar</em> solo por su comprobante y ahora queda encontrado (al reprocesar o elegido a mano), deja de estar a revisar; si tiene otro motivo (lectura de la IA, reclamo), sigue marcada.</li>
 <li><strong>Generar pagos</strong> (administradores, solo si está habilitado): paga con el diario de la tarjeta los comprobantes vinculados que no tienen pago y coinciden en importe.</li>
 </ul>
 
