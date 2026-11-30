@@ -65,7 +65,9 @@ class CreditCardTransaction(models.Model):
                 line.voucher_amount = line.voucher_difference = 0.0
 
     def write(self, vals):
-        if "voucher_move_id" in vals and not self.env.context.get("credit_card_from_matching"):
+        manual_pick = "voucher_move_id" in vals and not self.env.context.get("credit_card_from_matching")
+        to_review = self.filtered(lambda l: l.voucher_state == "to_review") if manual_pick else self.browse()
+        if manual_pick:
             # A voucher chosen by a person is a manual decision (FRD 5.5).
             vals = dict(
                 vals,
@@ -74,8 +76,9 @@ class CreditCardTransaction(models.Model):
                 voucher_candidate_ids=[(5, 0, 0)],
             )
         result = super().write(vals)
-        if "voucher_move_id" in vals and not self.env.context.get("credit_card_from_matching"):
+        if manual_pick:
             self._refresh_payment_control()
+            to_review._clear_resolved_voucher_review()
         return result
 
     def _needs_voucher(self):
@@ -185,6 +188,7 @@ class CreditCardTransaction(models.Model):
         """
         config = config or self.env["credit.card.ai.service"]._get_voucher_config()
         lines = self.filtered(lambda line: line._needs_voucher() and line.voucher_match != "manual")
+        to_review = lines.filtered(lambda l: l.voucher_state == "to_review")
         used_vouchers = lines._used_records("voucher_move_id")
         used_payments = lines._used_records("payment_ids")
         for line in lines.sorted(lambda l: (l.date or fields.Date.today(), l.id)):
@@ -217,6 +221,28 @@ class CreditCardTransaction(models.Model):
             vals["control_message"] = note or False
             line._write_if_changed(vals)
         self._refresh_payment_control()
+        to_review._clear_resolved_voucher_review()
+
+    def _clear_resolved_voucher_review(self):
+        """Unflag the lines whose only reason to review was their voucher.
+
+        A line flagged because its voucher was ambiguous is fine once the
+        voucher is found (by reprocessing or chosen by a person) and paid
+        with the card journal or pending. Lines with another reason (AI
+        reading, claim, refund of a claim) stay flagged for a person.
+        """
+        lines = self.filtered(lambda l: (
+            l.needs_review
+            and l.voucher_state == "found"
+            and l.payment_state != "wrong_journal"
+            and not l.ai_review_reason
+            and l.claim_state == "none"
+            and not l.refund_origin_id
+        ))
+        if lines:
+            lines.with_context(credit_card_from_matching=True, credit_card_from_reading=True).write(
+                {"needs_review": False}
+            )
 
     def _write_if_changed(self, vals):
         self.ensure_one()
