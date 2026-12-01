@@ -91,9 +91,36 @@ class TestL10nArClosing(CreditCardCommon):
         self.assertEqual(charges.invoice_line_ids.tax_ids, vat21 | perc_vat)
         amounts = {l.tax_line_id: l.amount_currency for l in charges.line_ids if l.tax_line_id}
         self.assertEqual(amounts, {vat21: 20.95, perc_vat: 3.0})
-        charges.write({"l10n_latam_document_number": "00001-00000001"})
+        # D-T47: the 39 is numbered from its date (closing 2026-10-08).
+        self.assertEqual(charges.l10n_latam_document_number, "02026-00001008")
         charges.action_post()
         self.assertEqual(charges.state, "posted")
         amounts = {l.tax_line_id: l.amount_currency for l in charges.line_ids if l.tax_line_id}
         self.assertEqual(amounts, {vat21: 20.95, perc_vat: 3.0})
         self.assertAlmostEqual(charges.amount_total, 100.0 + 20.95 + 3.0)
+        # D-T48: back to in process deletes the posted 39 and the drafts.
+        statement.action_reopen()
+        self.assertEqual(statement.state, "in_process")
+        self.assertFalse(charges.exists())
+        self.assertFalse(statement.closing_move_ids)
+
+    def test_document_39_number_from_the_date_and_one_more_digit_when_repeated(self):
+        first = self._create_statement()
+        self._read(first)
+        first.action_start_process()
+        first.action_done()
+        charges = first.closing_move_ids.filtered(lambda m: m.credit_card_document_kind == "charges")
+        self.assertEqual(charges.l10n_latam_document_number, "02026-00001008")
+        self.assertTrue(charges.name.endswith("02026-00001008"))
+        # Another statement of the bank closed the same day (the first one is
+        # still a draft: drafts count too): one more digit.
+        second = self._create_statement()
+        self._read(second)
+        second.action_start_process()
+        second.action_done()
+        charges2 = second.closing_move_ids.filtered(lambda m: m.credit_card_document_kind == "charges")
+        self.assertEqual(charges2.l10n_latam_document_number, "02026-00010081")
+        # The consumption documents use a journal without documents: no number.
+        consumption = first.closing_move_ids.filtered(lambda m: m.credit_card_document_kind == "consumption")
+        self.assertFalse(any(consumption.mapped("l10n_latam_use_documents")))
+
