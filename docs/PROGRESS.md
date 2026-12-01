@@ -207,3 +207,7 @@ parámetros apagados o ganchos aislados (ver DECISIONS).
 ## 2026-12-01 — Lectura: sin saldo anterior ni pagos del resumen anterior (19.0.1.9.0)
 
 - Los pagos y ajustes del resumen anterior ya no se crean como consumos: se filtran en Odoo (no solo en las instrucciones de la IA) y su suma por moneda va al nuevo campo *Pagos y ajustes* de los totales; el control pasa a ser saldo anterior + pagos + líneas. Las instrucciones piden informar cada pago una sola vez (BBVA lo imprime en el resumen y en "Sus pagos y ajustes realizados"). Al releer se quitan las líneas de pago anteriores (nota en el chatter); migración 19.0.1.9.0 para los resúmenes en borrador o en proceso (en zinapsia, GALICIA/2026-11 tiene dos). Sin lectura real de PDF con la IA: probado con respuestas simuladas (D-T40).
+
+## 2026-12-01 — Botón Consumos solo de tarjetas y total a pagar (19.0.1.10.0)
+
+- El botón *Consumos* y la columna de la lista de resúmenes cuentan y abren solo consumos de tarjeta (sin gastos bancarios ni pagos), aunque no se sepa el titular (`_is_card_transaction`, `action_open_card_transactions`). Nuevos campos guardados *Total a pagar* y *Total a pagar (moneda extranjera)* desde los totales impresos, en la lista (con suma) y en el Tablero (último resumen por fecha de cierre; los resúmenes sin fecha de cierre van al final). El texto del Tablero es un término `<span>` en el `.po` (D-T41).
