@@ -53,7 +53,7 @@ class TestL10nArClosing(CreditCardCommon):
         perc_vat = Chart.ref("ri_tax_percepcion_iva_sufrida")  # fixed tax
         # "PERCEP IVA ..." also contains "IVA": the first rule in order wins,
         # so the perception rule goes first (as the banks print it).
-        self.bank.charge_rule_ids = [
+        self.brand.charge_rule_ids = [
             (0, 0, {"sequence": 5, "keyword": "PERCEP", "line_type": "tax", "booking": "perception",
                     "tax_id": perc_vat.id}),
             (0, 0, {"sequence": 10, "keyword": "IVA", "line_type": "tax", "booking": "vat", "tax_id": vat21.id}),
