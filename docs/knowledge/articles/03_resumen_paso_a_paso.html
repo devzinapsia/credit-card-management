@@ -94,9 +94,30 @@
 <li>pagos con otro diario revisados;</li>
 <li>si el banco crea los comprobantes: totales cuadrados y configuración de cierre completa.</li>
 </ul>
+<h3>Cómo se paga: pesos y dólares</h3>
+<p>Si el banco crea los comprobantes y el resumen tiene una parte en dólares, <strong>Marcar como terminado</strong> abre una ventana para elegir cómo se paga cada parte, antes de crear los comprobantes:</p>
+<ul>
+<li><strong>Diario de pago en pesos</strong>: el diario del banco del resumen.</li>
+<li><strong>Diario de pago en moneda extranjera</strong>: se propone el <em>diario en moneda extranjera</em> del banco; si el banco no tiene, el mismo diario en pesos.</li>
+</ul>
+<p>La ventana muestra el total a pagar en pesos y en dólares y explica qué va a pasar:</p>
+<table class="table table-bordered">
+<thead><tr><th>Caso</th><th>Elección</th><th>Pagos que se registran</th><th>Comprobante de gastos</th></tr></thead>
+<tbody>
+<tr><td>La empresa no tiene cuenta en dólares (o la tiene y paga todo en pesos)</td><td>Dólares con el mismo diario en pesos</td><td><strong>Dos débitos</strong> del diario en pesos: uno por los pesos y otro por los dólares <strong>pesificados</strong> (al tipo de cambio de la fecha de pago).</td><td>Con todos los gastos e impuestos del pie.</td></tr>
+<tr><td>Tiene cuenta en dólares y paga los dólares con ella</td><td>Dólares con el diario en dólares</td><td><strong>Dos pagos</strong>: uno en pesos con el diario en pesos y otro en dólares con el diario en dólares.</td><td>Sin los gastos de las reglas con <em>Incluir si se paga en moneda extranjera</em> destildado (por ejemplo la percepción sobre compras en dólares).</td></tr>
+<tr><td>Paga los dólares en pesos con otro diario en pesos</td><td>Dólares con otro diario en pesos</td><td>Dos pagos en pesos, uno con cada diario.</td><td>Con todos los gastos e impuestos.</td></tr>
+</tbody>
+</table>
+<p>La elección queda en el resumen (<em>Diario de pago en moneda extranjera</em>) y en el chatter. Una vez creados los comprobantes ya no se puede cambiar, porque los comprobantes no la acompañarían. Si el resumen no tiene dólares, se termina directamente.</p>
+
+<h3>Comprobantes que se crean</h3>
 <p>Si el banco tiene el cierre activado, se crean los comprobantes del resumen (en el botón <strong>Documentos</strong>):</p>
 <ul>
 <li><strong>Consumos en pesos</strong> y <strong>consumos en dólares</strong>, en el diario de consumos, contra la cuenta de pasivo de la marca.</li>
-<li><strong>Gastos e impuestos</strong> del pie del resumen, en el diario de gastos, cada línea en su cuenta.</li>
+<li><strong>Gastos e impuestos</strong> del pie del resumen, en el diario de gastos, según las <strong>reglas</strong> del banco: las comisiones como líneas, y el IVA y las percepciones como <strong>impuestos del comprobante con el importe impreso en el resumen</strong> (ver <a href="kt-article:puesta">Puesta en marcha</a>, punto 4). Si una línea de IVA calculado no coincide con la impresa, se registra la impresa y queda la nota en el chatter.</li>
 </ul>
-<p>Todos con fecha de cierre, vencimiento del resumen y proveedor el banco. Contabilidad los completa (número de comprobante, impuestos) y los publica. Después, <strong>Registrar el pago del resumen</strong> crea desde el diario del banco un pago por moneda, que se concilia con el extracto como cualquier otro pago (pasos 4 a 7 del <a href="kt-article:circuito">circuito</a>).</p>
+<p>Todos con fecha de cierre, vencimiento del resumen y proveedor el banco. Contabilidad los completa (número de comprobante) y los publica. Después, <strong>Registrar el pago del resumen</strong> crea los pagos según la elección de arriba, que se concilian con el extracto como cualquier otro pago (pasos 4 a 7 del <a href="kt-article:circuito">circuito</a>).</p>
+<div class="alert alert-warning" role="alert">
+<p><strong>⚠️ No edites la línea de la comisión en el borrador.</strong> Si cambiás el importe, la cuenta o los impuestos de una línea, Odoo vuelve a calcular los impuestos y se pierden los importes impresos del IVA y las percepciones. Si hace falta corregir, ajustá también los importes de los impuestos en el pie del comprobante para que coincidan con el resumen.</p>
+</div>

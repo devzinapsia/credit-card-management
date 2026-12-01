@@ -211,3 +211,9 @@ parámetros apagados o ganchos aislados (ver DECISIONS).
 ## 2026-12-01 — Botón Consumos solo de tarjetas y total a pagar (19.0.1.10.0)
 
 - El botón *Consumos* y la columna de la lista de resúmenes cuentan y abren solo consumos de tarjeta (sin gastos bancarios ni pagos), aunque no se sepa el titular (`_is_card_transaction`, `action_open_card_transactions`). Nuevos campos guardados *Total a pagar* y *Total a pagar (moneda extranjera)* desde los totales impresos, en la lista (con suma) y en el Tablero (último resumen por fecha de cierre; los resúmenes sin fecha de cierre van al final). El texto del Tablero es un término `<span>` en el `.po` (D-T41).
+
+## 2026-12-01 — Comprobante de gastos con IVA y percepciones impresos; pago en dólares (19.0.1.11.0)
+
+- Reglas del banco con *Contabilizar como* (Línea / IVA de las comisiones / Percepción) e *Incluir si se paga en moneda extranjera*; los impuestos toman el importe impreso (se fuerza la línea de impuesto como el inverso de `tax_totals` de Odoo; probado que sobrevive a `write` y `action_post`). Diario en moneda extranjera en el banco, asistente al *Marcar como terminado* (`credit.card.statement.close.wizard`) y pagos por moneda con el diario elegido, pesificados si el diario es en pesos (D-18 cerrada, D-T42, D-T43).
+- Pruebas: importes impresos (porcentaje y fijo), IVA por defecto del banco no duplicado, sin línea de comisión, requisitos por modo, exclusión en moneda extranjera, los dos casos de pago, asistente, diario bloqueado con comprobantes, seguridad del asistente; en el puente argentino un 39 A con IVA 21 % y percepción que se publica con los importes impresos.
+- Pendiente con el usuario: tipo de cambio de los consumos en dólares (el comprobante de dólares sigue en USD). zinapsia: configurar Galicia según Knowledge (reglas en orden, percepciones primero).

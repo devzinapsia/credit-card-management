@@ -20,6 +20,7 @@ tienen que pasar siempre.
 | Correos de pedido de comprobantes | HTML inyectado en el correo. | `Markup` solo con `%` (escapa los valores), sin íconos ni SVG. |
 | Respuestas por correo al resumen | Remitente o texto con HTML; crear actividades por RPC sin acceso. | La actividad se crea solo en `message_update` (correos entrantes); el remitente se escapa en la nota; `message_update` exige leer el resumen (`TestSecurityAttacks.test_message_update_needs_access_to_the_statement`). |
 | Limpieza de pagos del resumen anterior | Usar la bandera de contexto para borrar consumos en proceso o esconder quién los borró. | El control de rol solo se omite con superusuario (código propio, nunca por RPC); el texto "Pagos del resumen anterior quitados" exige superusuario, la bandera y solo líneas de pago (`TestSecurityAttacks.test_payment_cleanup_context_cannot_hide_a_deletion`). |
+| Asistente de cierre (pago en pesos y dólares) | Terminar un resumen o cambiar sus diarios sin derechos. | `action_confirm` exige los derechos de tarjetas (`_check_user_rights`) y que el resumen esté en proceso; `action_mark_done` hace lo mismo; el diario de moneda extranjera no cambia con comprobantes creados (`TestSecurityAttacks.test_close_wizard_needs_rights_on_the_statement`). |
 | Datos personales | Ver consumos de otros. | Titulares: solo sus consumos; aprobadores: los de sus tarjetas; ninguno ve resúmenes, PDF ni chatter del resumen. Carpeta de Documentos cerrada a los usuarios de tarjetas. |
 
 ## Checklist en cada cambio

@@ -104,10 +104,41 @@
 <li><strong>Crear documentos del cierre</strong> y, si se quiere, <strong>Publicar los documentos del cierre</strong> (si no, quedan en borrador para Contabilidad).</li>
 <li><strong>Diario de consumos</strong>: el de gastos no fiscales (por ejemplo <em>Gastos No Fiscales</em>).</li>
 <li><strong>Diario de gastos</strong>: el de facturas de proveedor fiscales. En Argentina, el tipo de documento de gastos es por defecto el <strong>39 (Otros comprobantes R.G. 1415)</strong>, hasta que el banco emita su liquidación.</li>
-<li><strong>Cuenta de gastos bancarios</strong> (comisiones, renovaciones, mantenimiento, intereses), <strong>cuenta de impuestos por defecto</strong> y las <strong>reglas</strong> por palabra clave para mandar cada impuesto a su cuenta (por ejemplo <code>IVA $</code> a IVA crédito fiscal, <code>PERCEP.IVA</code> a percepción de IVA, <code>IIBB</code> a percepción de IIBB).</li>
-<li><strong>Impuesto por defecto de las líneas de gastos</strong>: lo exige la localización en los comprobantes fiscales. El tratamiento de IVA del comprobante de gastos se define con Contabilidad.</li>
-<li><strong>Pago del resumen</strong>: <em>Un pago por moneda</em> para registrar desde el diario del banco un pago por los pesos (consumos y gastos) y otro por los dólares.</li>
+<li><strong>Cuenta de gastos bancarios</strong> (comisiones, renovaciones, mantenimiento, intereses) y <strong>cuenta de impuestos por defecto</strong> (para los impuestos que ninguna regla reconoce).</li>
+<li><strong>Impuesto por defecto de las líneas de gastos</strong>: solo para las líneas que no llevan el IVA de una regla (por ejemplo un IVA 0 % si la localización lo exige). Si hay una regla <em>IVA de las comisiones</em>, este impuesto no se agrega, para que una línea nunca tenga dos IVA.</li>
+<li><strong>Reglas</strong>: dicen qué hacer con cada línea del pie del resumen (ver abajo).</li>
+<li><strong>Pago del resumen</strong>: <em>Un pago por moneda</em> para registrar un pago por los pesos (consumos y gastos) y otro por los dólares.</li>
+<li><strong>Diario en moneda extranjera</strong>: el diario bancario en dólares que paga la parte en dólares del resumen. <strong>Dejalo vacío si la empresa no tiene cuenta en dólares</strong>: los dólares se pagan en pesos con el diario del banco.</li>
 </ul>
+
+<h3>Reglas del comprobante de gastos</h3>
+<p>Cada línea del pie del resumen (comisiones, IVA, percepciones, impuestos) se busca en las reglas por su <strong>palabra clave</strong>, en el orden de la lista: <strong>gana la primera que coincide</strong>. Columnas:</p>
+<table class="table table-bordered">
+<thead><tr><th>Columna</th><th>Para qué sirve</th></tr></thead>
+<tbody>
+<tr><td><strong>Palabra clave</strong></td><td>Texto que se busca en la descripción de la línea (sin importar mayúsculas), por ejemplo <code>COMISI</code>, <code>RG2408</code>, <code>IIBB</code>.</td></tr>
+<tr><td><strong>Se aplica a</strong></td><td>Tipo de línea leída: cualquiera, comisión, impuesto o interés.</td></tr>
+<tr><td><strong>Contabilizar como</strong></td><td><em>Línea</em>: la línea del resumen es una línea del comprobante, en la cuenta de la regla.<br/><em>IVA de las comisiones</em>: no es una línea; el impuesto de la regla (por ejemplo IVA 21 %) se agrega a las líneas de comisión <strong>con el importe del resumen</strong>.<br/><em>Percepción</em>: no es una línea; el impuesto de la regla (percepción de IVA, de Ganancias, de IIBB) se agrega al comprobante <strong>con el importe del resumen</strong>.</td></tr>
+<tr><td><strong>Cuenta</strong></td><td>Solo para <em>Línea</em>. En los otros dos modos no hace falta: el importe va a la cuenta configurada en el impuesto.</td></tr>
+<tr><td><strong>Impuesto</strong></td><td>En <em>Línea</em>, reemplaza el impuesto por defecto del banco. En <em>IVA de las comisiones</em> y <em>Percepción</em> es obligatorio: es el impuesto que se agrega al comprobante.</td></tr>
+<tr><td><strong>Incluir si se paga en moneda extranjera</strong></td><td>Tildado por defecto. Destildalo en los gastos que el banco <strong>no cobra</strong> cuando los dólares se pagan con una cuenta en dólares (por ejemplo la percepción sobre compras en dólares pagadas en pesos): si al cerrar se elige pagar los dólares en dólares, esas líneas no van al comprobante de gastos.</td></tr>
+</tbody>
+</table>
+<p><strong>Ejemplo</strong> (importes de ejemplo). El pie del resumen trae: <em>COMISIÓN MANT DE CTA.</em> 10.000,00; <em>DB IVA $ 21%</em> 2.100,00; <em>PERCEP.IVA RG2408 3%</em> 300,00; <em>IIBB PERCEP-CABA 2%</em> 1.500,00; <em>DB.RG 5617 30%</em> 45.000,00. Reglas:</p>
+<table class="table table-bordered">
+<thead><tr><th>Orden</th><th>Palabra clave</th><th>Se aplica a</th><th>Contabilizar como</th><th>Cuenta</th><th>Impuesto</th><th>Incluir si se paga en moneda extranjera</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>RG2408</td><td>Impuesto</td><td>Percepción</td><td>—</td><td>Perc IVA (RG2408) 3%</td><td>Sí</td></tr>
+<tr><td>2</td><td>IIBB</td><td>Impuesto</td><td>Percepción</td><td>—</td><td>P. IIBB CABA</td><td>Sí</td></tr>
+<tr><td>3</td><td>RG 5617</td><td>Impuesto</td><td>Percepción</td><td>—</td><td>Perc Gananc (RG5617)</td><td>No</td></tr>
+<tr><td>4</td><td>IVA</td><td>Impuesto</td><td>IVA de las comisiones</td><td>—</td><td>IVA 21%</td><td>Sí</td></tr>
+<tr><td>5</td><td>COMISI</td><td>Comisión</td><td>Línea</td><td>Gastos bancarios</td><td>—</td><td>Sí</td></tr>
+</tbody>
+</table>
+<p>Resultado: un comprobante (tipo 39 en Argentina) con <strong>una línea</strong> de comisión de 10.000,00 en <em>Gastos bancarios</em> y los impuestos IVA 21 % 2.100,00, Perc IVA 300,00, P. IIBB 1.500,00 y Perc Ganancias 45.000,00: total 58.900,00, igual que el pie del resumen. Como lleva su IVA, se puede publicar.</p>
+<div class="alert alert-warning" role="alert">
+<p><strong>⚠️ El orden importa.</strong> <em>PERCEP.IVA RG2408</em> también contiene la palabra <em>IVA</em>: si la regla <code>IVA</code> estuviera primero, la percepción se tomaría como IVA. Poné primero las reglas más específicas (percepciones) y al final las generales (<code>IVA</code>). El orden se cambia arrastrando las filas.</p>
+</div>
 <p>La cuenta de pasivo de cada marca (por ejemplo <em>Tarjeta de crédito Visa Galicia a pagar</em>) se toma de los diarios de tarjeta y es la que usa el comprobante de consumos.</p>
 
 <h2>5. Documentos (si la base tiene la app Documentos)</h2>

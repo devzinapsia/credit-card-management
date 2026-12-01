@@ -93,6 +93,23 @@
 <li>Si un resumen leído antes de este cambio tenía líneas de pago, se quitan al actualizar el módulo (resúmenes en borrador o en proceso) o al volver a leerlo, y queda la nota en el chatter. Los resúmenes terminados no se tocan.</li>
 </ul>
 
+<h3>¿Por qué una regla de IVA o de percepción no me pide cuenta?</h3>
+<p>Porque en esos modos la línea del resumen no se registra como una línea del comprobante: se agrega el <strong>impuesto</strong> de la regla, y el importe va a la cuenta que tiene configurada ese impuesto (por ejemplo <em>IVA crédito fiscal</em> o <em>Percepción IIBB sufrida</em>). La cuenta solo hace falta en las reglas <em>Línea</em>, como la comisión.</p>
+
+<h3>¿Por qué el IVA y las percepciones se registran con el importe del resumen y no con el que calcula Odoo?</h3>
+<p>Porque el comprobante tiene que reflejar lo que el banco cobró. Aunque el impuesto sea de tipo porcentaje (IVA 21 %, percepción 3 %), se registra el <strong>importe impreso</strong>: el banco redondea a su manera, y algunas percepciones se calculan sobre otra base (por ejemplo la de Ganancias, sobre las compras en dólares), que Odoo no puede deducir de la comisión. Si el IVA calculado no coincide con el impreso, queda una nota en el chatter del resumen.</p>
+
+<h3>¿Cómo se pagan los consumos en dólares?</h3>
+<p>Depende de cómo trabaje la empresa:</p>
+<ul>
+<li><strong>Sin cuenta en dólares</strong>: dejá vacío el <em>Diario en moneda extranjera</em> del banco. Los dólares se pagan en pesos con el diario del banco: dos débitos, uno por los pesos y otro por los dólares pesificados.</li>
+<li><strong>Con cuenta en dólares, pagando los dólares con ella</strong>: configurá el <em>Diario en moneda extranjera</em>. Al terminar el resumen se propone ese diario: dos pagos, uno en pesos y otro en dólares. Las percepciones que el banco no cobra en ese caso (reglas con <em>Incluir si se paga en moneda extranjera</em> destildado) no van al comprobante de gastos.</li>
+<li><strong>Con cuenta en dólares, pero pagando todo en pesos</strong>: al terminar el resumen cambiá el diario de moneda extranjera por el diario en pesos. Se aplica la percepción y se pagan los dólares pesificados.</li>
+</ul>
+
+<h3>Una percepción se tomó como IVA. ¿Por qué?</h3>
+<p>Las reglas se buscan en orden y gana la primera que coincide. <em>PERCEP.IVA RG2408</em> contiene <em>IVA</em>: si la regla <code>IVA</code> está antes que la de la percepción, la toma. Ordená las reglas con las percepciones primero y la del IVA al final (ver <a href="kt-article:puesta">Puesta en marcha</a>, punto 4).</p>
+
 <h3>¿Puedo cambiar algo de un resumen terminado?</h3>
 <p>No: queda de solo lectura. Las correcciones se hacen con reversiones o ajustes contables. Lo único que sigue abierto son los reclamos.</p>
 
