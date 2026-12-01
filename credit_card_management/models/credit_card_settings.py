@@ -149,8 +149,9 @@ class CreditCardSettings(models.TransientModel):
     )
     voucher_request_on_process = fields.Boolean(
         string="Request vouchers when the process starts",
-        help="When a statement moves to In process, email each cardholder the list of their purchases "
-             "without a voucher. The request can also be sent at any time with Request vouchers.",
+        help="When a statement moves to In process, email each cardholder the list of their transactions "
+             "without a voucher (purchases, direct debits, installments and refunds). The request can also be "
+             "sent at any time with Request vouchers.",
     )
     voucher_request_days = fields.Integer(
         string="Days to send the vouchers",

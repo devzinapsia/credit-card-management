@@ -259,6 +259,30 @@ class TestVouchers(CreditCardCommon):
         self.assertTrue((statement.message_ids - before).filtered(lambda m: "no work email" in (m.body or "")))
         self.assertEqual(self._line_of(statement, "SIN COMPROBANTE").voucher_request_count, 1)
 
+    def test_request_asks_every_voucher_the_closing_needs(self):
+        """Direct debits, installments and refunds are asked like purchases."""
+        payload = dict(self.payload, transactions=self.payload["transactions"] + [
+            _line("6811", "ROE JANE", "2026-09-27", "MOVISTAR TEST DEB AUT", 40.0, self.cur, "direct_debit"),
+            dict(_line("6811", "ROE JANE", "2026-09-28", "CUOTA TEST", 30.0, self.cur, "installment"),
+                 installment_number=1, installment_total=3),
+            _line("6811", "ROE JANE", "2026-09-29", "DEVOLUCION TEST", -20.0, self.cur, "refund"),
+        ])
+        statement = self._create_statement()
+        self._read(statement, payload)
+        statement.action_start_process()
+        before = statement.message_ids
+        statement.action_send_voucher_requests()
+        request = (statement.message_ids - before).filtered(lambda m: self.emp_jane.work_contact_id in m.partner_ids)
+        self.assertEqual(len(request), 1)
+        for description in ("SIN COMPROBANTE", "MOVISTAR TEST DEB AUT", "CUOTA TEST", "DEVOLUCION TEST"):
+            self.assertIn(description, request.body)
+        # Exactly the lines the closing rule "all vouchers found" waits for.
+        closing_pending = statement.transaction_ids.filtered(
+            lambda l: l._needs_voucher() and l.voucher_state != "found"
+        )
+        self.assertEqual(statement._voucher_request_lines(), closing_pending)
+        self.assertEqual(self._line_of(statement, "MOVISTAR TEST DEB AUT").voucher_request_count, 1)
+
     def test_uat_04_request_on_process_setting(self):
         self.env["ir.config_parameter"].sudo().set_param("credit_card_management.voucher_request_on_process", "1")
         statement = self._statement()

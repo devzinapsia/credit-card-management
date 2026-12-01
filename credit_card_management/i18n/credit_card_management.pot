@@ -4095,8 +4095,9 @@ msgstr ""
 #: model:ir.model.fields,help:credit_card_management.field_credit_card_settings__voucher_request_on_process
 msgid ""
 "When a statement moves to In process, email each cardholder the list of "
-"their purchases without a voucher. The request can also be sent at any time "
-"with Request vouchers."
+"their transactions without a voucher (purchases, direct debits, installments "
+"and refunds). The request can also be sent at any time with Request "
+"vouchers."
 msgstr ""
 
 #. module: credit_card_management

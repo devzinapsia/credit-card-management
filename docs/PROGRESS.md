@@ -163,3 +163,8 @@ parámetros apagados o ganchos aislados (ver DECISIONS).
 
 - Los Ajustes usan la etiqueta propia de Odoo para la búsqueda, que no muestra el "?" de la ayuda del campo. Un parche de la etiqueta (`static/src/settings/`) lo vuelve a mostrar solo en el formulario `credit.card.settings`; los Ajustes de las otras apps no cambian (verificado en el navegador).
 - Test `test_every_setting_field_has_its_help`: todo campo del formulario de ajustes tiene ayuda. Suite con Documentos: 132 pruebas, sin fallas.
+
+## 2026-12-01 — Pedir comprobantes: todo lo que exige el cierre (19.0.1.5.2)
+
+- En zinapsia, "Pedir comprobantes" no le llegó a un titular con solo débitos automáticos: el pedido filtraba `line_type == "purchase"`, de antes de que existiera el tipo débito automático, mientras el cierre ("todos los comprobantes encontrados") los exige. Ahora se piden los mismos consumos que exige el cierre (D-T30; D-13 en parte decidida: el débito se pide siempre al titular).
+- Test `test_request_asks_every_voucher_the_closing_needs`. Suites: 133 (Documentos) y 129 (localización argentina), sin fallas.

@@ -390,10 +390,11 @@ class CreditCardStatement(models.Model):
         return self._send_voucher_requests()
 
     def _voucher_request_lines(self):
+        """Every line the closing will ask a voucher for (purchases, direct
+        debits, installments and refunds): a holder is never blocked at the
+        closing by a voucher nobody asked them (D-T30)."""
         self.ensure_one()
-        return self.transaction_ids.filtered(
-            lambda l: l._needs_voucher() and l.voucher_state != "found" and l.line_type == "purchase"
-        )
+        return self.transaction_ids.filtered(lambda l: l._needs_voucher() and l.voucher_state != "found")
 
     def _send_voucher_requests(self):
         """Email each cardholder the transactions without voucher (FRD 4.2 step 7, UAT-06)."""

@@ -36,7 +36,8 @@ Manages the corporate credit card statements of the company.
   is never modified. Missing payments can be generated with the card journal
   only when the setting allows it.
 * Voucher requests: each cardholder can receive an email with the
-  transactions still waiting for a voucher.
+  transactions still waiting for a voucher: purchases, direct debits,
+  installments and refunds, the same ones the closing asks for.
 * Authorization: each purchase is authorized or not by the approvers of the
   card (by default the user of the cardholder's manager) or by the credit
   card users, with user, date and reason recorded. A not authorized purchase
@@ -159,7 +160,7 @@ Usage
    has to be chosen by hand, **Search more** lists the vendor of each bill. Lines paid
    with another journal are flagged; correct those payments with a reversal.
 #. In process, **Request vouchers** emails each cardholder the transactions
-   without voucher, and **Generate payments** (administrators, when enabled)
+   without voucher (purchases, direct debits, installments and refunds), and **Generate payments** (administrators, when enabled)
    pays the linked vouchers with the card journal.
 #. Approvers use *To authorize*; credit card users can also authorize from
    the statement (**Authorize pending**). **Not authorized** asks for the

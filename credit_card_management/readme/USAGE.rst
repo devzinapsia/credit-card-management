@@ -25,7 +25,7 @@
    has to be chosen by hand, **Search more** lists the vendor of each bill. Lines paid
    with another journal are flagged; correct those payments with a reversal.
 #. In process, **Request vouchers** emails each cardholder the transactions
-   without voucher, and **Generate payments** (administrators, when enabled)
+   without voucher (purchases, direct debits, installments and refunds), and **Generate payments** (administrators, when enabled)
    pays the linked vouchers with the card journal.
 #. Approvers use *To authorize*; credit card users can also authorize from
    the statement (**Authorize pending**). **Not authorized** asks for the
