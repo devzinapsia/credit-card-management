@@ -113,6 +113,27 @@
 <h3>Una percepción se tomó como IVA. ¿Por qué?</h3>
 <p>Las reglas se buscan en orden y gana la primera que coincide. <em>PERCEP.IVA RG2408</em> contiene <em>IVA</em>: si la regla <code>IVA</code> está antes que la de la percepción, la toma. Ordená las reglas con las percepciones primero y la del IVA al final (ver <a href="kt-article:puesta">Puesta en marcha</a>, punto 4).</p>
 
+<h3>No me deja <em>Marcar como terminado</em>: "los totales del resumen no coinciden"</h3>
+<p>Cuando el banco crea los comprobantes del cierre, el resumen tiene que cuadrar con el PDF, porque los comprobantes se arman con las líneas. El mensaje dice qué no cuadra y por cuánto; lo mismo se ve en rojo en la pestaña <strong>Totales</strong>:</p>
+<ul>
+<li><strong>Por moneda</strong>: total a pagar impreso contra saldo anterior + pagos y ajustes + líneas, con la diferencia.</li>
+<li><strong>Por tarjeta</strong>: subtotal impreso contra la suma de las líneas de esa tarjeta.</li>
+</ul>
+<p>Causas habituales y qué hacer:</p>
+<ul>
+<li><strong>Falta una línea del PDF</strong> (la IA no la leyó o se leyó mal): volvé a leer el PDF con <em>Volver a borrador</em> y <em>Leer PDF</em>. Las decisiones manuales (comprobantes elegidos, autorizaciones, observaciones) se mantienen.</li>
+<li><strong>Falta el pago del resumen anterior</strong> (la diferencia es justo el saldo anterior y <em>Pagos y ajustes</em> está en cero): pasaba si se borraban a mano las líneas "SU PAGO" antes de que el sistema dejara de traerlas. La actualización del módulo lo repone sola desde la lectura de la IA; si el mensaje sigue apareciendo, volvé a leer el PDF.</li>
+<li><strong>La IA leyó mal un importe</strong>: revisá la línea contra el PDF y volvé a leerlo; si sigue igual, agregá una nota de lectura en la marca.</li>
+</ul>
+
+<h3>Si elimino un consumo, ¿qué pasa con los totales?</h3>
+<p>Se actualizan solos, para que el control con el PDF siga siendo correcto:</p>
+<ul>
+<li>Si la línea <strong>es parte del total impreso</strong> pero no es un consumo de este resumen (por ejemplo un pago del mes anterior que la IA trajo como consumo), su importe pasa a <strong>Pagos y ajustes</strong> en la pestaña Totales y el total sigue cuadrando.</li>
+<li>Si la línea <strong>no es parte del total</strong> (la IA la leyó dos veces, o no está en el PDF), solo se elimina, y con eso el total vuelve a cuadrar.</li>
+</ul>
+<p>El chatter del resumen registra quién eliminó qué y qué pasó con los totales.</p>
+
 <h3>¿Puedo cambiar algo de un resumen terminado?</h3>
 <p>No: queda de solo lectura. Las correcciones se hacen con reversiones o ajustes contables. Lo único que sigue abierto son los reclamos.</p>
 

@@ -221,3 +221,12 @@ parámetros apagados o ganchos aislados (ver DECISIONS).
 ## 2026-12-01 — Reglas por marca y una sola línea de gastos (19.0.1.12.0; l10n_ar 19.0.1.0.1)
 
 - Reglas en la marca (`credit.card.brand.charge_rule_ids`, pestaña *Comprobante de gastos*), migración `pre-migrate` 19.0.1.12.0 con SQL compuesto (`odoo.tools.SQL`) que copia las reglas del banco a cada marca y quita el NOT NULL de las columnas viejas; probada en `ccm_docs_test` (dos marcas) y de nuevo en una transacción revertida. Fuera la cuenta de impuestos por defecto, el impuesto por defecto y la cuenta de la regla; una sola línea de gastos con todos los impuestos (D-T44). El puente argentino ancla sus campos en el diario de gastos. El control de código ahora permite `cr.execute(SQL(...))` y sigue rechazando SQL crudo.
+
+## 2026-12-01 — Mensaje claro cuando los totales no cuadran (19.0.1.12.1)
+
+- Diagnóstico en el backup de zinapsia del 01/12 (`zinapsia_ccm_20261201`): GALICIA/VISA/2026-11 no cerraba porque Marcelo borró a mano las líneas "SU PAGO" (01/12 16:07, con 19.0.1.7/1.8) antes de la migración 19.0.1.9.0, que entonces no encontró pagos para pasar a los totales: diferencia exacta = saldo anterior (ARS 713.506,95, USD 20,52). Simulado en local (sin guardar): con los pagos en los totales cierra y el comprobante de gastos sale igual al OC-A de noviembre (comisión 5.867 + IVA 1.232,07 + Perc IVA 176,01 + IIBB 1.311,75 + Ganancias 38.924,26 = 47.511,09). Hallazgo: el banco tiene el diario de consumos = Facturas de proveedores (debería ser Gastos No Fiscales).
+- El error de cierre ahora detalla cada moneda y tarjeta que no cuadra (impreso, leído, diferencia) y reconoce el pago faltante. Los campos del Tablero `last_*` se calculan en `_compute_dashboard` (el `related` sobre un campo calculado daba un aviso de Odoo).
+
+## 2026-12-01 — Eliminar consumos actualiza los totales; reparación de zinapsia (19.0.1.13.0)
+
+- `_totals_after_deletion` (al eliminar, a *Pagos y ajustes* si la línea es parte del total impreso; si no, solo se elimina) y `_restore_deleted_payments` con la migración 19.0.1.13.0 (pagos de la última respuesta de la IA, solo si el total cuadra). Probado en la copia del 01/12 sin guardar (con la respuesta armada desde el chatter, porque el backup no trae adjuntos): GALICIA/VISA/2026-11 queda cuadrado y sin errores de cierre (D-T46).
