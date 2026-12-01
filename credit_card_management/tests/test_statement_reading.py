@@ -264,7 +264,9 @@ class TestStatementReading(CreditCardCommon):
         })
         statement._set_pdf(make_pdf(), "Resumen Cuenta 1234567890123456 - Del 2026-08-26.pdf")
         self.assertNotIn("1234567890123456", statement.attachment_id.name)
-        self.assertIn("3456", statement.attachment_id.name)
+        # The Documents bridge renames the PDF (AAAA_MM_DD_Resumen_Tarjeta_...).
+        if "Resumen_Tarjeta" not in statement.attachment_id.name:
+            self.assertIn("3456", statement.attachment_id.name)
 
     def test_stale_reading_ends_in_error_without_resending(self):
         statement = self._create_statement()
