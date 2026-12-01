@@ -469,3 +469,42 @@ class TestPreviousStatementPayments(CreditCardCommon):
         self.assertFalse(old.exists())
         self.assertEqual(ars_total.payments, -1000.0)
         self.assertTrue(statement.totals_balanced)
+
+
+class TestStatementTotalsAndCount(CreditCardCommon):
+    """Transactions button, list column and total to pay (D-T41)."""
+
+    def test_transactions_button_counts_only_card_transactions(self):
+        statement = self._create_statement()
+        self._read(statement)
+        # 6 lines: 4 of the cards and the account fee and tax (bank charges).
+        self.assertEqual(len(statement.transaction_ids), 6)
+        self.assertEqual(statement.transaction_count, 4)
+        action = statement.action_open_card_transactions()
+        lines = self.env["credit.card.transaction"].search(action["domain"])
+        self.assertEqual(len(lines), 4)
+        self.assertFalse(lines.filtered(lambda t: t.line_type in ("fee", "tax", "interest", "payment")))
+        # A card line whose holder is unknown still counts; a tax printed
+        # under a card does not.
+        fee = statement.transaction_ids.filtered(lambda t: t.line_type == "fee")
+        fee.sudo().extracted_card_digits = "6811"
+        unknown = statement.transaction_ids.filtered(lambda t: t.description == "AUTOPISTA TEST")
+        unknown.sudo().write({"card_account_id": False, "extracted_card_digits": "9999"})
+        self.assertEqual(statement.transaction_count, 4)
+        self.assertIn(unknown, self.env["credit.card.transaction"].search(action["domain"]))
+
+    def test_total_to_pay_local_and_foreign(self):
+        statement = self._create_statement()
+        self._read(statement)
+        printed = {"ARS": 921.0, "USD": 3.98}
+        local = statement.company_id.currency_id
+        self.assertEqual(statement.amount_to_pay, printed.get(local.name, 0.0))
+        foreign = "USD" if local.name != "USD" else "ARS"
+        self.assertEqual(statement.foreign_currency_id.name, foreign)
+        self.assertEqual(statement.amount_to_pay_foreign, printed[foreign])
+        # Dashboard: the last statement of the brand.
+        self.brand.invalidate_recordset()
+        self.assertEqual(self.brand.last_statement_id, statement)
+        self.assertEqual(self.brand.last_amount_to_pay, statement.amount_to_pay)
+        self.assertEqual(self.brand.last_amount_to_pay_foreign, statement.amount_to_pay_foreign)
+

@@ -3783,6 +3783,7 @@ msgstr "Total"
 
 #. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__amount_reported
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__amount_to_pay
 msgid "Total to pay"
 msgstr "Total a pagar"
 
@@ -4474,3 +4475,55 @@ msgstr "Pagos y ajustes del resumen anterior leídos en el PDF. No son consumos 
 #: code:addons/credit_card_management/models/credit_card_transaction.py:0
 msgid "Payments of the previous statement removed from the transactions (kept in the totals): %s."
 msgstr "Pagos del resumen anterior quitados de los consumos (quedan en los totales): %s."
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_statement__amount_to_pay
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_brand__last_amount_to_pay
+msgid "Total to pay in the company currency, as printed in the statement."
+msgstr "Total a pagar en la moneda de la compañía, tal como figura en el resumen."
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__foreign_currency_id
+msgid "Foreign currency"
+msgstr "Moneda extranjera"
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__amount_to_pay_foreign
+msgid "Total to pay (foreign currency)"
+msgstr "Total a pagar (moneda extranjera)"
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_statement__amount_to_pay_foreign
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_brand__last_amount_to_pay_foreign
+msgid "Total to pay in foreign currency (usually US dollars), as printed in the statement."
+msgstr "Total a pagar en moneda extranjera (normalmente dólares), tal como figura en el resumen."
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_statement__transaction_count
+msgid "Transactions of the cards, whether their holder is known or not. Bank charges (fees, taxes, interest) and payments are not counted."
+msgstr "Consumos de las tarjetas, se sepa o no su titular. No se cuentan los gastos bancarios (comisiones, impuestos, intereses) ni los pagos."
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__last_currency_id
+msgid "Last statement currency"
+msgstr "Moneda del último resumen"
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__last_foreign_currency_id
+msgid "Last statement foreign currency"
+msgstr "Moneda extranjera del último resumen"
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__last_amount_to_pay
+msgid "Total to pay of the last statement"
+msgstr "Total a pagar del último resumen"
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__last_amount_to_pay_foreign
+msgid "Total to pay of the last statement (foreign currency)"
+msgstr "Total a pagar del último resumen (moneda extranjera)"
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_brand_view_kanban
+msgid "<span>Total to pay:</span>"
+msgstr "<span>Total a pagar:</span>"

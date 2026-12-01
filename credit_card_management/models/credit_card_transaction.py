@@ -19,6 +19,9 @@ assert [key for key, _label in LINE_TYPE_SELECTION] == LINE_TYPES
 # Lines that belong to a card; the others (payments, account taxes...) can
 # legitimately have no card.
 CARD_LINE_TYPES = ("purchase", "installment", "refund", "direct_debit")
+# Lines of the account, not of a card: bank charges (fees, taxes, interest)
+# and payments, even when the bank prints them under a card.
+ACCOUNT_LINE_TYPES = ("fee", "tax", "interest", "payment")
 
 # Fields written by the AI reading. Everything else (card set by hand,
 # observations, review flag, authorization...) is a manual decision that a
@@ -159,6 +162,23 @@ class CreditCardTransaction(models.Model):
     def _needs_card(self):
         self.ensure_one()
         return self.line_type in CARD_LINE_TYPES or bool(self.extracted_card_digits)
+
+    def _is_card_transaction(self):
+        """Transaction of a card (D-T41), its holder known or not.
+
+        Bank charges and payments are left out: the statement counts and
+        opens only these in its "Transactions" button and list column.
+        """
+        self.ensure_one()
+        return self.line_type not in ACCOUNT_LINE_TYPES and self._needs_card()
+
+    @api.model
+    def _card_transaction_domain(self):
+        """Search domain matching :meth:`_is_card_transaction`."""
+        return [
+            ("line_type", "not in", ACCOUNT_LINE_TYPES),
+            "|", ("line_type", "in", CARD_LINE_TYPES), ("extracted_card_digits", "!=", False),
+        ]
 
     # ------------------------------------------------------------------
     # Lock of closed statements (FRD 3.1, 4.3)

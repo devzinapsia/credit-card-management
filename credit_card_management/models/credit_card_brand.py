@@ -37,6 +37,18 @@ class CreditCardBrand(models.Model):
     statement_in_process_count = fields.Integer(compute="_compute_dashboard", string="Statements in process")
     review_count = fields.Integer(compute="_compute_dashboard", string="Transactions to review")
     last_statement_id = fields.Many2one("credit.card.statement", compute="_compute_dashboard", string="Last statement")
+    last_currency_id = fields.Many2one(related="last_statement_id.currency_id", string="Last statement currency")
+    last_foreign_currency_id = fields.Many2one(
+        related="last_statement_id.foreign_currency_id", string="Last statement foreign currency",
+    )
+    last_amount_to_pay = fields.Monetary(
+        related="last_statement_id.amount_to_pay", string="Total to pay of the last statement",
+        currency_field="last_currency_id",
+    )
+    last_amount_to_pay_foreign = fields.Monetary(
+        related="last_statement_id.amount_to_pay_foreign",
+        string="Total to pay of the last statement (foreign currency)", currency_field="last_foreign_currency_id",
+    )
     color = fields.Integer()
 
     _bank_brand_uniq = models.Constraint(
@@ -53,7 +65,7 @@ class CreditCardBrand(models.Model):
     def _compute_dashboard(self):
         Statement = self.env["credit.card.statement"]
         for brand in self:
-            statements = Statement.search([("brand_id", "=", brand.id)], order="closing_date desc, id desc")
+            statements = Statement.search([("brand_id", "=", brand.id)], order="closing_date desc nulls last, id desc")
             brand.card_count = len(brand.card_ids)
             brand.statement_draft_count = len(statements.filtered(lambda s: s.state == "draft"))
             brand.statement_in_process_count = len(statements.filtered(lambda s: s.state == "in_process"))

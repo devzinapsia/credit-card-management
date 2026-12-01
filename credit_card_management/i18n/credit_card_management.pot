@@ -3757,6 +3757,7 @@ msgstr ""
 
 #. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__amount_reported
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__amount_to_pay
 msgid "Total to pay"
 msgstr ""
 
@@ -4427,4 +4428,56 @@ msgstr ""
 #. odoo-python
 #: code:addons/credit_card_management/models/credit_card_transaction.py:0
 msgid "Payments of the previous statement removed from the transactions (kept in the totals): %s."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_statement__amount_to_pay
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_brand__last_amount_to_pay
+msgid "Total to pay in the company currency, as printed in the statement."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__foreign_currency_id
+msgid "Foreign currency"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__amount_to_pay_foreign
+msgid "Total to pay (foreign currency)"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_statement__amount_to_pay_foreign
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_brand__last_amount_to_pay_foreign
+msgid "Total to pay in foreign currency (usually US dollars), as printed in the statement."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_statement__transaction_count
+msgid "Transactions of the cards, whether their holder is known or not. Bank charges (fees, taxes, interest) and payments are not counted."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__last_currency_id
+msgid "Last statement currency"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__last_foreign_currency_id
+msgid "Last statement foreign currency"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__last_amount_to_pay
+msgid "Total to pay of the last statement"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__last_amount_to_pay_foreign
+msgid "Total to pay of the last statement (foreign currency)"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_brand_view_kanban
+msgid "<span>Total to pay:</span>"
 msgstr ""

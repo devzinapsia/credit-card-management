@@ -97,11 +97,27 @@ class CreditCardStatement(models.Model):
     total_ids = fields.One2many("credit.card.statement.total", "statement_id", string="Totals")
     card_total_ids = fields.One2many("credit.card.statement.card.total", "statement_id", string="Subtotals per card")
     ai_log_ids = fields.One2many("credit.card.ai.log", "statement_id", string="AI readings")
-    transaction_count = fields.Integer(compute="_compute_counts", string="Number of transactions")
+    transaction_count = fields.Integer(
+        compute="_compute_counts", string="Number of transactions",
+        help="Transactions of the cards, whether their holder is known or not. Bank charges (fees, taxes, "
+             "interest) and payments are not counted.",
+    )
     review_count = fields.Integer(compute="_compute_counts", string="To review")
     unidentified_count = fields.Integer(compute="_compute_counts", string="Without card")
     ai_log_count = fields.Integer(compute="_compute_counts", string="Number of AI readings")
     totals_balanced = fields.Boolean(compute="_compute_totals_balanced", string="Totals balanced")
+    amount_to_pay = fields.Monetary(
+        compute="_compute_amount_to_pay", store=True, string="Total to pay",
+        help="Total to pay in the company currency, as printed in the statement.",
+    )
+    foreign_currency_id = fields.Many2one(
+        "res.currency", compute="_compute_amount_to_pay", store=True, string="Foreign currency",
+    )
+    amount_to_pay_foreign = fields.Monetary(
+        compute="_compute_amount_to_pay", store=True, string="Total to pay (foreign currency)",
+        currency_field="foreign_currency_id",
+        help="Total to pay in foreign currency (usually US dollars), as printed in the statement.",
+    )
     done_by_id = fields.Many2one("res.users", string="Closed by", readonly=True, copy=False)
     done_date = fields.Datetime(string="Closed on", readonly=True, copy=False)
 
@@ -189,11 +205,30 @@ class CreditCardStatement(models.Model):
                 statement.sudo().with_context(credit_card_allow_done_write=True).write({"name": name})
         return statements
 
-    @api.depends("transaction_ids.needs_review", "transaction_ids.card_account_id", "ai_log_ids")
+    @api.depends("total_ids.amount_reported", "total_ids.currency_id", "company_id")
+    def _compute_amount_to_pay(self):
+        """Total to pay printed in the statement, local and foreign (D-T41)."""
+        usd = self.env.ref("base.USD", raise_if_not_found=False)
+        for statement in self:
+            local = statement.company_id.currency_id
+            totals = statement.total_ids
+            statement.amount_to_pay = sum(totals.filtered(lambda t: t.currency_id == local).mapped("amount_reported"))
+            foreign = totals.currency_id - local
+            # Argentine statements have one foreign column (dollars).
+            currency = foreign & usd if usd and usd in foreign else foreign[:1]
+            statement.foreign_currency_id = currency or usd
+            statement.amount_to_pay_foreign = sum(
+                totals.filtered(lambda t: t.currency_id == currency).mapped("amount_reported")
+            ) if currency else 0.0
+
+    @api.depends(
+        "transaction_ids.needs_review", "transaction_ids.card_account_id", "transaction_ids.line_type",
+        "transaction_ids.extracted_card_digits", "ai_log_ids",
+    )
     def _compute_counts(self):
         for statement in self:
             lines = statement.transaction_ids
-            statement.transaction_count = len(lines)
+            statement.transaction_count = len(lines.filtered(lambda t: t._is_card_transaction()))
             statement.review_count = len(lines.filtered("needs_review"))
             statement.unidentified_count = len(
                 lines.filtered(lambda t: t.in_last_reading and not t.card_account_id and t._needs_card())
@@ -904,6 +939,12 @@ class CreditCardStatement(models.Model):
             context=context,
             name=_("Transactions of %s", self.name),
         )
+        return action
+
+    def action_open_card_transactions(self):
+        """Transactions button: only the card transactions (D-T41)."""
+        action = self.action_open_transactions()
+        action["domain"] = action["domain"] + self.env["credit.card.transaction"]._card_transaction_domain()
         return action
 
     def action_open_review(self):

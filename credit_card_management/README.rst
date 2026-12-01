@@ -23,7 +23,12 @@ Manages the corporate credit card statements of the company.
   statement are not transactions: they are kept in the totals only, for
   the check of the total to pay.
 * Transactions grid grouped by physical card, with the voucher, payment and
-  authorization indicators and the filters of the functional scope.
+  authorization indicators and the filters of the functional scope. The
+  "Transactions" button of a statement counts and opens only the card
+  transactions (holder known or not), without bank charges or payments.
+* Total to pay in local and foreign currency (as printed in the PDF) in
+  the statements list and, for the last statement of each brand, in the
+  dashboard.
 * Reading a statement again never duplicates lines and keeps the manual
   decisions.
 * Replaced cards (loss, theft or renewal): when a statement shows new digits

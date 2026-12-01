@@ -15,6 +15,10 @@
                 <field name="due_date"/>
                 <field name="transaction_count" optional="show"/>
                 <field name="review_count" optional="show"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="foreign_currency_id" column_invisible="True"/>
+                <field name="amount_to_pay" sum="Total" optional="show"/>
+                <field name="amount_to_pay_foreign" sum="Total" optional="show"/>
                 <field name="reading_status" widget="badge" optional="show"
                        decoration-success="reading_status == 'done'" decoration-warning="reading_status == 'needs_review'"
                        decoration-danger="reading_status == 'error'" decoration-info="reading_status in ('queued', 'processing')"/>
@@ -72,7 +76,7 @@
                 </div>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
-                        <button name="action_open_transactions" type="object" class="oe_stat_button" icon="fa-list">
+                        <button name="action_open_card_transactions" type="object" class="oe_stat_button" icon="fa-list">
                             <field name="transaction_count" widget="statinfo" string="Transactions"/>
                         </button>
                         <button name="action_open_review" type="object" class="oe_stat_button" icon="fa-exclamation-triangle"

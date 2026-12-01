@@ -64,6 +64,8 @@
                 <field name="statement_in_process_count"/>
                 <field name="review_count"/>
                 <field name="card_count"/>
+                <field name="last_currency_id"/>
+                <field name="last_foreign_currency_id"/>
                 <templates>
                     <t t-name="card">
                         <div class="d-flex align-items-baseline mb-2">
@@ -90,6 +92,11 @@
                         </div>
                         <div class="text-muted mt-2" invisible="not last_statement_id">
                             Last: <field name="last_statement_id"/>
+                        </div>
+                        <div class="d-flex gap-3 mt-1" invisible="not last_statement_id">
+                            <span>Total to pay:</span>
+                            <field name="last_amount_to_pay" widget="monetary" class="fw-bold"/>
+                            <field name="last_amount_to_pay_foreign" widget="monetary" class="fw-bold"/>
                         </div>
                     </t>
                 </templates>
