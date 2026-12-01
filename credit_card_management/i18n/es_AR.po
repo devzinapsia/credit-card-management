@@ -2068,6 +2068,7 @@ msgid "Manual"
 msgstr "Manual"
 
 #. module: credit_card_management
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
 #: code:addons/credit_card_management/models/credit_card_closing.py:0
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_close_wizard_view_form

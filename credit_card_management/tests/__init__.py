@@ -8,3 +8,4 @@ from . import test_closing
 from . import test_special_cases
 from . import test_statement_wizard
 from . import test_security_attacks
+from . import test_i18n
