@@ -660,6 +660,57 @@ class CreditCardStatement(models.Model):
                 errors.append(error.args[0])
         return errors
 
+    def action_reopen(self):
+        """Back from Done to In process (D-T48).
+
+        The closing documents and the statement payments are reset to draft
+        and deleted, so the statement can be corrected and closed again.
+        Only credit card administrators; the accounting operations run with
+        the user's own accounting rights (no sudo), and nothing is done when
+        a document or payment is inside a locked period (fiscal lock dates):
+        then accounting reverses them instead.
+        """
+        self._check_user_rights()
+        if not self.env.user.has_group("credit_card_management.group_credit_card_manager"):
+            raise AccessError(_("Only credit card administrators can reopen a done statement."))
+        for statement in self:
+            if statement.state != "done":
+                raise UserError(_("Only done statements can go back to in process."))
+            payments = statement.statement_payment_ids
+            moves = statement.closing_move_ids | payments.move_id
+            locked = []
+            for move in moves.filtered(lambda m: m.state == "posted"):
+                journal = move.journal_id
+                violations = move.company_id._get_lock_date_violations(
+                    move.date, fiscalyear=True, sale=journal.type == "sale", purchase=journal.type == "purchase",
+                    tax=False, hard=True,
+                )
+                if violations:
+                    locked.append("%s (%s)" % (move.name or move.ref, move.date.strftime("%d/%m/%Y")))
+            if locked:
+                raise UserError(_(
+                    "The statement %(name)s cannot go back to in process: these documents are in a locked period "
+                    "(fiscal lock date): %(moves)s. Accounting must reverse them instead.",
+                    name=statement.name, moves=", ".join(locked),
+                ))
+            names = [m.name if m.name and m.name != "/" else m.ref for m in statement.closing_move_ids]
+            names += payments.mapped("name")
+            posted_payments = payments.filtered(lambda p: p.state != "draft")
+            if posted_payments:
+                posted_payments.action_draft()
+            payments.unlink()
+            documents = statement.closing_move_ids
+            documents.filtered(lambda m: m.state in ("posted", "cancel")).button_draft()
+            documents.unlink()
+            statement.sudo().with_context(credit_card_allow_done_write=True).write({
+                "state": "in_process", "done_by_id": False, "done_date": False,
+            })
+            statement.message_post(body=_(
+                "Statement back to in process by %(user)s. Closing documents and payments reset to draft and "
+                "deleted: %(docs)s.", user=self.env.user.name, docs=", ".join(n for n in names if n) or "-",
+            ))
+        return True
+
     def _needs_payment_choice(self):
         """The statement has a foreign currency part to pay (D-T43)."""
         self.ensure_one()

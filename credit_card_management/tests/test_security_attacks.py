@@ -25,6 +25,7 @@ STATEMENT_ACTIONS = [
     "action_back_to_draft", "action_done", "action_reprocess", "action_send_voucher_requests",
     "action_generate_payments", "action_authorize_pending", "action_create_employee_debts",
     "action_create_closing_documents", "action_register_statement_payment", "action_mark_done",
+    "action_reopen",
 ]
 TRANSACTION_ACTIONS = [
     "action_authorize", "action_reset_authorization", "action_mark_reviewed", "action_create_employee_debt",

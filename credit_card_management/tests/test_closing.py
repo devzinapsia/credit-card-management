@@ -474,6 +474,38 @@ class TestClosing(CreditCardCommon):
         other.invalidate_recordset(["show_create_closing_documents"])
         self.assertTrue(other.show_create_closing_documents)
 
+    def test_back_to_in_process_deletes_documents_and_payments(self):
+        """D-T48: a done statement goes back to in process; its closing
+        documents and payments are reset to draft and deleted."""
+        statement = self._done_statement()
+        statement.closing_move_ids.action_post()
+        statement.action_register_statement_payment()
+        moves = statement.closing_move_ids
+        payments = statement.statement_payment_ids
+        self.assertEqual((len(moves), len(payments)), (3, 2))
+        with self.assertRaises(AccessError):
+            statement.with_user(self.cc_user).action_reopen()
+        statement.action_reopen()
+        self.assertEqual(statement.state, "in_process")
+        self.assertFalse(statement.done_date)
+        self.assertFalse(moves.exists())
+        self.assertFalse(payments.exists())
+        self.assertTrue(statement.message_ids.filtered(lambda m: "back to in process" in (m.body or "")))
+        # It can be corrected and done again: the documents are created again.
+        statement.action_done()
+        self.assertEqual(len(statement.closing_move_ids), 3)
+
+    def test_back_to_in_process_refused_in_a_locked_period(self):
+        statement = self._done_statement()
+        statement.closing_move_ids.action_post()
+        self.company.sudo().fiscalyear_lock_date = statement.closing_date
+        with self.assertRaises(UserError) as error:
+            statement.action_reopen()
+        self.assertIn("locked period", str(error.exception))
+        self.assertEqual(statement.state, "done")
+        self.assertEqual(len(statement.closing_move_ids.exists()), 3)
+        self.assertTrue(all(m.state == "posted" for m in statement.closing_move_ids))
+
     def test_no_documents_when_bank_does_not_create_them(self):
         self.bank.create_closing_documents = False
         statement = self._done_statement()

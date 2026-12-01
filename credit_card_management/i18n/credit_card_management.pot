@@ -4785,3 +4785,37 @@ msgstr ""
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__show_create_closing_documents
 msgid "Can create closing documents"
 msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
+msgid "Back to in process"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_closing.py:0
+msgid "Only credit card administrators can reopen a done statement."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_closing.py:0
+msgid "Only done statements can go back to in process."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_closing.py:0
+msgid "Statement back to in process by %(user)s. Closing documents and payments reset to draft and deleted: %(docs)s."
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
+msgid "The closing documents and the statement payments will be reset to draft and deleted. Continue?"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_closing.py:0
+msgid "The statement %(name)s cannot go back to in process: these documents are in a locked period (fiscal lock date): %(moves)s. Accounting must reverse them instead."
+msgstr ""

@@ -87,7 +87,10 @@ Manages the corporate credit card statements of the company.
   the dollars are paid: dollars in dollars (two payments, and the charges
   the bank does not apply in that case are left out) or paid in pesos
   (two debits from the peso journal).
-* Statement states: Draft, In process and Done. A done statement is read only.
+* Statement states: Draft, In process and Done. A done statement is read only;
+  a credit card administrator can take it back to in process, which resets
+  to draft and deletes its closing documents and payments, unless one of
+  them is in a locked period.
 
 **Privacy notice:** to read a statement, its PDF is sent to the third-party
 AI service selected in the settings (Anthropic, Google or OpenAI), under the
