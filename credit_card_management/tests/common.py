@@ -14,6 +14,7 @@ from ..services.ai import ReadResult
 # Synthetic statement: fake holders, fake digits, amounts that balance.
 # ARS: 1000 - 1000 + 500 + 300 + 100 + 21 = 921
 # USD: 5 - 5 + 1.99 + 1.99 = 3.98
+# The payments ("SU PAGO") go to the totals, not to the lines (D-T40).
 PAYLOAD = {
     "statement": {
         "bank_name": "Banco Test",

@@ -125,11 +125,18 @@ Rules:
   AUTOMATICO", "DEB AUT" or "SEGURO"), other.
 - For tax lines that print a base amount and the tax amount, use the tax
   amount (the one included in the total to pay) and put the base in notes.
-- Do not emit the previous balance as a transaction: put it in
-  statement.totals.previous_balance per currency. Do emit the payments of
-  the previous statement as line_type "payment".
+- Statements start with the account summary of the previous statement:
+  "SALDO ANTERIOR", "SU PAGO", "SU PAGO EN PESOS / EN USD", "PAGO",
+  "Sus pagos y ajustes realizados". These are not transactions of this
+  statement. Never emit the previous balance as a transaction: put it in
+  statement.totals.previous_balance per currency. Emit each payment or
+  adjustment of the previous statement ONCE, as line_type "payment", even
+  when the statement prints it twice (in the summary and again under
+  "Sus pagos y ajustes realizados"). Credits and refunds of purchases of
+  this period are not payments: use line_type "refund".
 - statement.totals: one entry per currency with the previous balance and
-  the total to pay ("TOTAL A PAGAR" / "SALDO ACTUAL").
+  the total to pay of THIS statement ("TOTAL A PAGAR" / the final
+  "SALDO ACTUAL", not the balance of the previous statement).
 - cards: one entry per card with the subtotal per currency the statement
   prints for it ("Total Consumos de ...").
 - confidence: 0 to 1, how sure you are of the line. Use notes for anything

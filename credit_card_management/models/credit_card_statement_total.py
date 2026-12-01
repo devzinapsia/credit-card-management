@@ -12,13 +12,18 @@ class CreditCardStatementTotal(models.Model):
     company_id = fields.Many2one(related="statement_id.company_id", store=True)
     currency_id = fields.Many2one("res.currency", required=True)
     previous_balance = fields.Monetary(string="Previous balance", readonly=True)
+    payments = fields.Monetary(
+        string="Payments and adjustments", readonly=True,
+        help="Payments and adjustments of the previous statement read in the PDF. They are not transactions "
+             "of this statement: they only take part in the check of the total.",
+    )
     amount_reported = fields.Monetary(string="Total to pay", readonly=True)
-    amount_extracted = fields.Monetary(string="Previous balance + lines", compute="_compute_difference")
+    amount_extracted = fields.Monetary(string="Previous balance + payments + lines", compute="_compute_difference")
     difference = fields.Monetary(compute="_compute_difference")
     is_balanced = fields.Boolean(string="Balanced", compute="_compute_difference")
 
     @api.depends(
-        "previous_balance", "amount_reported",
+        "previous_balance", "payments", "amount_reported",
         "statement_id.transaction_ids.amount", "statement_id.transaction_ids.in_last_reading",
         "statement_id.bank_id.amount_tolerance",
     )
@@ -27,7 +32,7 @@ class CreditCardStatementTotal(models.Model):
             lines = total.statement_id.transaction_ids.filtered(
                 lambda t: t.in_last_reading and t.currency_id == total.currency_id
             )
-            total.amount_extracted = total.previous_balance + sum(lines.mapped("amount"))
+            total.amount_extracted = total.previous_balance + total.payments + sum(lines.mapped("amount"))
             total.difference = total.amount_reported - total.amount_extracted
             tolerance = total.statement_id.bank_id.amount_tolerance or 0.0
             total.is_balanced = abs(total.difference) <= tolerance + 1e-9

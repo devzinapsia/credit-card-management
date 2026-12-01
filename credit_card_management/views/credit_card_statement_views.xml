@@ -146,6 +146,7 @@
                                     <list decoration-danger="not is_balanced">
                                         <field name="currency_id"/>
                                         <field name="previous_balance"/>
+                                        <field name="payments"/>
                                         <field name="amount_reported"/>
                                         <field name="amount_extracted"/>
                                         <field name="difference"/>

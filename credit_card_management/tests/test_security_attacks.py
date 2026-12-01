@@ -94,6 +94,17 @@ class TestSecurityAttacks(CreditCardCommon):
             self._assert_refused(self.statement.with_user(user), "message_update", {"email_from": "x@example.com"})
         self.assertFalse(self.statement.sudo().activity_ids)
 
+    def test_payment_cleanup_context_cannot_hide_a_deletion(self):
+        """The cleanup wording of D-T40 is for trusted code only: through RPC
+        the context neither skips the role check nor hides the user."""
+        lines = self.statement.transaction_ids.sorted("id")
+        lines[0].with_user(self.cc_user).with_context(credit_card_payment_cleanup=True).unlink()
+        self.assertTrue(self.statement.message_ids.filtered(lambda m: "Transactions deleted by" in (m.body or "")))
+        self.assertFalse(self.statement.message_ids.filtered(lambda m: "Payments of the previous" in (m.body or "")))
+        self.statement.action_start_process()
+        self._assert_refused(lines[1].with_user(self.cc_user).with_context(credit_card_payment_cleanup=True), "unlink")
+        self.assertTrue(lines[1].exists())
+
     def test_transaction_methods_refused_without_rights(self):
         for user in (self.plain_user, self.boss_user):
             for method in TRANSACTION_ACTIONS:

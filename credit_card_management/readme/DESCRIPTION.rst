@@ -15,6 +15,9 @@ Manages the corporate credit card statements of the company.
   currency and the subtotals per card are checked, and every doubtful line
   is flagged for review. Every reading is logged (provider, model, date,
   result, errors) and the raw answer is kept with card numbers masked.
+  The previous balance and the payments and adjustments of the previous
+  statement are not transactions: they are kept in the totals only, for
+  the check of the total to pay.
 * Transactions grid grouped by physical card, with the voucher, payment and
   authorization indicators and the filters of the functional scope.
 * Reading a statement again never duplicates lines and keeps the manual

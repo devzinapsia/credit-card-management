@@ -2795,7 +2795,7 @@ msgstr ""
 
 #. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__amount_extracted
-msgid "Previous balance + lines"
+msgid "Previous balance + payments + lines"
 msgstr ""
 
 #. module: credit_card_management
@@ -4411,4 +4411,20 @@ msgstr ""
 msgid ""
 "User who sent the last voucher request: an email answering it creates an "
 "activity for this user."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__payments
+msgid "Payments and adjustments"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_statement_total__payments
+msgid "Payments and adjustments of the previous statement read in the PDF. They are not transactions of this statement: they only take part in the check of the total."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_transaction.py:0
+msgid "Payments of the previous statement removed from the transactions (kept in the totals): %s."
 msgstr ""

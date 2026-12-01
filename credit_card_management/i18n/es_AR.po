@@ -2800,8 +2800,8 @@ msgstr "Saldo anterior"
 
 #. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__amount_extracted
-msgid "Previous balance + lines"
-msgstr "Saldo anterior + líneas"
+msgid "Previous balance + payments + lines"
+msgstr "Saldo anterior + pagos + líneas"
 
 #. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_card_replace_wizard__previous_card_id
@@ -4458,3 +4458,19 @@ msgid ""
 msgstr ""
 "Usuario que envió el último pedido de comprobantes: un correo que lo "
 "responde le crea una actividad."
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__payments
+msgid "Payments and adjustments"
+msgstr "Pagos y ajustes"
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_statement_total__payments
+msgid "Payments and adjustments of the previous statement read in the PDF. They are not transactions of this statement: they only take part in the check of the total."
+msgstr "Pagos y ajustes del resumen anterior leídos en el PDF. No son consumos de este resumen: solo intervienen en el control del total."
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_transaction.py:0
+msgid "Payments of the previous statement removed from the transactions (kept in the totals): %s."
+msgstr "Pagos del resumen anterior quitados de los consumos (quedan en los totales): %s."

@@ -633,7 +633,18 @@ class CreditCardStatement(models.Model):
                 read=header["due_date"], entered=self.due_date,
             ))
 
-        lines = data["transactions"]
+        # Payments and adjustments of the previous statement are not
+        # transactions of this one (D-T40): only their sum is kept, for the
+        # check of the total. Filtered here, whatever the AI was told.
+        payments = Counter()
+        lines = []
+        for line in data["transactions"]:
+            if line["line_type"] == "payment":
+                currency = self._get_currency(line["currency"], currencies)
+                if currency:
+                    payments[currency.id] += line["amount"]
+                continue
+            lines.append(line)
         keys = self._compute_line_keys(lines)
         existing = {line.key: line for line in self.transaction_ids}
         created = updated = 0
@@ -722,6 +733,12 @@ class CreditCardStatement(models.Model):
             self.env["credit.card.transaction"].with_context(credit_card_from_reading=True).create(new_vals)
             created = len(new_vals)
         missing = self.env["credit.card.transaction"].concat(*existing.values())
+        # Payment lines of an earlier reading are not transactions anymore
+        # (D-T40): remove them instead of asking for a review.
+        old_payments = missing.filtered(lambda line: line.line_type == "payment")
+        if old_payments:
+            old_payments.sudo().with_context(credit_card_payment_cleanup=True).unlink()
+            missing -= old_payments
         for record in missing.filtered("in_last_reading"):
             record.with_context(credit_card_from_reading=True).write({
                 "in_last_reading": False,
@@ -729,7 +746,7 @@ class CreditCardStatement(models.Model):
                 "ai_review_reason": _("This line is not in the last reading of the PDF."),
             })
 
-        self._store_totals(data, currencies)
+        self._store_totals(data, currencies, payments)
         unbalanced = [
             "%s %s %.2f" % (_("statement"), total.currency_id.name, total.difference)
             for total in self.total_ids.filtered(lambda t: not t.is_balanced)
@@ -751,8 +768,29 @@ class CreditCardStatement(models.Model):
             "message": "\n".join(str(m) for m in messages),
         }
 
-    def _store_totals(self, data, currencies):
+    def _move_payment_lines_to_totals(self):
+        """Turn the payment lines of earlier readings into totals (D-T40).
+
+        Used by the migration: their amount is added to the total of their
+        currency and the lines are removed, as a new reading would do.
+        """
+        for statement in self:
+            payments = statement.transaction_ids.filtered(lambda line: line.line_type == "payment")
+            if not payments:
+                continue
+            for total in statement.total_ids:
+                amount = sum(payments.filtered(
+                    lambda line: line.in_last_reading and line.currency_id == total.currency_id
+                ).mapped("amount"))
+                if amount:
+                    total.sudo().payments += amount
+            payments.sudo().with_context(credit_card_payment_cleanup=True).unlink()
+
+    def _store_totals(self, data, currencies, payments=None):
         """Replace the totals printed on the statement (pure AI data).
+
+        ``payments`` maps a currency id to the payments and adjustments of
+        the previous statement read in the PDF (not stored as lines).
 
         Users only read them: the lines are checked against these figures,
         so they are written by the reading alone (as superuser).
@@ -768,6 +806,7 @@ class CreditCardStatement(models.Model):
                     "statement_id": self.id,
                     "currency_id": currency.id,
                     "previous_balance": total["previous_balance"] or 0.0,
+                    "payments": (payments or {}).get(currency.id, 0.0),
                     "amount_reported": total["total_to_pay"],
                 })
         card_vals = []

@@ -219,7 +219,9 @@ class CreditCardTransaction(models.Model):
         """
         if self.filtered(lambda line: line.statement_state == "done"):
             raise UserError(_("A done statement is read only: its transactions cannot be deleted."))
-        if self.filtered(lambda line: line.statement_state != "draft") and not self.env.user.has_group(
+        # Trusted code (sudo) may clean lines of a statement in process: the
+        # payment lines moved to the totals (D-T40).
+        if not self.env.su and self.filtered(lambda line: line.statement_state != "draft") and not self.env.user.has_group(
             "credit_card_management.group_credit_card_manager"
         ):
             raise AccessError(_("Only credit card administrators can delete transactions of a statement in process."))
@@ -236,12 +238,20 @@ class CreditCardTransaction(models.Model):
                 ))
         for statement in self.statement_id:
             lines = self.filtered(lambda l: l.statement_id == statement)
-            statement.message_post(body=_(
-                "Transactions deleted by %(user)s: %(lines)s.", user=self.env.user.name,
-                lines="; ".join("%s %s %s %s" % (
-                    l.date and l.date.strftime("%d/%m/%Y") or "", l.description or "", l.amount, l.currency_id.name or "",
-                ) for l in lines),
-            ))
+            summary = "; ".join("%s %s %s %s" % (
+                l.date and l.date.strftime("%d/%m/%Y") or "", l.description or "", l.amount, l.currency_id.name or "",
+            ) for l in lines)
+            # Only trusted code removing payment lines gets this wording: a
+            # user deletion always names the user.
+            if self.env.su and self.env.context.get("credit_card_payment_cleanup") \
+                    and set(lines.mapped("line_type")) == {"payment"}:
+                body = _(
+                    "Payments of the previous statement removed from the transactions (kept in the totals): %s.",
+                    summary,
+                )
+            else:
+                body = _("Transactions deleted by %(user)s: %(lines)s.", user=self.env.user.name, lines=summary)
+            statement.message_post(body=body)
         return super().unlink()
 
     # ------------------------------------------------------------------

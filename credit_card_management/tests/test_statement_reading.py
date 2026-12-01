@@ -62,7 +62,7 @@ class TestStatementReading(CreditCardCommon):
         self.assertEqual(reader.calls, 1)
         self.assertEqual(statement.reading_status, "done", statement.reading_message)
         lines = statement.transaction_ids
-        self.assertEqual(len(lines), 8)
+        self.assertEqual(len(lines), 6)  # the two payments go to the totals (D-T40)
         self.assertEqual(set(lines.mapped("currency_id.name")), {"ARS", "USD"})
         self.assertEqual(len(lines.filtered(lambda t: t.card_account_id == self.card_john)), 3)
         self.assertEqual(len(lines.filtered(lambda t: t.card_account_id == self.card_jane)), 1)
@@ -84,12 +84,12 @@ class TestStatementReading(CreditCardCommon):
             [("statement_id", "=", statement.id)], ["card_account_id"], ["__count"],
         )
         self.assertEqual({card: count for card, count in groups},
-                         {self.card_jane: 1, self.card_john: 3, self.env["credit.card.account"]: 4})
+                         {self.card_jane: 1, self.card_john: 3, self.env["credit.card.account"]: 2})
         log = statement.ai_log_ids
         self.assertEqual(len(log), 1)
         self.assertEqual(log.status, "success")
-        self.assertEqual(log.transaction_count, 8)
-        self.assertEqual(log.created_count, 8)
+        self.assertEqual(log.transaction_count, 6)
+        self.assertEqual(log.created_count, 6)
         self.assertEqual(log.page_count, 1)
         self.assertTrue(log.response_attachment_id)
 
@@ -177,7 +177,7 @@ class TestStatementReading(CreditCardCommon):
         self.assertEqual(statement.reading_status, "error")
         self._read(statement)
         self.assertEqual(statement.reading_status, "done")
-        self.assertEqual(len(statement.transaction_ids), 8)
+        self.assertEqual(len(statement.transaction_ids), 6)
         self.assertEqual(len(statement.ai_log_ids), 2)
 
     def test_uat_04_start_process_without_mail(self):
@@ -197,7 +197,7 @@ class TestStatementReading(CreditCardCommon):
     def test_uat_15_reread_same_pdf_no_duplicates_keeps_manual(self):
         statement = self._create_statement()
         self._read(statement)
-        payment = statement.transaction_ids.filtered(lambda t: t.description == "SU PAGO EN PESOS")
+        payment = statement.transaction_ids.filtered(lambda t: t.description == "COMISION MANT DE CTA")
         jane_line = statement.transaction_ids.filtered(lambda t: t.card_account_id == self.card_jane)
         # Manual decisions
         payment.write({"card_account_id": self.card_john.id, "review_reason": "Checked by treasury"})
@@ -225,7 +225,7 @@ class TestStatementReading(CreditCardCommon):
         payload["transactions"].append(dict(removed, description="NEW LINE", amount=7.0))
         self._read(statement, payload)
         lines = statement.transaction_ids
-        self.assertEqual(len(lines), 9)
+        self.assertEqual(len(lines), 7)
         missing = lines.filtered(lambda t: not t.in_last_reading)
         self.assertEqual(missing.description, "COMISION MANT DE CTA")
         self.assertTrue(missing.needs_review)
@@ -245,7 +245,7 @@ class TestStatementReading(CreditCardCommon):
         # New reading with a line inserted on top: every sequence shifts.
         payload["transactions"].insert(0, dict(payload["transactions"][6], description="NEW FEE", amount=3.0))
         self._read(statement, payload)
-        self.assertEqual(line.sequence, 4)
+        self.assertEqual(line.sequence, 2)  # payments are not lines (D-T40)
         self.assertFalse(line.needs_review, "a manual review survives a shifted reading")
         self.assertEqual(line.review_reason, "Jane's new card, voucher requested")
         self.assertEqual(line.card_account_id, self.card_jane)
@@ -373,7 +373,7 @@ class TestStatementReading(CreditCardCommon):
         self.assertEqual(statement.reading_status, "done")
         self.assertEqual(statement.ai_log_ids.user_id, self.cc_user)
         lines = self.env["credit.card.transaction"].with_user(self.cc_user).search([("statement_id", "=", statement.id)])
-        self.assertEqual(len(lines), 8)
+        self.assertEqual(len(lines), 6)
         raw = json.loads(lines[0].raw_item)
         self.assertIn("amount", raw)
 
@@ -422,3 +422,50 @@ class TestTransactionGrid(CreditCardCommon):
         statement.action_done()
         with self.assertRaises(UserError):
             lines[3].with_user(self.cc_manager).unlink()
+
+
+class TestPreviousStatementPayments(CreditCardCommon):
+    """Payments and adjustments of the previous statement are not lines (D-T40)."""
+
+    def _old_payment_line(self, statement, amount=-1000.0):
+        return self.env["credit.card.transaction"].sudo().create({
+            "statement_id": statement.id, "key": "old-payment", "sequence": 99, "date": "2026-09-21",
+            "description": "SU PAGO EN PESOS", "line_type": "payment", "amount": amount,
+            "currency_id": self.ars.id, "in_last_reading": True,
+        })
+
+    def test_payments_are_kept_in_the_totals_not_in_the_grid(self):
+        statement = self._create_statement()
+        self._read(statement)
+        self.assertFalse(statement.transaction_ids.filtered(lambda t: t.line_type == "payment"))
+        self.assertNotIn("SU PAGO EN PESOS", statement.transaction_ids.mapped("description"))
+        totals = {total.currency_id.name: total for total in statement.total_ids}
+        self.assertEqual((totals["ARS"].previous_balance, totals["ARS"].payments), (1000.0, -1000.0))
+        self.assertEqual(totals["USD"].payments, -5.0)
+        self.assertTrue(statement.totals_balanced)
+        self.assertEqual(statement.ai_log_ids.transaction_count, 6)
+
+    def test_reread_removes_payment_lines_of_an_earlier_reading(self):
+        statement = self._create_statement()
+        self._read(statement)
+        old = self._old_payment_line(statement)
+        self._read(statement)
+        self.assertFalse(old.exists())
+        self.assertFalse(statement.transaction_ids.filtered(lambda t: not t.in_last_reading))
+        self.assertTrue(statement.totals_balanced)
+        self.assertTrue(statement.message_ids.filtered(
+            lambda m: "Payments of the previous statement removed" in (m.body or "")
+        ))
+
+    def test_migration_moves_payment_lines_to_the_totals(self):
+        statement = self._create_statement()
+        self._read(statement)
+        statement.action_start_process()
+        ars_total = statement.total_ids.filtered(lambda t: t.currency_id == self.ars)
+        ars_total.sudo().payments = 0.0
+        old = self._old_payment_line(statement)
+        self.assertTrue(ars_total.is_balanced)
+        statement._move_payment_lines_to_totals()
+        self.assertFalse(old.exists())
+        self.assertEqual(ars_total.payments, -1000.0)
+        self.assertTrue(statement.totals_balanced)
