@@ -29,6 +29,10 @@ Manages the corporate credit card statements of the company.
   are suggested for review, and manual choices are never changed by a new
   search. A voucher documents one transaction only, of any statement; the
   installments of one purchase share it.
+* Transactions grid: the statement is the first column, and each line shows
+  its amount in the company currency (last rate up to the closing date).
+  Lines read by mistake can be deleted (administrators, while the statement
+  is in process), recorded in the statement chatter.
 * Payment control: a voucher paid with the card journal is marked as
   correct; a voucher paid with another journal is reported, and the payment
   is never modified. Missing payments can be generated with the card journal

@@ -1033,17 +1033,12 @@ msgid "Control results"
 msgstr "Resultado del control"
 
 #. module: credit_card_management
-#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__converted_amount
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__amount_company_currency
 msgid "Converted amount"
 msgstr "Importe convertido"
 
 #. module: credit_card_management
-#: model:ir.model.fields,help:credit_card_management.field_credit_card_transaction__converted_amount
-msgid "Converted amount informed by the bank, if any."
-msgstr "Importe convertido informado por el banco, si existe."
-
-#. module: credit_card_management
-#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__converted_currency_id
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_list
 msgid "Converted currency"
 msgstr "Moneda convertida"
 
@@ -3864,12 +3859,6 @@ msgstr "Los consumos solo se crean con la lectura del PDF."
 
 #. module: credit_card_management
 #. odoo-python
-#: code:addons/credit_card_management/models/credit_card_transaction.py:0
-msgid "Transactions can only be deleted while the statement is in draft."
-msgstr "Los consumos solo se pueden eliminar mientras el resumen está en borrador."
-
-#. module: credit_card_management
-#. odoo-python
 #: code:addons/credit_card_management/models/credit_card_statement.py:0
 msgid "Transactions of %s"
 msgstr "Consumos de %s"
@@ -4381,3 +4370,62 @@ msgstr "saldo del comprobante distinto del importe del consumo"
 #: code:addons/credit_card_management/models/credit_card_voucher.py:0
 msgid "card without journal"
 msgstr "tarjeta sin diario"
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__converted_amount
+msgid "Converted amount (bank)"
+msgstr "Importe convertido (banco)"
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__converted_currency_id
+msgid "Converted currency (bank)"
+msgstr "Moneda convertida (banco)"
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_transaction__converted_amount
+msgid "Converted amount printed by the bank in the statement, if any."
+msgstr "Importe convertido que imprime el banco en el resumen, si lo hay."
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_transaction__amount_company_currency
+msgid ""
+"Amount in the company currency, with the last rate up to the closing date of"
+" the statement (the transaction date while the statement has no closing "
+"date)."
+msgstr ""
+"Importe en la moneda de la empresa, con la última cotización hasta la fecha "
+"de cierre del resumen (la fecha del consumo mientras el resumen no tiene "
+"fecha de cierre)."
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_transaction.py:0
+msgid "A done statement is read only: its transactions cannot be deleted."
+msgstr ""
+"Un resumen terminado es de solo lectura: sus consumos no se pueden eliminar."
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_transaction.py:0
+msgid ""
+"Only credit card administrators can delete transactions of a statement in "
+"process."
+msgstr ""
+"Solo los administradores de tarjetas de crédito pueden eliminar consumos de "
+"un resumen en proceso."
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_transaction.py:0
+msgid ""
+"The transaction %s cannot be deleted: it has an employee debt, a generated "
+"payment or a claim, or other transactions refer to it."
+msgstr ""
+"El consumo %s no se puede eliminar: tiene una deuda del empleado, un pago "
+"generado o un reclamo, o hay otros consumos que lo referencian."
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_transaction.py:0
+msgid "Transactions deleted by %(user)s: %(lines)s."
+msgstr "Consumos eliminados por %(user)s: %(lines)s."

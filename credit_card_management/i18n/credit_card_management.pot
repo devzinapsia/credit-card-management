@@ -1028,17 +1028,12 @@ msgid "Control results"
 msgstr ""
 
 #. module: credit_card_management
-#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__converted_amount
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__amount_company_currency
 msgid "Converted amount"
 msgstr ""
 
 #. module: credit_card_management
-#: model:ir.model.fields,help:credit_card_management.field_credit_card_transaction__converted_amount
-msgid "Converted amount informed by the bank, if any."
-msgstr ""
-
-#. module: credit_card_management
-#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__converted_currency_id
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_list
 msgid "Converted currency"
 msgstr ""
 
@@ -3838,12 +3833,6 @@ msgstr ""
 
 #. module: credit_card_management
 #. odoo-python
-#: code:addons/credit_card_management/models/credit_card_transaction.py:0
-msgid "Transactions can only be deleted while the statement is in draft."
-msgstr ""
-
-#. module: credit_card_management
-#. odoo-python
 #: code:addons/credit_card_management/models/credit_card_statement.py:0
 msgid "Transactions of %s"
 msgstr ""
@@ -4350,4 +4339,55 @@ msgstr ""
 #. odoo-python
 #: code:addons/credit_card_management/models/credit_card_voucher.py:0
 msgid "card without journal"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__converted_amount
+msgid "Converted amount (bank)"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__converted_currency_id
+msgid "Converted currency (bank)"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_transaction__converted_amount
+msgid "Converted amount printed by the bank in the statement, if any."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_transaction__amount_company_currency
+msgid ""
+"Amount in the company currency, with the last rate up to the closing date of"
+" the statement (the transaction date while the statement has no closing "
+"date)."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_transaction.py:0
+msgid "A done statement is read only: its transactions cannot be deleted."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_transaction.py:0
+msgid ""
+"Only credit card administrators can delete transactions of a statement in "
+"process."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_transaction.py:0
+msgid ""
+"The transaction %s cannot be deleted: it has an employee debt, a generated "
+"payment or a claim, or other transactions refer to it."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_transaction.py:0
+msgid "Transactions deleted by %(user)s: %(lines)s."
 msgstr ""

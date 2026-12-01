@@ -374,3 +374,49 @@ class TestStatementReading(CreditCardCommon):
         self.assertEqual(len(lines), 8)
         raw = json.loads(lines[0].raw_item)
         self.assertIn("amount", raw)
+
+
+@tagged("post_install", "-at_install")
+class TestTransactionGrid(CreditCardCommon):
+    """Consumos grid: amount in company currency and deletion (D-T35, D-T36)."""
+
+    def test_amount_in_company_currency_at_closing_rate(self):
+        company_currency = self.company.currency_id
+        foreign = self.ars if company_currency != self.ars else self.usd
+        Rate = self.env["res.currency.rate"]
+        Rate.search([("currency_id", "=", foreign.id), ("company_id", "in", [self.company.id, False])]).unlink()
+        Rate.create({"currency_id": foreign.id, "name": "2026-10-01", "rate": 4.0, "company_id": self.company.id})
+        Rate.create({"currency_id": foreign.id, "name": "2026-10-20", "rate": 8.0, "company_id": self.company.id})
+        statement = self._create_statement()
+        self._read(statement)
+        lines = statement.transaction_ids
+        foreign_line = lines.filtered(lambda l: l.currency_id == foreign and l.amount > 0)[:1]
+        # Closing 2026-10-08: the last rate on or before it is the one of 2026-10-01.
+        self.assertAlmostEqual(foreign_line.amount_company_currency, foreign_line.amount / 4.0, places=2)
+        own_line = lines.filtered(lambda l: l.currency_id == company_currency)[:1]
+        self.assertEqual(own_line.amount_company_currency, own_line.amount)
+        self.assertEqual(foreign_line.company_currency_id, company_currency)
+
+    def test_delete_transactions_by_role_and_state(self):
+        statement = self._create_statement()
+        self._read(statement)
+        lines = statement.transaction_ids.sorted("id")
+        # Draft: any credit card user.
+        lines[0].with_user(self.cc_user).unlink()
+        statement.action_start_process()
+        # In process: administrators only, recorded in the chatter.
+        with self.assertRaises(AccessError):
+            lines[1].with_user(self.cc_user).unlink()
+        with self.assertRaises(AccessError):
+            lines[1].with_user(self.plain_user).unlink()
+        description = lines[1].description
+        lines[1].with_user(self.cc_manager).unlink()
+        self.assertTrue(statement.message_ids.filtered(lambda m: "Transactions deleted by" in (m.body or "")
+                                                       and description in (m.body or "")))
+        # A line with a claim is kept.
+        lines[2].sudo().claim_state = "open"
+        with self.assertRaises(UserError):
+            lines[2].with_user(self.cc_manager).unlink()
+        statement.action_done()
+        with self.assertRaises(UserError):
+            lines[3].with_user(self.cc_manager).unlink()

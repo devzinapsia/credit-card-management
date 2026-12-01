@@ -4,9 +4,9 @@
         <field name="name">credit.card.transaction.list</field>
         <field name="model">credit.card.transaction</field>
         <field name="arch" type="xml">
-            <list editable="bottom" create="false" delete="false"
+            <list editable="bottom" create="false"
                   decoration-warning="needs_review" decoration-muted="not in_last_reading">
-                <field name="statement_id" optional="hide"/>
+                <field name="statement_id" optional="show"/>
                 <field name="card_account_id" readonly="statement_state == 'done'" options="{'no_create': True}"/>
                 <field name="extracted_card_digits" optional="show"/>
                 <field name="employee_id" widget="many2one_avatar_employee" optional="show"/>
@@ -17,6 +17,8 @@
                 <field name="installment_label" optional="show"/>
                 <field name="amount" sum="Total"/>
                 <field name="currency_id" optional="show"/>
+                <field name="amount_company_currency" optional="show" sum="Total"/>
+                <field name="company_currency_id" string="Converted currency" optional="show"/>
                 <field name="converted_amount" optional="hide"/>
                 <field name="converted_currency_id" optional="hide"/>
                 <field name="voucher_move_id" optional="show" readonly="statement_state == 'done'" options="{'no_create': True}"
@@ -58,7 +60,7 @@
         <field name="name">credit.card.transaction.form</field>
         <field name="model">credit.card.transaction</field>
         <field name="arch" type="xml">
-            <form create="false" delete="false">
+            <form create="false">
                 <header>
                     <button name="action_replace_card" type="object" string="Replaced card"
                             groups="credit_card_management.group_credit_card_manager"
@@ -93,6 +95,8 @@
                             <field name="line_type"/>
                             <field name="amount"/>
                             <field name="currency_id"/>
+                            <field name="amount_company_currency" invisible="currency_id == company_currency_id"/>
+                            <field name="company_currency_id" invisible="1"/>
                             <field name="converted_amount" invisible="not converted_currency_id"/>
                             <field name="converted_currency_id" invisible="not converted_currency_id"/>
                             <field name="installment_label"/>

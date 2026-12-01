@@ -96,10 +96,16 @@ class CreditCardTransaction(models.Model):
     amount = fields.Monetary(readonly=True)
     currency_id = fields.Many2one("res.currency", required=True, readonly=True)
     converted_amount = fields.Monetary(
-        string="Converted amount", currency_field="converted_currency_id", readonly=True,
-        help="Converted amount informed by the bank, if any.",
+        string="Converted amount (bank)", currency_field="converted_currency_id", readonly=True,
+        help="Converted amount printed by the bank in the statement, if any.",
     )
-    converted_currency_id = fields.Many2one("res.currency", string="Converted currency", readonly=True)
+    converted_currency_id = fields.Many2one("res.currency", string="Converted currency (bank)", readonly=True)
+    amount_company_currency = fields.Monetary(
+        string="Converted amount", currency_field="company_currency_id",
+        compute="_compute_amount_company_currency", store=True,
+        help="Amount in the company currency, with the last rate up to the closing date of the statement "
+             "(the transaction date while the statement has no closing date).",
+    )
     installment_number = fields.Integer(string="Installment number", readonly=True)
     installment_total = fields.Integer(string="Number of installments", readonly=True)
     installment_label = fields.Char(string="Installment", compute="_compute_installment_label")
@@ -191,9 +197,51 @@ class CreditCardTransaction(models.Model):
             vals = dict(vals, card_manually_set=True)
         return super().write(vals)
 
+    @api.depends("amount", "currency_id", "company_id", "statement_id.closing_date", "date")
+    def _compute_amount_company_currency(self):
+        for line in self:
+            company = line.company_id or self.env.company
+            if not line.currency_id:
+                line.amount_company_currency = 0.0
+                continue
+            # Last rate on or before the closing date (Odoo's rate rule).
+            day = line.statement_id.closing_date or line.date or fields.Date.context_today(line)
+            line.amount_company_currency = line.currency_id._convert(line.amount, company.currency_id, company, day)
+
     def unlink(self):
-        if self.filtered(lambda line: line.statement_state != "draft"):
-            raise UserError(_("Transactions can only be deleted while the statement is in draft."))
+        """Delete transactions read by mistake (D-T35).
+
+        In draft, any credit card user. In process, credit card
+        administrators only. Never in a done statement, nor a line that
+        already produced something (employee debt, generated payment,
+        claim) or that other lines point to (installments, refunds). The
+        deletion is recorded in the statement chatter.
+        """
+        if self.filtered(lambda line: line.statement_state == "done"):
+            raise UserError(_("A done statement is read only: its transactions cannot be deleted."))
+        if self.filtered(lambda line: line.statement_state != "draft") and not self.env.user.has_group(
+            "credit_card_management.group_credit_card_manager"
+        ):
+            raise AccessError(_("Only credit card administrators can delete transactions of a statement in process."))
+        linked = self.sudo().search([
+            "|", ("installment_origin_id", "in", self.ids), ("refund_origin_id", "in", self.ids),
+            ("id", "not in", self.ids),
+        ])
+        for line in self:
+            if line.employee_debt_move_id or line.generated_payment_id or line.claim_state != "none" \
+                    or line in linked.installment_origin_id | linked.refund_origin_id:
+                raise UserError(_(
+                    "The transaction %s cannot be deleted: it has an employee debt, a generated payment or a claim, "
+                    "or other transactions refer to it.", line.description or line.id,
+                ))
+        for statement in self.statement_id:
+            lines = self.filtered(lambda l: l.statement_id == statement)
+            statement.message_post(body=_(
+                "Transactions deleted by %(user)s: %(lines)s.", user=self.env.user.name,
+                lines="; ".join("%s %s %s %s" % (
+                    l.date and l.date.strftime("%d/%m/%Y") or "", l.description or "", l.amount, l.currency_id.name or "",
+                ) for l in lines),
+            ))
         return super().unlink()
 
     # ------------------------------------------------------------------
