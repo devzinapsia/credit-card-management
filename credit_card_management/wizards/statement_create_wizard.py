@@ -141,6 +141,8 @@ class CreditCardStatementCreateWizard(models.TransientModel):
             statement.description = statement._default_description()
         statement._after_header_dates()
         statement._flag_out_of_period_lines()
+        # The vouchers are searched in the period, now that it is known.
+        statement.transaction_ids._match_vouchers()
         return statement._open_form()
 
     def action_open_statement(self):

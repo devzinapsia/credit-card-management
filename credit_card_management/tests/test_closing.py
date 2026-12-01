@@ -1,7 +1,7 @@
 import copy
 from datetime import date
 
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import tagged
 
 from .common import PAYLOAD, CreditCardCommon
@@ -64,6 +64,22 @@ class TestInstallments(CreditCardCommon):
         self.assertEqual(line2.voucher_state, "found")
         third = self._statement_for(date(2026, 11, 30), _payload([_installment(3, 3, 100.0, self.cur, day="2026-09-05")]))
         self.assertEqual(third.transaction_ids.installment_origin_id, line1)
+
+    def test_installments_of_one_purchase_share_the_voucher(self):
+        """The voucher-used-once rule (D-T32) leaves out the installments of one purchase."""
+        first = self._statement_for(date(2026, 9, 30), _payload([_installment(1, 3, 100.0, self.cur)]))
+        second = self._statement_for(date(2026, 10, 30), _payload([
+            _installment(2, 3, 100.0, self.cur, day="2026-09-05"),
+            _installment(1, 2, 45.0, self.cur, description="OTRA COMPRA", day="2026-10-10"),
+        ]))
+        later = second.transaction_ids.filtered(lambda l: l.installment_origin_id)
+        later.voucher_move_id = False
+        later.voucher_move_id = self.full_bill
+        self.assertEqual((later.voucher_move_id, later.voucher_match), (self.full_bill, "manual"))
+        other = second.transaction_ids - later
+        with self.assertRaises(ValidationError):
+            other.voucher_move_id = self.full_bill
+        self.assertEqual(first.transaction_ids.voucher_move_id, self.full_bill)
 
     def test_uat_12_installment_without_antecedent_is_reviewed(self):
         statement = self._statement_for(date(2026, 10, 30), _payload([_installment(4, 6, 70.0, self.cur)]))

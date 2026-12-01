@@ -1,7 +1,7 @@
 from datetime import timedelta
 
 from odoo import _, api, fields, models
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 from .credit_card_account import normalize_tokens
 
@@ -75,11 +75,38 @@ class CreditCardTransaction(models.Model):
                 voucher_state="found" if vals["voucher_move_id"] else "not_found",
                 voucher_candidate_ids=[(5, 0, 0)],
             )
+        if manual_pick and vals["voucher_move_id"]:
+            self._check_voucher_not_used(vals["voucher_move_id"])
         result = super().write(vals)
         if manual_pick:
             self._refresh_payment_control()
             to_review._clear_resolved_voucher_review()
         return result
+
+    def _check_voucher_not_used(self, voucher_id):
+        """A voucher documents one transaction only, whatever the statement
+        (D-T32). The installments of one purchase share its voucher.
+
+        The automatic search never proposes a used voucher; this guards the
+        manual choice. Searched as superuser: the line using it may belong
+        to a card the user cannot see.
+        """
+        families = {line.installment_origin_id or line for line in self}
+        if len(families) > 1:
+            raise ValidationError(_("One voucher cannot document several transactions."))
+        family = next(iter(families))
+        users = self.sudo().search([("voucher_move_id", "=", voucher_id), ("id", "not in", self.ids)]).filtered(
+            lambda other: (other.installment_origin_id or other) != family
+        )
+        if users:
+            other = users[0]
+            raise ValidationError(_(
+                "The voucher %(voucher)s is already used by the transaction %(line)s of the statement "
+                "%(statement)s. A voucher documents one transaction only (the installments of one purchase "
+                "share it).",
+                voucher=other.voucher_move_id.display_name, line=other.description or other.id,
+                statement=other.statement_id.name,
+            ))
 
     def _needs_voucher(self):
         self.ensure_one()
@@ -115,9 +142,26 @@ class CreditCardTransaction(models.Model):
         ).filtered(lambda p: p.state in VALID_PAYMENT_STATES).journal_id)
         return paid or moves
 
+    def _voucher_period(self):
+        """Dates where the voucher and its payment are searched (D-T32).
+
+        The statement period when its dates are known: a bill paid with the
+        card journal days before the bank charges it (a direct debit) is
+        still found. Installments are matched apart (their purchase may be
+        older), and without a period the date window of the settings is
+        used around the transaction date.
+        """
+        self.ensure_one()
+        statement = self.statement_id
+        if self.line_type != "installment" and statement.date_from and statement.date_to:
+            return statement.date_from, statement.date_to
+        return False
+
     def _voucher_payment_domain(self, config):
         self.ensure_one()
         window = timedelta(days=config["date_window"])
+        period = self._voucher_period()
+        date_from, date_to = period or (self.date - window, self.date + window)
         amount = abs(self.amount)
         return [
             ("journal_id", "=", self.journal_id.id),
@@ -126,8 +170,8 @@ class CreditCardTransaction(models.Model):
             ("currency_id", "=", self.currency_id.id),
             ("amount", ">=", amount - config["amount_tolerance"]),
             ("amount", "<=", amount + config["amount_tolerance"]),
-            ("date", ">=", self.date - window),
-            ("date", "<=", self.date + window),
+            ("date", ">=", date_from),
+            ("date", "<=", date_to),
         ]
 
     def _voucher_document_domain(self, config, amount=None):
@@ -135,6 +179,12 @@ class CreditCardTransaction(models.Model):
         window = timedelta(days=config["date_window"])
         signed = self.amount if amount is None else amount
         amount = abs(signed)
+        period = self._voucher_period()
+        # In the period: accounting date (a bill issued before the period can
+        # be booked in it). Around the transaction: invoice date.
+        date_domain = [("date", ">=", period[0]), ("date", "<=", period[1])] if period else [
+            ("invoice_date", ">=", self.date - window), ("invoice_date", "<=", self.date + window),
+        ]
         return [
             ("move_type", "in", ("in_invoice", "in_receipt") if signed > 0 else ("in_refund",)),
             ("state", "=", "posted"),
@@ -142,17 +192,20 @@ class CreditCardTransaction(models.Model):
             ("currency_id", "=", self.currency_id.id),
             ("amount_total", ">=", amount - config["amount_tolerance"]),
             ("amount_total", "<=", amount + config["amount_tolerance"]),
-            ("invoice_date", ">=", self.date - window),
-            ("invoice_date", "<=", self.date + window),
+            *date_domain,
         ]
 
     def _find_voucher(self, config, used_vouchers, used_payments):
         """Hook: find the voucher of a card line. Returns ``(vouchers, note)``.
 
-        1. A payment made with the card journal for the same amount around
-           the same date (the documented circuit: bills paid with the
-           journal of the card) gives its bill.
-        2. Otherwise, posted vendor documents for the same amount and date.
+        1. A payment made with the journal of this card for the same amount
+           in the statement period (the documented circuit: bills paid with
+           the journal of the card) gives its bill.
+        2. Otherwise, posted vendor documents for the same amount, booked in
+           the statement period.
+        Without period dates, a window around the transaction date is used.
+        A voucher or payment used by another transaction (of any statement)
+        is never proposed.
         Several results are narrowed first to the documents paid with the
         card journal, then by the merchant name.
         """

@@ -28,9 +28,11 @@ Manages the corporate credit card statements of the company.
   only after the user confirms.
 * Voucher control: each card purchase is matched with its vendor bill,
   first through the payments made with the card journal (the documented
-  circuit), then by amount and date. A unique match is linked, several
-  matches are suggested for review, and manual choices are never changed by
-  a new search.
+  circuit), then by amount and accounting date, both within the statement
+  period (installments apart). A unique match is linked, several matches
+  are suggested for review, and manual choices are never changed by a new
+  search. A voucher documents one transaction only, of any statement; the
+  installments of one purchase share it.
 * Payment control: a voucher paid with the card journal is marked as
   correct; a voucher paid with another journal is reported, and the payment
   is never modified. Missing payments can be generated with the card journal

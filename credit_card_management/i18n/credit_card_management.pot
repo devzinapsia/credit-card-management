@@ -3711,9 +3711,9 @@ msgstr ""
 #. module: credit_card_management
 #: model:ir.model.fields,help:credit_card_management.field_credit_card_settings__voucher_date_window
 msgid ""
-"The voucher (vendor bill) and its payment are searched this many days before"
-" and after the transaction date. Increase it if bills are loaded long after "
-"the purchase."
+"Used for installments and for statements without period dates: the voucher "
+"(vendor bill) and its payment are searched this many days before and after "
+"the transaction date. Otherwise they are searched in the statement period."
 msgstr ""
 
 #. module: credit_card_management
@@ -4035,8 +4035,9 @@ msgstr ""
 #. module: credit_card_management
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_settings_view_form
 msgid ""
-"Vouchers and payments are searched this many days before and after the "
-"transaction date, for the same amount within the tolerance."
+"Vouchers and their card journal payments are searched in the statement "
+"period, for the same amount within the tolerance. The date window is used "
+"for installments and when the statement has no period."
 msgstr ""
 
 #. module: credit_card_management
@@ -4261,4 +4262,19 @@ msgstr ""
 #. module: credit_card_management
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_brand_view_kanban
 msgid "to review"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "One voucher cannot document several transactions."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid ""
+"The voucher %(voucher)s is already used by the transaction %(line)s of the "
+"statement %(statement)s. A voucher documents one transaction only (the "
+"installments of one purchase share it)."
 msgstr ""

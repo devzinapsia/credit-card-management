@@ -134,8 +134,9 @@ class CreditCardSettings(models.TransientModel):
 
     voucher_date_window = fields.Integer(
         string="Voucher date window (days)",
-        help="The voucher (vendor bill) and its payment are searched this many days before and after the "
-             "transaction date. Increase it if bills are loaded long after the purchase.",
+        help="Used for installments and for statements without period dates: the voucher (vendor bill) and "
+             "its payment are searched this many days before and after the transaction date. Otherwise they are "
+             "searched in the statement period.",
     )
     voucher_amount_tolerance = fields.Float(
         string="Voucher amount tolerance",

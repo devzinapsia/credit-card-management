@@ -1,6 +1,6 @@
 from datetime import date
 
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import tagged
 
 from .common import CreditCardCommon
@@ -282,6 +282,51 @@ class TestVouchers(CreditCardCommon):
         )
         self.assertEqual(statement._voucher_request_lines(), closing_pending)
         self.assertEqual(self._line_of(statement, "MOVISTAR TEST DEB AUT").voucher_request_count, 1)
+
+    def _with_lines(self, *extra):
+        payload = dict(self.payload, transactions=self.payload["transactions"] + list(extra))
+        statement = self._create_statement()
+        self._read(statement, payload)
+        return statement
+
+    def test_payment_in_the_period_found_before_the_charge(self):
+        """A bill paid with the card journal 19 days before the bank charges it
+        (direct debit) is found: payments in the statement period, bills by
+        accounting date in the period, no merchant/vendor word needed (D-T32)."""
+        phone = self.env["res.partner"].create({"name": "TELEFONICA TEST SA", "supplier_rank": 1})
+        bill = self.init_invoice("in_invoice", partner=phone, invoice_date="2026-09-05", amounts=[143.61], taxes=[])
+        bill.date = date(2026, 9, 12)
+        bill.action_post()
+        payment = self._pay(bill, self.journal_jane, "2026-09-12")
+        statement = self._with_lines(
+            _line("6811", "ROE JANE", "2026-10-01", "MOVISTAR DA TEST", 143.61, self.cur, "direct_debit"),
+        )
+        line = self._line_of(statement, "MOVISTAR DA TEST")
+        self.assertEqual((statement.date_from, statement.date_to), (date(2026, 9, 11), date(2026, 10, 8)))
+        self.assertEqual((line.voucher_move_id, line.voucher_state), (bill, "found"))
+        self.assertEqual(line.payment_state, "ok_journal")
+        self.assertIn(payment, line.payment_ids)
+
+    def test_voucher_outside_the_period_is_not_searched(self):
+        bill = self.init_invoice("in_invoice", partner=self.books, invoice_date="2026-09-08", amounts=[88.88], taxes=[])
+        bill.action_post()
+        self._pay(bill, self.journal_jane, "2026-09-08")
+        statement = self._with_lines(_line("6811", "ROE JANE", "2026-09-12", "LIBRERIA FUERA", 88.88, self.cur))
+        line = self._line_of(statement, "LIBRERIA FUERA")
+        self.assertFalse(line.voucher_move_id)
+        self.assertEqual(line.voucher_state, "not_found")
+
+    def test_voucher_used_in_a_previous_statement_cannot_be_chosen(self):
+        previous = self._statement()
+        self.assertEqual(self._line_of(previous, "AUTOPISTA TEST").voucher_move_id, self.bill_toll)
+        current = self._statement()
+        line = self._line_of(current, "AUTOPISTA TEST")
+        self.assertFalse(line.voucher_move_id, "the automatic search skips used vouchers")
+        with self.assertRaises(ValidationError):
+            line.voucher_move_id = self.bill_toll
+        free_bill = self._bill(self.toll, "2026-09-20", 500.0)
+        line.voucher_move_id = free_bill
+        self.assertEqual(line.voucher_match, "manual")
 
     def test_uat_04_request_on_process_setting(self):
         self.env["ir.config_parameter"].sudo().set_param("credit_card_management.voucher_request_on_process", "1")

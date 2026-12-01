@@ -107,7 +107,7 @@
                     </block>
                     <block title="Vouchers and payments" name="vouchers">
                         <setting id="credit_card_voucher_search" string="Voucher search"
-                                 help="Vouchers and payments are searched this many days before and after the transaction date, for the same amount within the tolerance.">
+                                 help="Vouchers and their card journal payments are searched in the statement period, for the same amount within the tolerance. The date window is used for installments and when the statement has no period.">
                             <div class="content-group">
                                 <div class="row mt-2">
                                     <label for="voucher_date_window" class="col-lg-6 o_light_label"/>
