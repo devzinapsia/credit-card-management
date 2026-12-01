@@ -448,6 +448,32 @@ class TestClosing(CreditCardCommon):
         message = statement._totals_mismatch_message()
         self.assertIn("Card 6811", message)
 
+    def test_create_documents_button_only_when_it_can_create(self):
+        statement = self._create_statement()
+        self._read(statement)
+        self.assertFalse(statement.show_create_closing_documents, "draft")
+        statement.action_start_process()
+        self.assertTrue(statement.show_create_closing_documents, "in process: review in draft")
+        statement.action_done()
+        self.assertEqual(len(statement.closing_move_ids), 3)
+        self.assertFalse(statement.show_create_closing_documents, "done with its documents")
+        # Accounting cancels one: the button comes back to create it again.
+        charges = statement.closing_move_ids.filtered(lambda m: m.credit_card_document_kind == "charges")
+        charges.button_cancel()
+        self.assertTrue(statement.show_create_closing_documents)
+        statement.action_create_closing_documents()
+        self.assertFalse(statement.show_create_closing_documents)
+        # Done without documents (closing switched on afterwards): shown.
+        self.bank.create_closing_documents = False
+        other = self._create_statement()
+        self._read(other)
+        other.action_start_process()
+        other.action_done()
+        self.assertFalse(other.show_create_closing_documents)
+        self.bank.create_closing_documents = True
+        other.invalidate_recordset(["show_create_closing_documents"])
+        self.assertTrue(other.show_create_closing_documents)
+
     def test_no_documents_when_bank_does_not_create_them(self):
         self.bank.create_closing_documents = False
         statement = self._done_statement()

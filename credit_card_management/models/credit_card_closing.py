@@ -235,6 +235,9 @@ class CreditCardStatement(models.Model):
         help="Journal that pays the foreign currency (dollars) part of the statement: the foreign currency "
              "journal of the bank, or the bank journal of the statement to pay the dollars in pesos (D-T43).",
     )
+    show_create_closing_documents = fields.Boolean(
+        compute="_compute_show_create_closing_documents", string="Can create closing documents",
+    )
     paid_in_foreign_currency = fields.Boolean(
         compute="_compute_paid_in_foreign_currency", string="Foreign part paid in foreign currency",
     )
@@ -247,6 +250,23 @@ class CreditCardStatement(models.Model):
                 statement.foreign_payment_journal_id = (
                     statement.bank_id.foreign_journal_id or statement.bank_journal_id
                 )
+
+    @api.depends("state", "bank_id.create_closing_documents", "closing_move_ids.state",
+                 "closing_move_ids.credit_card_document_kind", "closing_move_ids.currency_id")
+    def _compute_show_create_closing_documents(self):
+        """The button only when it can still create something: in process
+        (to review the documents in draft), or done without its documents
+        (none created, or one cancelled and not created again)."""
+        for statement in self:
+            show = statement.state != "draft" and statement.bank_id.create_closing_documents
+            if show and statement.state == "done":
+                active = statement.closing_move_ids.filtered(lambda m: m.state != "cancel")
+                kept = {(m.credit_card_document_kind, m.currency_id) for m in active}
+                cancelled = statement.closing_move_ids.filtered(
+                    lambda m: m.state == "cancel" and (m.credit_card_document_kind, m.currency_id) not in kept
+                )
+                show = not active or bool(cancelled)
+            statement.show_create_closing_documents = show
 
     @api.depends("foreign_payment_journal_id", "company_id")
     def _compute_paid_in_foreign_currency(self):

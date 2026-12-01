@@ -4832,3 +4832,8 @@ msgstr "Pagos del resumen anterior repuestos en los totales desde la lectura de 
 #: code:addons/credit_card_management/models/credit_card_statement.py:0
 msgid "Their amount went to Payments and adjustments of the totals (%s), so the total to pay still matches the statement."
 msgstr "Su importe pasó a Pagos y ajustes de los totales (%s), así el total a pagar sigue coincidiendo con el resumen."
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__show_create_closing_documents
+msgid "Can create closing documents"
+msgstr "Puede crear documentos del cierre"
