@@ -370,6 +370,40 @@ class TestVouchers(CreditCardCommon):
         line.voucher_move_id = free_bill
         self.assertEqual(line.voucher_match, "manual")
 
+    def test_request_text_and_reply_creates_activity(self):
+        """Email text with card and period, and a reply by email creates an
+        activity for the user who sent the request (D-T39)."""
+        statement = self._statement()
+        statement.action_start_process()
+        before = statement.message_ids
+        statement.with_user(self.cc_user).action_send_voucher_requests()
+        request = (statement.message_ids - before).filtered(lambda m: self.emp_jane.work_contact_id in m.partner_ids)
+        self.assertIn("Hello, ROE, JANE. Please answer this email before", request.body)
+        self.assertIn("your card TEST-VISA-6811 of the period 2026-10", request.body)
+        self.assertNotIn("My transactions", request.body)
+        self.assertEqual(statement.voucher_request_user_id, self.cc_user)
+        self.assertFalse(statement.activity_ids, "sending the request creates no activity")
+        raw = (
+            "Return-Path: <jane@example.com>\n"
+            "From: Jane Roe <jane@example.com>\n"
+            "To: catchall@example.com\n"
+            "Subject: Re: Vouchers pending\n"
+            "Message-ID: <reply-vouchers-1@example.com>\n"
+            "In-Reply-To: %(ref)s\n"
+            "References: %(ref)s\n"
+            "Date: Tue, 01 Dec 2026 10:00:00 +0000\n"
+            "MIME-Version: 1.0\n"
+            "Content-Type: text/plain; charset=utf-8\n\n"
+            "Adjunto los comprobantes.\n"
+        ) % {"ref": request.message_id}
+        self.env["mail.thread"].message_process("credit.card.statement", raw)
+        activity = statement.activity_ids
+        self.assertEqual(len(activity), 1)
+        self.assertEqual(activity.user_id, self.cc_user)
+        self.assertEqual(activity.summary, "Vouchers received by email")
+        self.assertIn("jane@example.com", activity.note)
+        self.assertTrue(statement.message_ids.filtered(lambda m: "Adjunto los comprobantes" in (m.body or "")))
+
     def test_uat_04_request_on_process_setting(self):
         self.env["ir.config_parameter"].sudo().set_param("credit_card_management.voucher_request_on_process", "1")
         statement = self._statement()

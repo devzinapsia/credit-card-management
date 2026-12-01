@@ -1651,14 +1651,6 @@ msgid "Has Message"
 msgstr "Tiene mensaje"
 
 #. module: credit_card_management
-#. odoo-python
-#: code:addons/credit_card_management/models/credit_card_voucher.py:0
-msgid ""
-"Hello %(name)s, please send the vouchers of these transactions of the "
-"%(statement)s card statement before %(deadline)s."
-msgstr "Hola %(name)s, envíe por favor los comprobantes de estos consumos del resumen de tarjeta %(statement)s antes del %(deadline)s."
-
-#. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_card__holder_name
 msgid "Holder in journal name"
 msgstr "Titular en el nombre del diario"
@@ -4175,12 +4167,6 @@ msgstr "No es aprobador de la tarjeta de %s."
 
 #. module: credit_card_management
 #. odoo-python
-#: code:addons/credit_card_management/models/credit_card_voucher.py:0
-msgid "You can attach each voucher in Credit cards > My transactions."
-msgstr "Puede adjuntar cada comprobante en Tarjetas de crédito > Mis consumos."
-
-#. module: credit_card_management
-#. odoo-python
 #: code:addons/credit_card_management/models/credit_card_authorization.py:0
 msgid "You cannot authorize your own transactions."
 msgstr "No puede autorizar sus propios consumos."
@@ -4429,3 +4415,46 @@ msgstr ""
 #: code:addons/credit_card_management/models/credit_card_transaction.py:0
 msgid "Transactions deleted by %(user)s: %(lines)s."
 msgstr "Consumos eliminados por %(user)s: %(lines)s."
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid ""
+"Hello, %(name)s. Please answer this email before %(deadline)s, attaching the"
+" vouchers listed below for the transactions of your card %(cards)s of the "
+"period %(period)s, as they have not been recorded yet."
+msgstr ""
+"Hola, %(name)s. Necesitamos que respondas a este correo antes del "
+"%(deadline)s, adjuntando los comprobantes detallados a continuación "
+"correspondientes a los consumos de tu tarjeta %(cards)s del período "
+"%(period)s, ya que aún no han sido registrados."
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "Vouchers received by email"
+msgstr "Comprobantes recibidos por correo"
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid ""
+"%(sender)s answered the voucher request with %(count)s attachment(s). Check "
+"them in the chatter and link the vouchers to the transactions."
+msgstr ""
+"%(sender)s respondió el pedido de comprobantes con %(count)s adjunto(s). "
+"Revisalos en el chatter y vinculá los comprobantes a los consumos."
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__voucher_request_user_id
+msgid "Vouchers requested by"
+msgstr "Comprobantes pedidos por"
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_statement__voucher_request_user_id
+msgid ""
+"User who sent the last voucher request: an email answering it creates an "
+"activity for this user."
+msgstr ""
+"Usuario que envió el último pedido de comprobantes: un correo que lo "
+"responde le crea una actividad."

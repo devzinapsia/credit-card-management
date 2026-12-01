@@ -87,6 +87,13 @@ class TestSecurityAttacks(CreditCardCommon):
             for method in STATEMENT_ACTIONS:
                 self._assert_refused(self.statement.with_user(user), method)
 
+    def test_message_update_needs_access_to_the_statement(self):
+        """message_update is public (mail gateway): through RPC it must not let
+        a user without access create activities on a statement (D-T39)."""
+        for user in (self.plain_user, self.jane_user, self.boss_user):
+            self._assert_refused(self.statement.with_user(user), "message_update", {"email_from": "x@example.com"})
+        self.assertFalse(self.statement.sudo().activity_ids)
+
     def test_transaction_methods_refused_without_rights(self):
         for user in (self.plain_user, self.boss_user):
             for method in TRANSACTION_ACTIONS:

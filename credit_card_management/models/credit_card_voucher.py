@@ -439,6 +439,10 @@ class CreditCardStatement(models.Model):
     _inherit = "credit.card.statement"
 
     voucher_pending_count = fields.Integer(string="Without voucher", compute="_compute_control_counts")
+    voucher_request_user_id = fields.Many2one(
+        "res.users", string="Vouchers requested by", readonly=True, copy=False,
+        help="User who sent the last voucher request: an email answering it creates an activity for this user.",
+    )
     wrong_journal_count = fields.Integer(string="Paid with another journal", compute="_compute_control_counts")
     payment_generation_enabled = fields.Boolean(string="Payment generation enabled", compute="_compute_control_counts")
 
@@ -521,6 +525,9 @@ class CreditCardStatement(models.Model):
                         "voucher_request_count": line.voucher_request_count + 1,
                     })
                 sent += 1
+            if sent:
+                # Replies by email create an activity for this user (D-T39).
+                statement.sudo().voucher_request_user_id = self.env.user
             if skipped:
                 statement.message_post(body=_(
                     "No voucher request sent to %s: the employee has no work email.", ", ".join(skipped),
@@ -530,12 +537,17 @@ class CreditCardStatement(models.Model):
         return True
 
     def _voucher_request_body(self, employee, lines, deadline):
-        """Plain HTML for third-party mail clients: no icon fonts nor SVG."""
+        """Plain HTML for third-party mail clients: no icon fonts nor SVG.
+
+        Written in the language of the cardholder (D-T39): the holder is asked
+        to answer the email with the vouchers attached.
+        """
         from markupsafe import Markup, escape
 
         from odoo.tools import format_amount
 
         lang = employee.sudo().work_contact_id.lang or self.env.lang
+        env = self.with_context(lang=lang).env
 
         rows = Markup("").join(
             Markup(
@@ -555,17 +567,51 @@ class CreditCardStatement(models.Model):
         header = Markup(
             '<tr><th style="padding:4px;border:1px solid #ccc">%s</th><th style="padding:4px;border:1px solid #ccc">%s</th>'
             '<th style="padding:4px;border:1px solid #ccc">%s</th><th style="padding:4px;border:1px solid #ccc">%s</th></tr>'
-        ) % (_("Date"), _("Merchant"), _("Amount"), _("Card"))
-        intro = _(
-            "Hello %(name)s, please send the vouchers of these transactions of the %(statement)s card statement "
-            "before %(deadline)s.",
-            name=employee.name, statement=self.name, deadline=deadline.strftime("%d/%m/%Y"),
+        ) % (env._("Date"), env._("Merchant"), env._("Amount"), env._("Card"))
+        intro = env._(
+            "Hello, %(name)s. Please answer this email before %(deadline)s, attaching the vouchers listed below "
+            "for the transactions of your card %(cards)s of the period %(period)s, as they have not been "
+            "recorded yet.",
+            name=employee.name, deadline=deadline.strftime("%d/%m/%Y"),
+            cards=", ".join(lines.card_account_id._voucher_request_label()) or "-",
+            period=(self.closing_date or self.date_to or fields.Date.today()).strftime("%Y-%m"),
         )
-        if employee.sudo().user_id:
-            intro += " " + _("You can attach each voucher in Credit cards > My transactions.")
         return Markup("<p>%s</p><table style=\"border-collapse:collapse\">%s%s</table>") % (
             escape(intro), header, rows,
         )
+
+    def message_update(self, msg_dict, update_vals=None):
+        """An email answering the statement (a voucher request reply)
+        creates an activity to follow it (D-T39). Only incoming emails reach
+        this method: messages posted from Odoo never do. Public method: a
+        user calling it through RPC must at least read the statement (the
+        activity is then created as superuser)."""
+        self.check_access("read")
+        result = super().message_update(msg_dict, update_vals=update_vals)
+        self._schedule_voucher_reply_activity(msg_dict)
+        return result
+
+    def _schedule_voucher_reply_activity(self, msg_dict):
+        from markupsafe import escape
+
+        # The sender comes from outside: escaped, the note is HTML.
+        sender = msg_dict.get("email_from") or ""
+        attachments = len(msg_dict.get("attachments") or [])
+        for statement in self:
+            user = statement.voucher_request_user_id or statement.create_uid
+            if not user or not user.active or user.share:
+                continue
+            env = statement.with_context(lang=user.lang).env
+            statement.sudo().activity_schedule(
+                "mail.mail_activity_data_todo",
+                user_id=user.id,
+                summary=env._("Vouchers received by email"),
+                note=escape(env._(
+                    "%(sender)s answered the voucher request with %(count)s attachment(s). Check them in the "
+                    "chatter and link the vouchers to the transactions.",
+                    sender=sender, count=attachments,
+                )),
+            )
 
     def action_generate_payments(self):
         """Generate the missing payments, only when the setting allows it (D-04, UAT-10).

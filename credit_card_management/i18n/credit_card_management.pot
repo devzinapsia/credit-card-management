@@ -1646,14 +1646,6 @@ msgid "Has Message"
 msgstr ""
 
 #. module: credit_card_management
-#. odoo-python
-#: code:addons/credit_card_management/models/credit_card_voucher.py:0
-msgid ""
-"Hello %(name)s, please send the vouchers of these transactions of the "
-"%(statement)s card statement before %(deadline)s."
-msgstr ""
-
-#. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_setup_wizard_card__holder_name
 msgid "Holder in journal name"
 msgstr ""
@@ -4149,12 +4141,6 @@ msgstr ""
 
 #. module: credit_card_management
 #. odoo-python
-#: code:addons/credit_card_management/models/credit_card_voucher.py:0
-msgid "You can attach each voucher in Credit cards > My transactions."
-msgstr ""
-
-#. module: credit_card_management
-#. odoo-python
 #: code:addons/credit_card_management/models/credit_card_authorization.py:0
 msgid "You cannot authorize your own transactions."
 msgstr ""
@@ -4390,4 +4376,39 @@ msgstr ""
 #. odoo-python
 #: code:addons/credit_card_management/models/credit_card_transaction.py:0
 msgid "Transactions deleted by %(user)s: %(lines)s."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid ""
+"Hello, %(name)s. Please answer this email before %(deadline)s, attaching the"
+" vouchers listed below for the transactions of your card %(cards)s of the "
+"period %(period)s, as they have not been recorded yet."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "Vouchers received by email"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid ""
+"%(sender)s answered the voucher request with %(count)s attachment(s). Check "
+"them in the chatter and link the vouchers to the transactions."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__voucher_request_user_id
+msgid "Vouchers requested by"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_statement__voucher_request_user_id
+msgid ""
+"User who sent the last voucher request: an email answering it creates an "
+"activity for this user."
 msgstr ""

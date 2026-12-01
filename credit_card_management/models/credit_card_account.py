@@ -151,6 +151,17 @@ class CreditCardAccount(models.Model):
             if card.journal_id.type != "credit":
                 raise ValidationError(_("The card journal must be of type Credit Card."))
 
+    def _voucher_request_label(self):
+        """``BANK-BRAND-digits`` of each card, e.g. GALICIA-VISA-7595 (voucher requests)."""
+        return [
+            "-".join(filter(None, [
+                (card.bank_id.code or card.bank_id.name or "").upper(),
+                (card.brand_id.brand or "").upper(),
+                card.last_digits,
+            ]))
+            for card in self
+        ]
+
     def _holder_names(self):
         self.ensure_one()
         return [name for name in (self.holder_name, self.employee_id.name, self.card_alias) if name]

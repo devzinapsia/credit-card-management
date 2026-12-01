@@ -34,6 +34,7 @@ READING_STATUS = [
 # never written directly through RPC, whatever the context says.
 PROTECTED_FIELDS = frozenset({
     "state", "done_by_id", "done_date", "reading_status", "reading_message", "read_by_id",
+    "voucher_request_user_id",
     "attachment_id", "pdf_sha256", "statement_payment_ids",
 })
 DONE_WRITABLE_FIELDS = {
