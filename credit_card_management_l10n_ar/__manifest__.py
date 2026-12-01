@@ -1,6 +1,6 @@
 {
     "name": "Gestión de tarjetas de crédito - Argentina",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.0.1",
     "category": "Accounting/Localizations",
     "summary": "Tipo de documento AFIP en los comprobantes del cierre del resumen de tarjeta",
     "author": "Zinapsia",
