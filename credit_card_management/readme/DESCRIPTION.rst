@@ -75,6 +75,16 @@ Manages the corporate credit card statements of the company.
   credit note; direct debits (insurance, subscriptions) recognized by the
   reading and matched like any purchase. Nothing is booked automatically
   for these cases.
+* Charges document as accounting books it: rules per keyword book each
+  line of the statement foot as a line (fees, on an account), as the VAT
+  of the charges or as a perception. VAT and perceptions are taxes of the
+  document with the amount printed in the statement, even for percentage
+  taxes, so the document can be posted with its VAT.
+* Foreign currency part: optional foreign currency journal per bank.
+  When the statement is marked as done, the user chooses how the pesos and
+  the dollars are paid: dollars in dollars (two payments, and the charges
+  the bank does not apply in that case are left out) or paid in pesos
+  (two debits from the peso journal).
 * Statement states: Draft, In process and Done. A done statement is read only.
 
 **Privacy notice:** to read a statement, its PDF is sent to the third-party

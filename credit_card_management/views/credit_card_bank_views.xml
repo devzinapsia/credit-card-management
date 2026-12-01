@@ -61,6 +61,7 @@
                                 </group>
                                 <group string="Payment">
                                     <field name="payment_grouping"/>
+                                    <field name="foreign_journal_id" options="{'no_create': True}"/>
                                 </group>
                             </group>
                             <field name="charge_rule_ids" invisible="not create_closing_documents">
@@ -68,8 +69,10 @@
                                     <field name="sequence" widget="handle"/>
                                     <field name="keyword"/>
                                     <field name="line_type"/>
-                                    <field name="account_id" options="{'no_create': True}"/>
-                                    <field name="tax_id" optional="show" options="{'no_create': True}"/>
+                                    <field name="booking"/>
+                                    <field name="account_id" required="booking == 'line'" options="{'no_create': True}"/>
+                                    <field name="tax_id" required="booking != 'line'" options="{'no_create': True}"/>
+                                    <field name="include_foreign_payment"/>
                                 </list>
                             </field>
                         </page>

@@ -25,3 +25,4 @@ access_credit_card_authorization_wizard_user,credit.card.authorization.wizard us
 access_credit_card_charge_rule_user,credit.card.charge.rule user,model_credit_card_charge_rule,group_credit_card_user,1,0,0,0
 access_credit_card_charge_rule_manager,credit.card.charge.rule manager,model_credit_card_charge_rule,group_credit_card_manager,1,1,1,1
 access_credit_card_claim_wizard_user,credit.card.claim.wizard user,model_credit_card_claim_wizard,group_credit_card_user,1,1,1,1
+access_credit_card_statement_close_wizard_user,credit.card.statement.close.wizard user,model_credit_card_statement_close_wizard,group_credit_card_user,1,1,1,1

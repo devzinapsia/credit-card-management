@@ -621,6 +621,7 @@ msgstr "Cabal"
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_claim_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_setup_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_create_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_close_wizard_view_form
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -933,6 +934,7 @@ msgstr "Compañías"
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_create_wizard__company_id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__company_id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__company_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_close_wizard__company_id
 msgid "Company"
 msgstr "Compañía"
 
@@ -1115,6 +1117,7 @@ msgstr "Cree su primer resumen de tarjeta"
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_create_wizard__create_uid
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__create_uid
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__create_uid
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_close_wizard__create_uid
 msgid "Created by"
 msgstr "Creado por"
 
@@ -1136,6 +1139,7 @@ msgstr "Creado por"
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_create_wizard__create_date
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__create_date
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__create_date
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_close_wizard__create_date
 msgid "Created on"
 msgstr "Creado el"
 
@@ -1280,6 +1284,7 @@ msgstr "Haber: cuenta definida por Contabilidad para el recupero del consumo."
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__currency_id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__currency_id
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_close_wizard__currency_id
 msgid "Currency"
 msgstr "Moneda"
 
@@ -1396,6 +1401,7 @@ msgstr "Débitos automáticos"
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__display_name
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__display_name
 #: model:ir.model.fields,field_description:credit_card_management.field_res_company__display_name
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_close_wizard__display_name
 msgid "Display Name"
 msgstr "Nombre para mostrar"
 
@@ -1716,6 +1722,7 @@ msgstr "Cuántas veces más se intenta una lectura cuando el proveedor está ocu
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__id
 #: model:ir.model.fields,field_description:credit_card_management.field_res_company__id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_close_wizard__id
 msgid "ID"
 msgstr "ID"
 
@@ -1896,6 +1903,7 @@ msgstr "Últimos 3 o 4 dígitos de la tarjeta. Nunca guarde el número completo.
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_create_wizard__write_uid
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__write_uid
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__write_uid
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_close_wizard__write_uid
 msgid "Last Updated by"
 msgstr "Última actualización por"
 
@@ -1917,6 +1925,7 @@ msgstr "Última actualización por"
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_create_wizard__write_date
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__write_date
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__write_date
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_close_wizard__write_date
 msgid "Last Updated on"
 msgstr "Última actualización el"
 
@@ -2058,6 +2067,8 @@ msgstr "Manual"
 
 #. module: credit_card_management
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
+#: code:addons/credit_card_management/models/credit_card_closing.py:0
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_close_wizard_view_form
 msgid "Mark as done"
 msgstr "Marcar como terminado"
 
@@ -2530,6 +2541,8 @@ msgstr "Solo informar"
 #. module: credit_card_management
 #. odoo-python
 #: code:addons/credit_card_management/models/credit_card_statement.py:0
+#: code:addons/credit_card_management/models/credit_card_closing.py:0
+#: code:addons/credit_card_management/wizards/statement_close_wizard.py:0
 msgid "Only statements in process can be done."
 msgstr "Solo los resúmenes en proceso se pueden terminar."
 
@@ -3258,6 +3271,7 @@ msgstr "Iniciado"
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__statement_id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__statement_id
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_close_wizard__statement_id
 msgid "Statement"
 msgstr "Resumen"
 
@@ -3650,6 +3664,7 @@ msgstr "La lectura se interrumpió antes de terminar. Vuelva a leer el PDF si ha
 #. module: credit_card_management
 #. odoo-python
 #: code:addons/credit_card_management/models/credit_card_statement.py:0
+#: code:addons/credit_card_management/models/credit_card_closing.py:0
 msgid ""
 "The statement %(name)s cannot be done:\n"
 "%(errors)s"
@@ -3778,12 +3793,14 @@ msgstr "A revisar"
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_list
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_list_self
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_voucher_move_view_list
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_list
 msgid "Total"
 msgstr "Total"
 
 #. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__amount_reported
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__amount_to_pay
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_close_wizard__amount_to_pay
 msgid "Total to pay"
 msgstr "Total a pagar"
 
@@ -4479,22 +4496,26 @@ msgstr "Pagos del resumen anterior quitados de los consumos (quedan en los total
 #. module: credit_card_management
 #: model:ir.model.fields,help:credit_card_management.field_credit_card_statement__amount_to_pay
 #: model:ir.model.fields,help:credit_card_management.field_credit_card_brand__last_amount_to_pay
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_statement_close_wizard__amount_to_pay
 msgid "Total to pay in the company currency, as printed in the statement."
 msgstr "Total a pagar en la moneda de la compañía, tal como figura en el resumen."
 
 #. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__foreign_currency_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_close_wizard__foreign_currency_id
 msgid "Foreign currency"
 msgstr "Moneda extranjera"
 
 #. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__amount_to_pay_foreign
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_close_wizard__amount_to_pay_foreign
 msgid "Total to pay (foreign currency)"
 msgstr "Total a pagar (moneda extranjera)"
 
 #. module: credit_card_management
 #: model:ir.model.fields,help:credit_card_management.field_credit_card_statement__amount_to_pay_foreign
 #: model:ir.model.fields,help:credit_card_management.field_credit_card_brand__last_amount_to_pay_foreign
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_statement_close_wizard__amount_to_pay_foreign
 msgid "Total to pay in foreign currency (usually US dollars), as printed in the statement."
 msgstr "Total a pagar en moneda extranjera (normalmente dólares), tal como figura en el resumen."
 
@@ -4527,3 +4548,186 @@ msgstr "Total a pagar del último resumen (moneda extranjera)"
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_brand_view_kanban
 msgid "<span>Total to pay:</span>"
 msgstr "<span>Total a pagar:</span>"
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_closing.py:0
+msgid "%(tax)s: computed %(computed)s, printed %(printed)s; the printed amount was booked."
+msgstr "%(tax)s: calculado %(computed)s, impreso %(printed)s; se registró el importe impreso."
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_closing.py:0
+msgid "%s: no tax line in the document."
+msgstr "%s: el comprobante no tiene línea de ese impuesto."
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_statement_close_wizard__foreign_payment_journal_id
+msgid "A foreign currency journal pays the dollars in dollars; a peso journal pays them in pesos."
+msgstr "Un diario en moneda extranjera paga los dólares en dólares; un diario en pesos los paga en pesos."
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_charge_rule__account_id
+msgid "Account of the lines booked as Line. The tax modes use the accounts of their tax."
+msgstr "Cuenta de las líneas que se contabilizan como Línea. Los modos de impuesto usan las cuentas de su impuesto."
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_bank__foreign_journal_id
+msgid "Bank journal in foreign currency (dollars) that pays the foreign currency part of the statements. Leave it empty when the company has no dollar account: the dollars are then paid in pesos from the bank journal (D-T43)."
+msgstr "Diario bancario en moneda extranjera (dólares) que paga la parte en moneda extranjera de los resúmenes. Dejalo vacío si la empresa no tiene cuenta en dólares: los dólares se pagan entonces en pesos con el diario del banco (D-T43)."
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_charge_rule__booking
+msgid "Book as"
+msgstr "Contabilizar como"
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_closing.py:0
+msgid "Charges document %(doc)s: %(notes)s"
+msgstr "Comprobante de gastos %(doc)s: %(notes)s"
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/wizards/statement_close_wizard.py:0
+msgid "Charges left out of the charges document: %s."
+msgstr "Gastos que no van al comprobante de gastos: %s."
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_charge_rule__include_foreign_payment
+msgid "Clear it for the charges the bank does not apply when the foreign currency part is paid with a foreign currency account (e.g. the perception on purchases in dollars paid in pesos)."
+msgstr "Destildalo para los gastos que el banco no aplica cuando la parte en moneda extranjera se paga con una cuenta en moneda extranjera (por ejemplo, la percepción sobre compras en dólares pagadas en pesos)."
+
+#. module: credit_card_management
+#: model:ir.model,name:credit_card_management.model_credit_card_statement_close_wizard
+msgid "Credit card statement closing"
+msgstr "Cierre de resumen de tarjeta"
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_bank__foreign_journal_id
+msgid "Foreign currency journal"
+msgstr "Diario en moneda extranjera"
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__foreign_payment_journal_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_close_wizard__foreign_payment_journal_id
+msgid "Foreign currency payment journal"
+msgstr "Diario de pago en moneda extranjera"
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__paid_in_foreign_currency
+msgid "Foreign part paid in foreign currency"
+msgstr "Parte extranjera pagada en moneda extranjera"
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_close_wizard__payment_summary
+msgid "How it is paid"
+msgstr "Cómo se paga"
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_charge_rule__include_foreign_payment
+msgid "Include when paid in foreign currency"
+msgstr "Incluir si se paga en moneda extranjera"
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_statement__foreign_payment_journal_id
+msgid "Journal that pays the foreign currency (dollars) part of the statement: the foreign currency journal of the bank, or the bank journal of the statement to pay the dollars in pesos (D-T43)."
+msgstr "Diario que paga la parte en moneda extranjera (dólares) del resumen: el diario en moneda extranjera del banco, o el diario del banco del resumen para pagar los dólares en pesos (D-T43)."
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_statement_close_wizard__bank_journal_id
+msgid "Journal that pays the part in the company currency."
+msgstr "Diario que paga la parte en la moneda de la compañía."
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_charge_rule__booking__line
+msgid "Line"
+msgstr "Línea"
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_charge_rule__booking
+msgid "Line: a line of the charges document, on the rule account (with the rule tax, if any). VAT of the charges and Perception: the statement line is not a document line; the rule tax is added to the charges document with the amount printed in the statement."
+msgstr "Línea: una línea del comprobante de gastos, en la cuenta de la regla (con el impuesto de la regla, si tiene). IVA de las comisiones y Percepción: la línea del resumen no es una línea del comprobante; el impuesto de la regla se agrega al comprobante de gastos con el importe impreso en el resumen."
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_charge_rule__tax_id
+msgid "Line: replaces the default tax of the bank for the lines of this rule. VAT of the charges and Perception: the tax added to the document, with the printed amount."
+msgstr "Línea: reemplaza el impuesto por defecto del banco en las líneas de esta regla. IVA de las comisiones y Percepción: el impuesto que se agrega al comprobante, con el importe impreso."
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/wizards/statement_close_wizard.py:0
+msgid "Payment of the statement: pesos with %(pesos)s, foreign currency with %(foreign)s."
+msgstr "Pago del resumen: pesos con %(pesos)s, moneda extranjera con %(foreign)s."
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_charge_rule__booking__perception
+msgid "Perception"
+msgstr "Percepción"
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_close_wizard__bank_journal_id
+msgid "Peso payment journal"
+msgstr "Diario de pago en pesos"
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_closing.py:0
+msgid "The charges document %s has no line to carry the VAT and perceptions: they were booked as lines."
+msgstr "El comprobante de gastos %s no tiene una línea que lleve el IVA y las percepciones: se registraron como líneas."
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_closing.py:0
+msgid "The closing documents of %s already exist: the foreign currency payment journal cannot change, the documents would not follow."
+msgstr "Los comprobantes del cierre de %s ya existen: el diario de pago en moneda extranjera no se puede cambiar, los comprobantes no acompañarían el cambio."
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_closing.py:0
+msgid "The rule %s adds a tax to the document: choose the tax."
+msgstr "La regla %s agrega un impuesto al comprobante: elegí el impuesto."
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_closing.py:0
+msgid "The rule %s books a line: choose its account."
+msgstr "La regla %s registra una línea: elegí su cuenta."
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_close_wizard_view_form
+msgid ""
+"The statement has a part in foreign currency. Choose how each part is paid: the closing\n"
+"                    documents and the payments follow this choice."
+msgstr ""
+"El resumen tiene una parte en moneda extranjera. Elegí cómo se paga cada parte: los\n"
+"                    comprobantes del cierre y los pagos siguen esta elección."
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_closing.py:0
+msgid "The tax %(tax)s of the rule %(rule)s has no amount: Odoo creates no tax line for it."
+msgstr "El impuesto %(tax)s de la regla %(rule)s no tiene importe: Odoo no crea una línea de impuesto para él."
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/wizards/statement_close_wizard.py:0
+msgid "Two debits from %s: one for the pesos and one for the dollars paid in pesos."
+msgstr "Dos débitos de %s: uno por los pesos y otro por los dólares pagados en pesos."
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/wizards/statement_close_wizard.py:0
+msgid "Two payments in pesos: the pesos with %(pesos)s and the dollars paid in pesos with %(foreign)s."
+msgstr "Dos pagos en pesos: los pesos con %(pesos)s y los dólares pagados en pesos con %(foreign)s."
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/wizards/statement_close_wizard.py:0
+msgid "Two payments: the pesos with %(pesos)s and the dollars in dollars with %(foreign)s."
+msgstr "Dos pagos: los pesos con %(pesos)s y los dólares en dólares con %(foreign)s."
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_charge_rule__booking__vat
+msgid "VAT of the charges"
+msgstr "IVA de las comisiones"

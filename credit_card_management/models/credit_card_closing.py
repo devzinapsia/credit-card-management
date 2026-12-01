@@ -1,7 +1,7 @@
 from collections import defaultdict
 
 from odoo import Command, _, api, fields, models
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 from .credit_card_account import normalize_tokens
 
@@ -61,6 +61,13 @@ class CreditCardBank(models.Model):
              "a 0% tax unless accounting decides otherwise (D-18).",
     )
     charge_rule_ids = fields.One2many("credit.card.charge.rule", "bank_id", string="Charge rules")
+    foreign_journal_id = fields.Many2one(
+        "account.journal", string="Foreign currency journal",
+        domain="[('type', 'in', ('bank', 'cash')), ('currency_id', '!=', False), ('company_id', 'in', [company_id, False])]",
+        help="Bank journal in foreign currency (dollars) that pays the foreign currency part of the statements. "
+             "Leave it empty when the company has no dollar account: the dollars are then paid in pesos from the "
+             "bank journal (D-T43).",
+    )
     payment_grouping = fields.Selection(
         [("none", "Do not register"), ("per_currency", "One payment per currency")],
         string="Statement payment", default="none", required=True,
@@ -70,7 +77,12 @@ class CreditCardBank(models.Model):
 
 
 class CreditCardChargeRule(models.Model):
-    """Account of a charge or tax line, recognized by a word of its description (D-18)."""
+    """How a charge or tax line is booked, recognized by a word of its description (D-18, D-T42).
+
+    "Line": a line of the charges document, on the rule account. "VAT of the
+    charges" and "Perception": no line; the rule tax is added to the charges
+    document with the amount printed in the statement, never the computed one.
+    """
 
     _name = "credit.card.charge.rule"
     _description = "Credit card charge rule"
@@ -86,12 +98,42 @@ class CreditCardChargeRule(models.Model):
         [("any", "Any"), ("fee", "Fee"), ("tax", "Tax"), ("interest", "Interest")],
         string="Applies to", default="any", required=True,
     )
-    account_id = fields.Many2one("account.account", required=True)
+    booking = fields.Selection(
+        [("line", "Line"), ("vat", "VAT of the charges"), ("perception", "Perception")],
+        string="Book as", default="line", required=True,
+        help="Line: a line of the charges document, on the rule account (with the rule tax, if any). "
+             "VAT of the charges and Perception: the statement line is not a document line; the rule tax is "
+             "added to the charges document with the amount printed in the statement.",
+    )
+    account_id = fields.Many2one(
+        "account.account", string="Account",
+        help="Account of the lines booked as Line. The tax modes use the accounts of their tax.",
+    )
     tax_id = fields.Many2one(
         "account.tax", string="Tax",
         domain="[('type_tax_use', '=', 'purchase'), ('company_id', '=', company_id)]",
-        help="Replaces the default tax of the bank for the lines of this rule.",
+        help="Line: replaces the default tax of the bank for the lines of this rule. VAT of the charges and "
+             "Perception: the tax added to the document, with the printed amount.",
     )
+    include_foreign_payment = fields.Boolean(
+        string="Include when paid in foreign currency", default=True,
+        help="Clear it for the charges the bank does not apply when the foreign currency part is paid with a "
+             "foreign currency account (e.g. the perception on purchases in dollars paid in pesos).",
+    )
+
+    @api.constrains("booking", "account_id", "tax_id")
+    def _check_booking(self):
+        for rule in self:
+            if rule.booking == "line" and not rule.account_id:
+                raise ValidationError(_("The rule %s books a line: choose its account.", rule.keyword))
+            if rule.booking != "line":
+                if not rule.tax_id:
+                    raise ValidationError(_("The rule %s adds a tax to the document: choose the tax.", rule.keyword))
+                if rule.tax_id.amount_type in ("percent", "fixed", "division") and not rule.tax_id.amount:
+                    raise ValidationError(_(
+                        "The tax %(tax)s of the rule %(rule)s has no amount: Odoo creates no tax line for it.",
+                        tax=rule.tax_id.name, rule=rule.keyword,
+                    ))
 
     def _matches(self, line):
         self.ensure_one()
@@ -194,7 +236,40 @@ class CreditCardStatement(models.Model):
         string="Statement payments", readonly=True, copy=False,
     )
     create_closing_documents = fields.Boolean(related="bank_id.create_closing_documents")
+    foreign_payment_journal_id = fields.Many2one(
+        "account.journal", string="Foreign currency payment journal",
+        compute="_compute_foreign_payment_journal_id", store=True, readonly=False, tracking=True,
+        domain="[('type', 'in', ('bank', 'cash')), ('company_id', 'in', [company_id, False])]",
+        help="Journal that pays the foreign currency (dollars) part of the statement: the foreign currency "
+             "journal of the bank, or the bank journal of the statement to pay the dollars in pesos (D-T43).",
+    )
+    paid_in_foreign_currency = fields.Boolean(
+        compute="_compute_paid_in_foreign_currency", string="Foreign part paid in foreign currency",
+    )
     payment_grouping = fields.Selection(related="bank_id.payment_grouping")
+
+    @api.depends("bank_id", "bank_journal_id")
+    def _compute_foreign_payment_journal_id(self):
+        for statement in self:
+            if not statement.foreign_payment_journal_id:
+                statement.foreign_payment_journal_id = (
+                    statement.bank_id.foreign_journal_id or statement.bank_journal_id
+                )
+
+    @api.depends("foreign_payment_journal_id", "company_id")
+    def _compute_paid_in_foreign_currency(self):
+        for statement in self:
+            currency = statement.foreign_payment_journal_id.currency_id
+            statement.paid_in_foreign_currency = bool(currency) and currency != statement.company_id.currency_id
+
+    @api.constrains("foreign_payment_journal_id")
+    def _check_foreign_payment_journal(self):
+        for statement in self:
+            if statement.closing_move_ids.filtered(lambda m: m.state != "cancel"):
+                raise ValidationError(_(
+                    "The closing documents of %s already exist: the foreign currency payment journal cannot "
+                    "change, the documents would not follow.", statement.name,
+                ))
 
     @api.depends("closing_move_ids")
     def _compute_closing_move_count(self):
@@ -209,12 +284,24 @@ class CreditCardStatement(models.Model):
 
         Consumption: purchases, installments and refunds of every card
         (authorized or not: the company pays the whole statement). Charges:
-        fees, taxes and interest. Payments and the previous balance are
-        never booked again.
+        fees, taxes and interest, except the ones the bank does not apply
+        when the foreign currency part is paid in foreign currency (D-T43).
+        Payments and the previous balance are never booked again.
         """
         self.ensure_one()
         types = CONSUMPTION_TYPES if kind == "consumption" else CHARGE_TYPES
-        return self.transaction_ids.filtered(lambda l: l.in_last_reading and l.line_type in types)
+        lines = self.transaction_ids.filtered(lambda l: l.in_last_reading and l.line_type in types)
+        if kind == "charges":
+            lines = lines.filtered(lambda l: not self._charge_excluded(l))
+        return lines
+
+    def _charge_excluded(self, line):
+        """A charge left out because the foreign part is paid in foreign currency (D-T43)."""
+        self.ensure_one()
+        if not self.paid_in_foreign_currency:
+            return False
+        rule = self._charge_rule(line)
+        return bool(rule) and not rule.include_foreign_payment
 
     def _charge_rule(self, line):
         self.ensure_one()
@@ -224,16 +311,56 @@ class CreditCardStatement(models.Model):
         self.ensure_one()
         bank = self.bank_id
         rule = self._charge_rule(line)
-        if rule:
+        if rule and rule.account_id:
             return rule.account_id
-        if line.line_type == "tax":
+        if line.line_type == "tax" or (rule and rule.booking != "line"):
             return bank.taxes_account_id or bank.charges_account_id
         return bank.charges_account_id
 
-    def _charge_taxes(self, line):
-        """Hook: taxes of a charge line (D-18: tax treatment still open)."""
+    def _charge_taxes(self, line, document_taxes=None):
+        """Hook: taxes of a charge line booked as a line (D-18, D-T42).
+
+        The taxes of the document (VAT and perceptions with printed amounts)
+        go on every line; the default tax of the bank is left out when the
+        document has its VAT, so a line never carries two VAT taxes.
+        """
         self.ensure_one()
-        return self._charge_rule(line).tax_id or self.bank_id.charges_tax_id
+        document_taxes = document_taxes or {}
+        rule = self._charge_rule(line)
+        # A tax rule booked as a line (no document line to carry it) is the
+        # tax amount itself: its tax is never computed on top of it.
+        taxes = rule.tax_id if rule and rule.booking == "line" else self.env["account.tax"]
+        has_vat = any(booking == "vat" for booking, _amount in document_taxes.values())
+        if not taxes and not has_vat:
+            taxes = self.bank_id.charges_tax_id
+        for tax in document_taxes:
+            taxes |= tax
+        return taxes
+
+    def _charge_document_split(self, lines):
+        """Split the charge lines: document lines and document taxes (D-T42).
+
+        Returns (line records, {tax: (booking, printed amount)}). Lines of the
+        VAT and perception rules are not document lines: their printed
+        amounts are summed per tax. With no document line to carry the
+        taxes, they are booked as lines instead (rule account, else the
+        bank taxes account).
+        """
+        self.ensure_one()
+        base = self.env["credit.card.transaction"]
+        taxed = self.env["credit.card.transaction"]
+        document_taxes = {}
+        for line in lines:
+            rule = self._charge_rule(line)
+            if rule and rule.booking != "line":
+                taxed |= line
+                booking, amount = document_taxes.get(rule.tax_id, (rule.booking, 0.0))
+                document_taxes[rule.tax_id] = (booking, amount + line.amount)
+            else:
+                base |= line
+        if not base:
+            return taxed, {}
+        return base, document_taxes
 
     def _prepare_closing_document_vals(self, kind, currency, lines):
         """Hook: values of one closing document (bridges add fiscal data)."""
@@ -255,13 +382,14 @@ class CreditCardStatement(models.Model):
             ref = _("%(brand)s consumption in %(currency)s - %(statement)s",
                     brand=brand.name, currency=currency.name, statement=self.name)
         else:
+            base, document_taxes = self._charge_document_split(lines)
             invoice_lines = [Command.create({
                 "name": line.description,
                 "account_id": self._charge_account(line).id,
                 "quantity": 1,
                 "price_unit": sign * line.amount,
-                "tax_ids": [Command.set(self._charge_taxes(line).ids)],
-            }) for line in lines]
+                "tax_ids": [Command.set(self._charge_taxes(line, document_taxes).ids)],
+            }) for line in base]
             journal = bank.charges_journal_id
             ref = _("%(brand)s charges and taxes in %(currency)s - %(statement)s",
                     brand=brand.name, currency=currency.name, statement=self.name)
@@ -280,6 +408,44 @@ class CreditCardStatement(models.Model):
             "credit_card_document_kind": kind,
             "invoice_line_ids": invoice_lines,
         }
+
+    def _apply_printed_taxes(self, move, lines):
+        """Book the VAT and perceptions with the amounts printed (D-T42).
+
+        Odoo computes the taxes of the document; the statement is what the
+        bank charged, so each tax line takes the printed amount, whatever
+        the type of the tax (percent or fixed). Applied last, after the
+        bridges prepared the document.
+        """
+        self.ensure_one()
+        base, document_taxes = self._charge_document_split(lines)
+        if not document_taxes:
+            if any(rule.booking != "line" for rule in map(self._charge_rule, base) if rule):
+                self.message_post(body=_(
+                    "The charges document %s has no line to carry the VAT and perceptions: they were booked "
+                    "as lines.", move.ref,
+                ))
+            return
+        notes = []
+        with move._sync_dynamic_line(
+            existing_key_fname="term_key", needed_vals_fname="needed_terms",
+            needed_dirty_fname="needed_terms_dirty", line_type="payment_term", container={"records": move},
+        ):
+            for tax, (booking, printed) in document_taxes.items():
+                tax_lines = move.line_ids.filtered(lambda l, tax=tax: l.tax_line_id == tax)
+                if not tax_lines:
+                    notes.append(_("%s: no tax line in the document.", tax.name))
+                    continue
+                computed = sum(tax_lines.mapped("amount_currency"))
+                if booking == "vat" and not move.currency_id.is_zero(computed - printed):
+                    notes.append(_(
+                        "%(tax)s: computed %(computed)s, printed %(printed)s; the printed amount was booked.",
+                        tax=tax.name, computed=computed, printed=printed,
+                    ))
+                tax_lines[0].amount_currency += printed - computed
+            move._compute_amount()
+        if notes:
+            self.message_post(body=_("Charges document %(doc)s: %(notes)s", doc=move.ref, notes=" ".join(notes)))
 
     def _check_closing_configuration(self):
         self.ensure_one()
@@ -315,6 +481,8 @@ class CreditCardStatement(models.Model):
                     move = self.env["account.move"].sudo().create(
                         statement._prepare_closing_document_vals(kind, currency, lines)
                     )
+                    if kind == "charges":
+                        statement._apply_printed_taxes(move, lines)
                     if statement.bank_id.post_closing_documents:
                         move.action_post()
                     moves |= move
@@ -365,14 +533,22 @@ class CreditCardStatement(models.Model):
             if not to_pay:
                 raise UserError(_("The closing documents are already paid."))
             payments = self.env["account.payment"]
+            local = statement.company_id.currency_id
             for currency in to_pay.currency_id:
                 group = to_pay.filtered(lambda m: m.currency_id == currency)
+                journal = statement.bank_journal_id if currency == local else statement.foreign_payment_journal_id
+                journal = journal or statement.bank_journal_id
+                # D-T43: the foreign part paid from a peso journal is a peso
+                # debit (pesified); from a foreign currency journal, a payment
+                # in that currency.
+                payment_currency = journal.currency_id or local
                 wizard = self.env["account.payment.register"].with_context(
                     active_model="account.move", active_ids=group.ids,
                 ).create({
-                    "journal_id": statement.bank_journal_id.id,
+                    "journal_id": journal.id,
                     "payment_date": statement.due_date,
                     "group_payment": True,
+                    "currency_id": payment_currency.id,
                 })
                 payments |= wizard._create_payments()
             statement.sudo().with_context(credit_card_allow_done_write=True).write({
@@ -404,6 +580,41 @@ class CreditCardStatement(models.Model):
             except UserError as error:
                 errors.append(error.args[0])
         return errors
+
+    def _needs_payment_choice(self):
+        """The statement has a foreign currency part to pay (D-T43)."""
+        self.ensure_one()
+        local = self.company_id.currency_id
+        lines = self._closing_lines("consumption") | self._closing_lines("charges")
+        return self.bank_id.create_closing_documents and bool(lines.filtered(lambda l: l.currency_id != local))
+
+    def action_mark_done(self):
+        """"Mark as done" button: asks how the foreign currency part is paid
+        when there is one, then closes (D-T43). action_done() stays callable
+        with the journals stored in the statement."""
+        self.ensure_one()
+        self._check_user_rights()
+        if self.state != "in_process":
+            raise UserError(_("Only statements in process can be done."))
+        if not self._needs_payment_choice():
+            return self.action_done()
+        errors = self._check_can_close()
+        if errors:
+            raise UserError(_("The statement %(name)s cannot be done:\n%(errors)s",
+                              name=self.name, errors="\n".join("- %s" % e for e in errors)))
+        wizard = self.env["credit.card.statement.close.wizard"].create({
+            "statement_id": self.id,
+            "bank_journal_id": self.bank_journal_id.id,
+            "foreign_payment_journal_id": (self.foreign_payment_journal_id or self.bank_journal_id).id,
+        })
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Mark as done"),
+            "res_model": wizard._name,
+            "res_id": wizard.id,
+            "view_mode": "form",
+            "target": "new",
+        }
 
     def action_done(self):
         result = super().action_done()

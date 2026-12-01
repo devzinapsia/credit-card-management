@@ -24,7 +24,7 @@ STATEMENT_ACTIONS = [
     "action_read_pdf", "get_reading_progress", "action_after_reading", "action_start_process",
     "action_back_to_draft", "action_done", "action_reprocess", "action_send_voucher_requests",
     "action_generate_payments", "action_authorize_pending", "action_create_employee_debts",
-    "action_create_closing_documents", "action_register_statement_payment",
+    "action_create_closing_documents", "action_register_statement_payment", "action_mark_done",
 ]
 TRANSACTION_ACTIONS = [
     "action_authorize", "action_reset_authorization", "action_mark_reviewed", "action_create_employee_debt",
@@ -196,6 +196,18 @@ class TestSecurityAttacks(CreditCardCommon):
         self.assertNotEqual(action.get("res_id"), wizard.id)
         self.assertEqual(wizard.step, "upload")
         self.assertFalse(wizard.statement_id)
+
+    def test_close_wizard_needs_rights_on_the_statement(self):
+        """credit.card.statement.close.wizard (D-T43): a user without credit
+        card rights cannot close a statement through it."""
+        self.statement.action_start_process()
+        wizard = self.env["credit.card.statement.close.wizard"].create({
+            "statement_id": self.statement.id, "bank_journal_id": self.bank_journal.id,
+            "foreign_payment_journal_id": self.bank_journal.id,
+        })
+        for user in (self.plain_user, self.jane_user, self.boss_user):
+            self._assert_refused(wizard.with_user(user), "action_confirm")
+        self.assertEqual(self.statement.state, "in_process")
 
     def test_cannot_create_statement_in_another_company(self):
         other = self.env["res.company"].create({"name": "Other company"})

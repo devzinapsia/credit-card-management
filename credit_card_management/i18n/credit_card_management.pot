@@ -616,6 +616,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_claim_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_setup_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_create_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_close_wizard_view_form
 msgid "Cancel"
 msgstr ""
 
@@ -928,6 +929,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_create_wizard__company_id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__company_id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__company_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_close_wizard__company_id
 msgid "Company"
 msgstr ""
 
@@ -1110,6 +1112,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_create_wizard__create_uid
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__create_uid
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__create_uid
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_close_wizard__create_uid
 msgid "Created by"
 msgstr ""
 
@@ -1131,6 +1134,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_create_wizard__create_date
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__create_date
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__create_date
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_close_wizard__create_date
 msgid "Created on"
 msgstr ""
 
@@ -1275,6 +1279,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__currency_id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__currency_id
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_close_wizard__currency_id
 msgid "Currency"
 msgstr ""
 
@@ -1391,6 +1396,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__display_name
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__display_name
 #: model:ir.model.fields,field_description:credit_card_management.field_res_company__display_name
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_close_wizard__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -1711,6 +1717,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__id
 #: model:ir.model.fields,field_description:credit_card_management.field_res_company__id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_close_wizard__id
 msgid "ID"
 msgstr ""
 
@@ -1891,6 +1898,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_create_wizard__write_uid
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__write_uid
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__write_uid
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_close_wizard__write_uid
 msgid "Last Updated by"
 msgstr ""
 
@@ -1912,6 +1920,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_create_wizard__write_date
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__write_date
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__write_date
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_close_wizard__write_date
 msgid "Last Updated on"
 msgstr ""
 
@@ -2053,6 +2062,8 @@ msgstr ""
 
 #. module: credit_card_management
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
+#: code:addons/credit_card_management/models/credit_card_closing.py:0
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_close_wizard_view_form
 msgid "Mark as done"
 msgstr ""
 
@@ -2525,6 +2536,8 @@ msgstr ""
 #. module: credit_card_management
 #. odoo-python
 #: code:addons/credit_card_management/models/credit_card_statement.py:0
+#: code:addons/credit_card_management/models/credit_card_closing.py:0
+#: code:addons/credit_card_management/wizards/statement_close_wizard.py:0
 msgid "Only statements in process can be done."
 msgstr ""
 
@@ -3251,6 +3264,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__statement_id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__statement_id
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_close_wizard__statement_id
 msgid "Statement"
 msgstr ""
 
@@ -3629,6 +3643,7 @@ msgstr ""
 #. module: credit_card_management
 #. odoo-python
 #: code:addons/credit_card_management/models/credit_card_statement.py:0
+#: code:addons/credit_card_management/models/credit_card_closing.py:0
 msgid ""
 "The statement %(name)s cannot be done:\n"
 "%(errors)s"
@@ -3752,12 +3767,14 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_list
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_list_self
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_voucher_move_view_list
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_list
 msgid "Total"
 msgstr ""
 
 #. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__amount_reported
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__amount_to_pay
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_close_wizard__amount_to_pay
 msgid "Total to pay"
 msgstr ""
 
@@ -4433,22 +4450,26 @@ msgstr ""
 #. module: credit_card_management
 #: model:ir.model.fields,help:credit_card_management.field_credit_card_statement__amount_to_pay
 #: model:ir.model.fields,help:credit_card_management.field_credit_card_brand__last_amount_to_pay
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_statement_close_wizard__amount_to_pay
 msgid "Total to pay in the company currency, as printed in the statement."
 msgstr ""
 
 #. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__foreign_currency_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_close_wizard__foreign_currency_id
 msgid "Foreign currency"
 msgstr ""
 
 #. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__amount_to_pay_foreign
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_close_wizard__amount_to_pay_foreign
 msgid "Total to pay (foreign currency)"
 msgstr ""
 
 #. module: credit_card_management
 #: model:ir.model.fields,help:credit_card_management.field_credit_card_statement__amount_to_pay_foreign
 #: model:ir.model.fields,help:credit_card_management.field_credit_card_brand__last_amount_to_pay_foreign
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_statement_close_wizard__amount_to_pay_foreign
 msgid "Total to pay in foreign currency (usually US dollars), as printed in the statement."
 msgstr ""
 
@@ -4480,4 +4501,185 @@ msgstr ""
 #. module: credit_card_management
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_brand_view_kanban
 msgid "<span>Total to pay:</span>"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_closing.py:0
+msgid "%(tax)s: computed %(computed)s, printed %(printed)s; the printed amount was booked."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_closing.py:0
+msgid "%s: no tax line in the document."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_statement_close_wizard__foreign_payment_journal_id
+msgid "A foreign currency journal pays the dollars in dollars; a peso journal pays them in pesos."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_charge_rule__account_id
+msgid "Account of the lines booked as Line. The tax modes use the accounts of their tax."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_bank__foreign_journal_id
+msgid "Bank journal in foreign currency (dollars) that pays the foreign currency part of the statements. Leave it empty when the company has no dollar account: the dollars are then paid in pesos from the bank journal (D-T43)."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_charge_rule__booking
+msgid "Book as"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_closing.py:0
+msgid "Charges document %(doc)s: %(notes)s"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/wizards/statement_close_wizard.py:0
+msgid "Charges left out of the charges document: %s."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_charge_rule__include_foreign_payment
+msgid "Clear it for the charges the bank does not apply when the foreign currency part is paid with a foreign currency account (e.g. the perception on purchases in dollars paid in pesos)."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model,name:credit_card_management.model_credit_card_statement_close_wizard
+msgid "Credit card statement closing"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_bank__foreign_journal_id
+msgid "Foreign currency journal"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__foreign_payment_journal_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_close_wizard__foreign_payment_journal_id
+msgid "Foreign currency payment journal"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__paid_in_foreign_currency
+msgid "Foreign part paid in foreign currency"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_close_wizard__payment_summary
+msgid "How it is paid"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_charge_rule__include_foreign_payment
+msgid "Include when paid in foreign currency"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_statement__foreign_payment_journal_id
+msgid "Journal that pays the foreign currency (dollars) part of the statement: the foreign currency journal of the bank, or the bank journal of the statement to pay the dollars in pesos (D-T43)."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_statement_close_wizard__bank_journal_id
+msgid "Journal that pays the part in the company currency."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_charge_rule__booking__line
+msgid "Line"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_charge_rule__booking
+msgid "Line: a line of the charges document, on the rule account (with the rule tax, if any). VAT of the charges and Perception: the statement line is not a document line; the rule tax is added to the charges document with the amount printed in the statement."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_charge_rule__tax_id
+msgid "Line: replaces the default tax of the bank for the lines of this rule. VAT of the charges and Perception: the tax added to the document, with the printed amount."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/wizards/statement_close_wizard.py:0
+msgid "Payment of the statement: pesos with %(pesos)s, foreign currency with %(foreign)s."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_charge_rule__booking__perception
+msgid "Perception"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_close_wizard__bank_journal_id
+msgid "Peso payment journal"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_closing.py:0
+msgid "The charges document %s has no line to carry the VAT and perceptions: they were booked as lines."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_closing.py:0
+msgid "The closing documents of %s already exist: the foreign currency payment journal cannot change, the documents would not follow."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_closing.py:0
+msgid "The rule %s adds a tax to the document: choose the tax."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_closing.py:0
+msgid "The rule %s books a line: choose its account."
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_close_wizard_view_form
+msgid ""
+"The statement has a part in foreign currency. Choose how each part is paid: the closing\n"
+"                    documents and the payments follow this choice."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_closing.py:0
+msgid "The tax %(tax)s of the rule %(rule)s has no amount: Odoo creates no tax line for it."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/wizards/statement_close_wizard.py:0
+msgid "Two debits from %s: one for the pesos and one for the dollars paid in pesos."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/wizards/statement_close_wizard.py:0
+msgid "Two payments in pesos: the pesos with %(pesos)s and the dollars paid in pesos with %(foreign)s."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/wizards/statement_close_wizard.py:0
+msgid "Two payments: the pesos with %(pesos)s and the dollars in dollars with %(foreign)s."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_charge_rule__booking__vat
+msgid "VAT of the charges"
 msgstr ""

@@ -63,7 +63,7 @@
                             invisible="not closing_move_count or payment_grouping != 'per_currency'"/>
                     <field name="create_closing_documents" invisible="1"/>
                     <field name="payment_grouping" invisible="1"/>
-                    <button name="action_done" type="object" string="Mark as done" class="btn-primary"
+                    <button name="action_mark_done" type="object" string="Mark as done" class="btn-primary"
                             invisible="state != 'in_process'"
                             confirm="A done statement can no longer be changed. Continue?"/>
                     <button name="action_back_to_draft" type="object" string="Back to draft"
@@ -122,6 +122,8 @@
                             <field name="brand_id" readonly="state != 'draft'" options="{'no_create': True}"/>
                             <field name="bank_id"/>
                             <field name="bank_journal_id" readonly="state == 'done'" options="{'no_create': True}"/>
+                            <field name="foreign_payment_journal_id" readonly="state == 'done' or closing_move_count"
+                                   invisible="not create_closing_documents" options="{'no_create': True}"/>
                             <field name="attachment_id" readonly="1"/>
                         </group>
                         <group>

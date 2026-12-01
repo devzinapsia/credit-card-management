@@ -197,6 +197,209 @@ class TestClosing(CreditCardCommon):
         with self.assertRaises(UserError):
             statement.action_register_statement_payment()
 
+    # ------------------------------------------------------------------
+    # VAT and perceptions with printed amounts (D-T42)
+    # ------------------------------------------------------------------
+    def _tax(self, name, amount, amount_type="percent", account=None):
+        return self.env["account.tax"].create({
+            "name": name, "amount": amount, "amount_type": amount_type, "type_tax_use": "purchase",
+            "invoice_repartition_line_ids": [
+                (0, 0, {"repartition_type": "base"}),
+                (0, 0, {"repartition_type": "tax", "account_id": (account or self.vat_account).id}),
+            ],
+            "refund_repartition_line_ids": [
+                (0, 0, {"repartition_type": "base"}),
+                (0, 0, {"repartition_type": "tax", "account_id": (account or self.vat_account).id}),
+            ],
+        })
+
+    def _charges_payload(self, vat=20.95, perception=7.5, fee=100.0):
+        """PAYLOAD with a printed VAT that differs from 21% of the fee and a
+        perception whose base is not the fee (synthetic figures)."""
+        payload = copy.deepcopy(PAYLOAD)
+        lines = payload["transactions"]
+        fee_line = next(l for l in lines if l["line_type"] == "fee")
+        vat_line = next(l for l in lines if l["description"] == "DB IVA 21%")
+        if fee:
+            fee_line["amount"] = fee
+        else:
+            lines.remove(fee_line)
+        vat_line["amount"] = vat
+        lines.append(dict(vat_line, description="PERCEP IIBB 2%", amount=perception, notes="Base 375,00"))
+        ars_total = 500.0 + 300.0 + (fee or 0.0) + vat + perception
+        payload["statement"]["totals"][0]["total_to_pay"] = round(ars_total, 2)
+        return payload
+
+    def _set_tax_rules(self):
+        self.perc_account = self.env["account.account"].create({
+            "name": "Perception suffered", "code": "119993", "account_type": "asset_current",
+        })
+        self.vat21 = self._tax("VAT 21% test", 21.0)
+        self.perception = self._tax("Perception test", 1.0, "fixed", self.perc_account)
+        self.bank.charge_rule_ids = [(5, 0, 0),
+            (0, 0, {"keyword": "IVA", "line_type": "tax", "booking": "vat", "tax_id": self.vat21.id}),
+            (0, 0, {"keyword": "PERCEP", "line_type": "tax", "booking": "perception", "tax_id": self.perception.id}),
+        ]
+
+    def _close(self, payload):
+        statement = self._create_statement()
+        self._read(statement, payload)
+        statement.action_start_process()
+        statement.action_done()
+        return statement
+
+    def _charges(self, statement):
+        return statement.closing_move_ids.filtered(lambda m: m.credit_card_document_kind == "charges")
+
+    def _tax_amounts(self, move):
+        return {line.tax_line_id: line.amount_currency for line in move.line_ids if line.tax_line_id}
+
+    def test_vat_and_perceptions_take_the_printed_amounts(self):
+        self._set_tax_rules()
+        # The bank default tax (a 0% VAT) never doubles the VAT of the rule.
+        self.bank.charges_tax_id = self._tax("VAT not applicable test", 0.0)
+        statement = self._close(self._charges_payload())
+        charges = self._charges(statement)
+        # One document line (the fee) carrying the VAT and the perception.
+        self.assertEqual(charges.invoice_line_ids.mapped("name"), ["COMISION MANT DE CTA"])
+        self.assertEqual(charges.invoice_line_ids.account_id, self.expense)
+        self.assertEqual(charges.invoice_line_ids.tax_ids, self.vat21 | self.perception)
+        # Printed amounts, not the computed ones: 21% of 100 is 21.00 and the
+        # fixed tax computes 1.00.
+        self.assertEqual(self._tax_amounts(charges), {self.vat21: 20.95, self.perception: 7.5})
+        self.assertAlmostEqual(charges.amount_total, 128.45)
+        self.assertTrue(statement.message_ids.filtered(
+            lambda m: "printed amount was booked" in (m.body or "") and "VAT 21% test" in (m.body or "")
+        ))
+        # They survive a write and the posting.
+        charges.write({"ref": "checked"})
+        charges.action_post()
+        self.assertEqual(self._tax_amounts(charges), {self.vat21: 20.95, self.perception: 7.5})
+        self.assertAlmostEqual(charges.amount_total, 128.45)
+        tax_line = charges.line_ids.filtered(lambda l: l.tax_line_id == self.perception)
+        self.assertEqual(tax_line.account_id, self.perc_account)
+        # Idempotent: closing documents are not created twice.
+        moves = statement.closing_move_ids
+        statement.action_create_closing_documents()
+        self.assertEqual(statement.closing_move_ids, moves)
+
+    def test_percent_perception_takes_the_printed_amount(self):
+        self._set_tax_rules()
+        percent = self._tax("Perception 3% test", 3.0, account=self.perc_account)
+        self.bank.charge_rule_ids.filtered(lambda r: r.booking == "perception").tax_id = percent
+        statement = self._close(self._charges_payload(perception=11.25))
+        self.assertEqual(self._tax_amounts(self._charges(statement))[percent], 11.25)  # 3% of 100 would be 3.00
+
+    def test_taxes_without_a_document_line_are_booked_as_lines(self):
+        self._set_tax_rules()
+        statement = self._close(self._charges_payload(fee=0.0))
+        charges = self._charges(statement)
+        self.assertEqual(len(charges.invoice_line_ids), 2)
+        self.assertFalse(charges.line_ids.filtered("tax_line_id"))
+        self.assertEqual(charges.invoice_line_ids.account_id, self.expense)  # bank taxes account
+        self.assertAlmostEqual(charges.amount_total, 28.45)
+        self.assertTrue(statement.message_ids.filtered(lambda m: "no line to carry" in (m.body or "")))
+
+    def test_rule_requirements_per_booking(self):
+        Rule = self.env["credit.card.charge.rule"]
+        with self.assertRaises(ValidationError):
+            Rule.create({"bank_id": self.bank.id, "keyword": "COMISION", "booking": "line"})
+        with self.assertRaises(ValidationError):
+            Rule.create({"bank_id": self.bank.id, "keyword": "IVA", "booking": "vat"})
+        with self.assertRaises(ValidationError):
+            Rule.create({"bank_id": self.bank.id, "keyword": "PERCEP", "booking": "perception",
+                         "tax_id": self._tax("Zero test", 0.0).id})
+        rule = Rule.create({"bank_id": self.bank.id, "keyword": "PERCEP", "booking": "perception",
+                            "tax_id": self._tax("Perc test", 1.0, "fixed").id})
+        self.assertFalse(rule.account_id, "a tax rule needs no account")
+        self.assertTrue(rule.include_foreign_payment, "included by default")
+
+    # ------------------------------------------------------------------
+    # Foreign currency part: journal, excluded charges, payments (D-T43)
+    # ------------------------------------------------------------------
+    def _foreign_journal(self):
+        # The test company works in dollars: the "foreign" currency here is ARS.
+        return self.env["account.journal"].create({
+            "name": "Banco Test ARS", "type": "bank", "code": "BTAR", "currency_id": self.ars.id,
+        })
+
+    def test_charge_left_out_only_when_paid_in_foreign_currency(self):
+        self.bank.charge_rule_ids.include_foreign_payment = False  # the IVA line rule
+        in_local = self._close(PAYLOAD)
+        self.assertEqual(in_local.foreign_payment_journal_id, self.bank_journal)
+        self.assertFalse(in_local.paid_in_foreign_currency)
+        self.assertAlmostEqual(self._charges(in_local).amount_total, 121.0)
+
+        self.bank.foreign_journal_id = self._foreign_journal()
+        in_foreign = self._close(PAYLOAD)
+        self.assertEqual(in_foreign.foreign_payment_journal_id, self.bank.foreign_journal_id)
+        self.assertTrue(in_foreign.paid_in_foreign_currency)
+        charges = self._charges(in_foreign)
+        self.assertAlmostEqual(charges.amount_total, 100.0)
+        self.assertNotIn("DB IVA 21%", charges.invoice_line_ids.mapped("name"))
+
+    def test_foreign_part_paid_in_local_currency_from_the_same_journal(self):
+        statement = self._close(PAYLOAD)
+        statement.closing_move_ids.action_post()
+        statement.action_register_statement_payment()
+        payments = statement.statement_payment_ids
+        self.assertEqual(len(payments), 2)
+        self.assertEqual(payments.journal_id, self.bank_journal)
+        # Both debits in the company currency: the foreign part converted.
+        self.assertEqual(payments.currency_id, self.company.currency_id)
+        self.assertTrue(all(m.payment_state in ("paid", "in_payment") for m in statement.closing_move_ids))
+
+    def test_foreign_part_paid_with_the_foreign_currency_journal(self):
+        foreign_journal = self._foreign_journal()
+        self.bank.foreign_journal_id = foreign_journal
+        statement = self._close(PAYLOAD)
+        statement.closing_move_ids.action_post()
+        statement.action_register_statement_payment()
+        payments = statement.statement_payment_ids
+        self.assertEqual(len(payments), 2)
+        local = payments.filtered(lambda p: p.journal_id == self.bank_journal)
+        foreign = payments.filtered(lambda p: p.journal_id == foreign_journal)
+        self.assertEqual(local.currency_id, self.company.currency_id)
+        self.assertEqual(foreign.currency_id, self.ars)
+        self.assertAlmostEqual(foreign.amount, 800.0 + 121.0)
+        self.assertTrue(all(m.payment_state in ("paid", "in_payment") for m in statement.closing_move_ids))
+
+    def test_mark_done_asks_how_the_foreign_part_is_paid(self):
+        foreign_journal = self._foreign_journal()
+        self.bank.foreign_journal_id = foreign_journal
+        statement = self._create_statement()
+        self._read(statement)
+        statement.action_start_process()
+        action = statement.action_mark_done()
+        self.assertEqual(action["res_model"], "credit.card.statement.close.wizard")
+        self.assertEqual(statement.state, "in_process")
+        wizard = self.env[action["res_model"]].browse(action["res_id"])
+        self.assertEqual((wizard.bank_journal_id, wizard.foreign_payment_journal_id),
+                         (self.bank_journal, foreign_journal))
+        self.assertIn("in dollars", wizard.payment_summary)
+        # The user pays the dollars in pesos from the bank journal instead.
+        wizard.foreign_payment_journal_id = self.bank_journal
+        self.assertIn("Two debits", wizard.payment_summary)
+        wizard.action_confirm()
+        self.assertEqual(statement.state, "done")
+        self.assertEqual(statement.foreign_payment_journal_id, self.bank_journal)
+        self.assertTrue(statement.closing_move_ids)
+        # Without closing documents there is nothing to choose.
+        self.bank.create_closing_documents = False
+        other = self._create_statement()
+        self._read(other)
+        other.action_start_process()
+        other.action_mark_done()
+        self.assertEqual(other.state, "done")
+
+    def test_foreign_journal_locked_once_documents_exist(self):
+        statement = self._create_statement()
+        self._read(statement)
+        statement.action_start_process()
+        statement.action_create_closing_documents()
+        with self.assertRaises(ValidationError):
+            statement.foreign_payment_journal_id = self._foreign_journal()
+
     def test_closing_blocked_without_configuration_or_balance(self):
         self.bank.charges_journal_id = False
         statement = self._create_statement()
