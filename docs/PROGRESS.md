@@ -193,3 +193,4 @@ parámetros apagados o ganchos aislados (ver DECISIONS).
 
 - Resúmenes: el chatter siempre debajo de la grilla (parche del layout del chatter solo para `credit.card.statement` y estilo en columna para pantallas ≥1534 px), verificado en el navegador a 1812 px (D-T37).
 - Consumos: columna Resumen primera y visible; *Importe convertido* en moneda de la empresa con la última cotización hasta el cierre (D-T35); eliminar consumos leídos por error (D-T36). Knowledge: preguntas frecuentes de conversión, observaciones y eliminación.
+- 19.0.1.7.1: en Resúmenes la hoja ya no tiene el tope de 1400 px de Odoo: la grilla ocupa todo el ancho de la ventana (verificado a 1700 px).
