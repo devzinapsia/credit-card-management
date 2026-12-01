@@ -23,8 +23,8 @@
 <h2>2. Lectura con IA</h2>
 <p>La lectura tarda de segundos a unos minutos. Mientras tanto se ve una ventana <strong>Leyendo el resumen</strong> con el tiempo transcurrido; al terminar se abre el resumen sola. Con <strong>Seguir en segundo plano</strong> se cierra la ventana y la lectura continúa. Si después de un minuto y medio sigue <em>Esperando que empiece la lectura</em>, la acción planificada de lectura puede estar inactiva (pasa en las bases de staging): ver <a href="kt-article:faq">Preguntas frecuentes</a>. Al terminar:</p>
 <ul>
-<li>La pestaña <strong>Consumos</strong> tiene cada línea del resumen: compras, cuotas, comisiones, impuestos, intereses, pagos y devoluciones, con su tarjeta, titular, moneda y cuota.</li>
-<li>La pestaña <strong>Totales</strong> compara el <em>total a pagar</em> de cada moneda y el <em>subtotal de cada tarjeta</em> impresos en el PDF con la suma de las líneas leídas. Si no cuadran, el resumen queda <em>Leído, a revisar</em> con el detalle.</li>
+<li>La pestaña <strong>Consumos</strong> tiene cada línea del resumen: compras, cuotas, comisiones, impuestos, intereses y devoluciones, con su tarjeta, titular, moneda y cuota. El <strong>saldo anterior</strong> y los <strong>pagos y ajustes del resumen anterior</strong> ("SU PAGO", "Sus pagos y ajustes realizados") no son consumos y no se traen.</li>
+<li>La pestaña <strong>Totales</strong> compara el <em>total a pagar</em> de cada moneda y el <em>subtotal de cada tarjeta</em> impresos en el PDF con lo leído: saldo anterior + pagos y ajustes + líneas. Si no cuadran, el resumen queda <em>Leído, a revisar</em> con el detalle.</li>
 <li>Cada lectura queda registrada en <strong>Lecturas de IA</strong> (proveedor, modelo, fecha, resultado, errores y la respuesta recibida, con los números de tarjeta enmascarados).</li>
 </ul>
 <p>La IA <strong>solo lee el PDF</strong>: no tiene acceso a la base de datos de Odoo. Las tarjetas, los comprobantes y los empleados se identifican después, dentro de Odoo.</p>

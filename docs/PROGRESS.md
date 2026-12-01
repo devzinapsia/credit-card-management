@@ -203,3 +203,7 @@ parámetros apagados o ganchos aislados (ver DECISIONS).
 ## 2026-12-01 — Correo de comprobantes y actividad al responder (19.0.1.8.0)
 
 - Nuevo texto del pedido (del usuario), en el idioma del titular, con la tarjeta BANCO-MARCA-dígitos y el período AAAA-MM; pide responder el correo. Una respuesta por correo al resumen (`message_update`, solo correos entrantes) crea una actividad para quien envió el pedido (campo protegido `voucher_request_user_id`). El remitente se escapa en la nota (HTML). Probado con un correo real procesado por `message_process` (D-T39).
+
+## 2026-12-01 — Lectura: sin saldo anterior ni pagos del resumen anterior (19.0.1.9.0)
+
+- Los pagos y ajustes del resumen anterior ya no se crean como consumos: se filtran en Odoo (no solo en las instrucciones de la IA) y su suma por moneda va al nuevo campo *Pagos y ajustes* de los totales; el control pasa a ser saldo anterior + pagos + líneas. Las instrucciones piden informar cada pago una sola vez (BBVA lo imprime en el resumen y en "Sus pagos y ajustes realizados"). Al releer se quitan las líneas de pago anteriores (nota en el chatter); migración 19.0.1.9.0 para los resúmenes en borrador o en proceso (en zinapsia, GALICIA/2026-11 tiene dos). Sin lectura real de PDF con la IA: probado con respuestas simuladas (D-T40).

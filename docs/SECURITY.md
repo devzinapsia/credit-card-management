@@ -19,6 +19,7 @@ tienen que pasar siempre.
 | Costo de la IA | Lecturas repetidas que el proveedor cobra. | No se puede pedir una lectura mientras otra está en cola o en curso; límites de tamaño y páginas antes de enviar; un timeout no se reintenta. |
 | Correos de pedido de comprobantes | HTML inyectado en el correo. | `Markup` solo con `%` (escapa los valores), sin íconos ni SVG. |
 | Respuestas por correo al resumen | Remitente o texto con HTML; crear actividades por RPC sin acceso. | La actividad se crea solo en `message_update` (correos entrantes); el remitente se escapa en la nota; `message_update` exige leer el resumen (`TestSecurityAttacks.test_message_update_needs_access_to_the_statement`). |
+| Limpieza de pagos del resumen anterior | Usar la bandera de contexto para borrar consumos en proceso o esconder quién los borró. | El control de rol solo se omite con superusuario (código propio, nunca por RPC); el texto "Pagos del resumen anterior quitados" exige superusuario, la bandera y solo líneas de pago (`TestSecurityAttacks.test_payment_cleanup_context_cannot_hide_a_deletion`). |
 | Datos personales | Ver consumos de otros. | Titulares: solo sus consumos; aprobadores: los de sus tarjetas; ninguno ve resúmenes, PDF ni chatter del resumen. Carpeta de Documentos cerrada a los usuarios de tarjetas. |
 
 ## Checklist en cada cambio
