@@ -44,7 +44,7 @@ class CreditCardStatementCloseWizard(models.TransientModel):
             if in_foreign:
                 text = _("Two payments: the pesos with %(pesos)s and the dollars in dollars with %(foreign)s.",
                          pesos=wizard.bank_journal_id.name or "-", foreign=wizard.foreign_payment_journal_id.name)
-                excluded = statement.bank_id.charge_rule_ids.filtered(lambda r: not r.include_foreign_payment)
+                excluded = statement.brand_id.charge_rule_ids.filtered(lambda r: not r.include_foreign_payment)
                 if excluded:
                     text += "\n" + _("Charges left out of the charges document: %s.",
                                      ", ".join(excluded.mapped("keyword")))

@@ -46,6 +46,25 @@
                                 </list>
                             </field>
                         </page>
+                        <page string="Charges document" name="charge_rules">
+                            <div class="text-muted mb-2">
+                                The charges document of each statement has one line, on the bank charges account,
+                                with the fees, interest and the lines no tax rule recognizes. The VAT and the
+                                perceptions are taxes of that line, with the amount printed in the statement. The
+                                first rule that matches a line wins: put the perceptions before the VAT.
+                            </div>
+                            <field name="charge_rule_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="keyword"/>
+                                    <field name="line_type"/>
+                                    <field name="booking"/>
+                                    <field name="tax_id" required="booking != 'line'" readonly="booking == 'line'"
+                                           options="{'no_create': True}"/>
+                                    <field name="include_foreign_payment"/>
+                                </list>
+                            </field>
+                        </page>
                         <page string="Reading notes" name="ai">
                             <field name="ai_instructions" placeholder="e.g. Lines appear before the card subtotal line. Taxes print the base and the tax amount."/>
                         </page>

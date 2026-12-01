@@ -639,6 +639,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__brand_id
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_account_view_search
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_search
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_charge_rule__brand_id
 msgid "Card brand"
 msgstr ""
 
@@ -725,6 +726,7 @@ msgstr ""
 
 #. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_bank__charge_rule_ids
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_brand__charge_rule_ids
 msgid "Charge rules"
 msgstr ""
 
@@ -4682,4 +4684,56 @@ msgstr ""
 #. module: credit_card_management
 #: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_charge_rule__booking__vat
 msgid "VAT of the charges"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_bank__charges_account_id
+msgid "Account of the charges line of the charges document: commissions, renewals, maintenance, interest and the lines no tax rule recognizes (D-T44)."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_closing.py:0
+msgid "Card charges"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_brand_view_form
+msgid "Charges document"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_closing.py:0
+msgid "Charges document %(doc)s: taxes without a rule of the card brand, added to the charges line: %(lines)s."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_charge_rule__booking
+msgid "Line: the amount goes into the charges line of the document. VAT of the charges and Perception: the rule tax is added to the charges line with the amount printed in the statement."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_charge_rule__tax_id
+msgid "Tax added to the charges line, with the printed amount; its account is the one of the tax."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_closing.py:0
+msgid "The charges document %s has no charges line to carry the VAT and perceptions: they were booked as lines on the accounts of their taxes."
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_brand_view_form
+msgid ""
+"The charges document of each statement has one line, on the bank charges account,\n"
+"                                with the fees, interest and the lines no tax rule recognizes. The VAT and the\n"
+"                                perceptions are taxes of that line, with the amount printed in the statement. The\n"
+"                                first rule that matches a line wins: put the perceptions before the VAT."
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_bank_view_form
+msgid "The rules of the charges document (VAT and perceptions) are set in each card brand."
 msgstr ""

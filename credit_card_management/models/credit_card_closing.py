@@ -47,20 +47,9 @@ class CreditCardBank(models.Model):
     )
     charges_account_id = fields.Many2one(
         "account.account", string="Bank charges account",
-        help="Account of commissions, renewals, maintenance and interest.",
+        help="Account of the charges line of the charges document: commissions, renewals, maintenance, "
+             "interest and the lines no tax rule recognizes (D-T44).",
     )
-    taxes_account_id = fields.Many2one(
-        "account.account", string="Default taxes account",
-        help="Account of the taxes and perceptions that no rule recognizes.",
-    )
-    charges_tax_id = fields.Many2one(
-        "account.tax", string="Default tax of charge lines",
-        domain="[('type_tax_use', '=', 'purchase'), ('company_id', '=', company_id)]",
-        help="Tax put on each line of the charges document, e.g. a 0% 'VAT not applicable' tax when the "
-             "localization requires a VAT tax per line. Amounts are booked as printed on the statement, so use "
-             "a 0% tax unless accounting decides otherwise (D-18).",
-    )
-    charge_rule_ids = fields.One2many("credit.card.charge.rule", "bank_id", string="Charge rules")
     foreign_journal_id = fields.Many2one(
         "account.journal", string="Foreign currency journal",
         domain="[('type', 'in', ('bank', 'cash')), ('currency_id', '!=', False), ('company_id', 'in', [company_id, False])]",
@@ -76,20 +65,30 @@ class CreditCardBank(models.Model):
     )
 
 
-class CreditCardChargeRule(models.Model):
-    """How a charge or tax line is booked, recognized by a word of its description (D-18, D-T42).
+class CreditCardBrand(models.Model):
+    _inherit = "credit.card.brand"
 
-    "Line": a line of the charges document, on the rule account. "VAT of the
-    charges" and "Perception": no line; the rule tax is added to the charges
-    document with the amount printed in the statement, never the computed one.
+    # Per card brand: each brand of a bank has its own statement (D-T44).
+    charge_rule_ids = fields.One2many("credit.card.charge.rule", "brand_id", string="Charge rules")
+
+
+class CreditCardChargeRule(models.Model):
+    """How a line of the statement foot is booked, recognized by a word of its description.
+
+    The charges document has one line (fees, interest and the lines no tax
+    rule recognizes) carrying the taxes: "VAT of the charges" and
+    "Perception" add the rule tax with the amount printed in the statement,
+    never the computed one (D-18, D-T42, D-T44). Rules belong to the card
+    brand, whose statement they read.
     """
 
     _name = "credit.card.charge.rule"
     _description = "Credit card charge rule"
-    _order = "bank_id, sequence, id"
+    _order = "brand_id, sequence, id"
 
-    bank_id = fields.Many2one("credit.card.bank", required=True, ondelete="cascade", index=True)
-    company_id = fields.Many2one(related="bank_id.company_id", store=True)
+    brand_id = fields.Many2one("credit.card.brand", string="Card brand", required=True, ondelete="cascade",
+                               index=True)
+    company_id = fields.Many2one(related="brand_id.company_id", store=True)
     sequence = fields.Integer(default=10)
     keyword = fields.Char(
         required=True, help="Text searched in the line description, e.g. IVA, PERCEP, IIBB, SELLOS.",
@@ -101,19 +100,13 @@ class CreditCardChargeRule(models.Model):
     booking = fields.Selection(
         [("line", "Line"), ("vat", "VAT of the charges"), ("perception", "Perception")],
         string="Book as", default="line", required=True,
-        help="Line: a line of the charges document, on the rule account (with the rule tax, if any). "
-             "VAT of the charges and Perception: the statement line is not a document line; the rule tax is "
-             "added to the charges document with the amount printed in the statement.",
-    )
-    account_id = fields.Many2one(
-        "account.account", string="Account",
-        help="Account of the lines booked as Line. The tax modes use the accounts of their tax.",
+        help="Line: the amount goes into the charges line of the document. VAT of the charges and "
+             "Perception: the rule tax is added to the charges line with the amount printed in the statement.",
     )
     tax_id = fields.Many2one(
         "account.tax", string="Tax",
         domain="[('type_tax_use', '=', 'purchase'), ('company_id', '=', company_id)]",
-        help="Line: replaces the default tax of the bank for the lines of this rule. VAT of the charges and "
-             "Perception: the tax added to the document, with the printed amount.",
+        help="Tax added to the charges line, with the printed amount; its account is the one of the tax.",
     )
     include_foreign_payment = fields.Boolean(
         string="Include when paid in foreign currency", default=True,
@@ -121,11 +114,9 @@ class CreditCardChargeRule(models.Model):
              "foreign currency account (e.g. the perception on purchases in dollars paid in pesos).",
     )
 
-    @api.constrains("booking", "account_id", "tax_id")
+    @api.constrains("booking", "tax_id")
     def _check_booking(self):
         for rule in self:
-            if rule.booking == "line" and not rule.account_id:
-                raise ValidationError(_("The rule %s books a line: choose its account.", rule.keyword))
             if rule.booking != "line":
                 if not rule.tax_id:
                     raise ValidationError(_("The rule %s adds a tax to the document: choose the tax.", rule.keyword))
@@ -262,14 +253,19 @@ class CreditCardStatement(models.Model):
             currency = statement.foreign_payment_journal_id.currency_id
             statement.paid_in_foreign_currency = bool(currency) and currency != statement.company_id.currency_id
 
-    @api.constrains("foreign_payment_journal_id")
-    def _check_foreign_payment_journal(self):
-        for statement in self:
-            if statement.closing_move_ids.filtered(lambda m: m.state != "cancel"):
-                raise ValidationError(_(
-                    "The closing documents of %s already exist: the foreign currency payment journal cannot "
-                    "change, the documents would not follow.", statement.name,
-                ))
+    def write(self, vals):
+        # The journal decides what the charges document holds (D-T43): it
+        # cannot change once the documents exist. Checked on a real change
+        # only (a recompute to the same value is fine).
+        if "foreign_payment_journal_id" in vals:
+            for statement in self:
+                if statement.foreign_payment_journal_id.id != vals["foreign_payment_journal_id"] \
+                        and statement.closing_move_ids.filtered(lambda m: m.state != "cancel"):
+                    raise ValidationError(_(
+                        "The closing documents of %s already exist: the foreign currency payment journal cannot "
+                        "change, the documents would not follow.", statement.name,
+                    ))
+        return super().write(vals)
 
     @api.depends("closing_move_ids")
     def _compute_closing_move_count(self):
@@ -305,62 +301,75 @@ class CreditCardStatement(models.Model):
 
     def _charge_rule(self, line):
         self.ensure_one()
-        return self.bank_id.charge_rule_ids.filtered(lambda r: r._matches(line))[:1]
-
-    def _charge_account(self, line):
-        self.ensure_one()
-        bank = self.bank_id
-        rule = self._charge_rule(line)
-        if rule and rule.account_id:
-            return rule.account_id
-        if line.line_type == "tax" or (rule and rule.booking != "line"):
-            return bank.taxes_account_id or bank.charges_account_id
-        return bank.charges_account_id
-
-    def _charge_taxes(self, line, document_taxes=None):
-        """Hook: taxes of a charge line booked as a line (D-18, D-T42).
-
-        The taxes of the document (VAT and perceptions with printed amounts)
-        go on every line; the default tax of the bank is left out when the
-        document has its VAT, so a line never carries two VAT taxes.
-        """
-        self.ensure_one()
-        document_taxes = document_taxes or {}
-        rule = self._charge_rule(line)
-        # A tax rule booked as a line (no document line to carry it) is the
-        # tax amount itself: its tax is never computed on top of it.
-        taxes = rule.tax_id if rule and rule.booking == "line" else self.env["account.tax"]
-        has_vat = any(booking == "vat" for booking, _amount in document_taxes.values())
-        if not taxes and not has_vat:
-            taxes = self.bank_id.charges_tax_id
-        for tax in document_taxes:
-            taxes |= tax
-        return taxes
+        return self.brand_id.charge_rule_ids.filtered(lambda r: r._matches(line))[:1]
 
     def _charge_document_split(self, lines):
-        """Split the charge lines: document lines and document taxes (D-T42).
+        """Split the charge lines: charges line and document taxes (D-T42, D-T44).
 
-        Returns (line records, {tax: (booking, printed amount)}). Lines of the
-        VAT and perception rules are not document lines: their printed
-        amounts are summed per tax. With no document line to carry the
-        taxes, they are booked as lines instead (rule account, else the
-        bank taxes account).
+        Returns (base lines, {tax: (booking, printed amount)}). Lines of the
+        VAT and perception rules are not part of the charges line: their
+        printed amounts are summed per tax. With no base line to carry the
+        taxes, every line is returned as base and the taxes are booked as
+        lines on their tax accounts instead.
         """
         self.ensure_one()
         base = self.env["credit.card.transaction"]
-        taxed = self.env["credit.card.transaction"]
         document_taxes = {}
         for line in lines:
             rule = self._charge_rule(line)
             if rule and rule.booking != "line":
-                taxed |= line
                 booking, amount = document_taxes.get(rule.tax_id, (rule.booking, 0.0))
                 document_taxes[rule.tax_id] = (booking, amount + line.amount)
             else:
                 base |= line
         if not base:
-            return taxed, {}
+            return lines, {}
         return base, document_taxes
+
+    @api.model
+    def _tax_account(self, tax):
+        """Account of the tax amount of a purchase invoice tax."""
+        return tax.invoice_repartition_line_ids.filtered(
+            lambda r: r.repartition_type == "tax" and r.account_id
+        )[:1].account_id
+
+    def _charges_invoice_lines(self, lines, sign):
+        """Lines of the charges document: one charges line with every tax (D-T44)."""
+        self.ensure_one()
+        base, document_taxes = self._charge_document_split(lines)
+        if document_taxes:
+            names = list(dict.fromkeys(base.mapped("description")))
+            return [Command.create({
+                "name": "; ".join(n for n in names if n) or _("Card charges"),
+                "account_id": self.bank_id.charges_account_id.id,
+                "quantity": 1,
+                "price_unit": sign * sum(base.mapped("amount")),
+                "tax_ids": [Command.set([tax.id for tax in document_taxes])],
+            })]
+        # No charges line to carry the taxes (or no taxes at all): taxes of
+        # the rules become lines on their tax accounts, the rest one line.
+        invoice_lines = []
+        rest = self.env["credit.card.transaction"]
+        for line in base:
+            rule = self._charge_rule(line)
+            account = rule and rule.booking != "line" and self._tax_account(rule.tax_id)
+            if account:
+                invoice_lines.append(Command.create({
+                    "name": line.description, "account_id": account.id, "quantity": 1,
+                    "price_unit": sign * line.amount, "tax_ids": [Command.clear()],
+                }))
+            else:
+                rest |= line
+        if rest:
+            names = list(dict.fromkeys(rest.mapped("description")))
+            invoice_lines.insert(0, Command.create({
+                "name": "; ".join(n for n in names if n) or _("Card charges"),
+                "account_id": self.bank_id.charges_account_id.id,
+                "quantity": 1,
+                "price_unit": sign * sum(rest.mapped("amount")),
+                "tax_ids": [Command.clear()],
+            }))
+        return invoice_lines
 
     def _prepare_closing_document_vals(self, kind, currency, lines):
         """Hook: values of one closing document (bridges add fiscal data)."""
@@ -382,14 +391,7 @@ class CreditCardStatement(models.Model):
             ref = _("%(brand)s consumption in %(currency)s - %(statement)s",
                     brand=brand.name, currency=currency.name, statement=self.name)
         else:
-            base, document_taxes = self._charge_document_split(lines)
-            invoice_lines = [Command.create({
-                "name": line.description,
-                "account_id": self._charge_account(line).id,
-                "quantity": 1,
-                "price_unit": sign * line.amount,
-                "tax_ids": [Command.set(self._charge_taxes(line, document_taxes).ids)],
-            }) for line in base]
+            invoice_lines = self._charges_invoice_lines(lines, sign)
             journal = bank.charges_journal_id
             ref = _("%(brand)s charges and taxes in %(currency)s - %(statement)s",
                     brand=brand.name, currency=currency.name, statement=self.name)
@@ -419,11 +421,19 @@ class CreditCardStatement(models.Model):
         """
         self.ensure_one()
         base, document_taxes = self._charge_document_split(lines)
+        # Taxes no rule recognizes go into the charges line (D-T44): say so,
+        # accounting may want a rule for them.
+        unknown = base.filtered(lambda l: l.line_type == "tax" and not self._charge_rule(l))
+        if unknown:
+            self.message_post(body=_(
+                "Charges document %(doc)s: taxes without a rule of the card brand, added to the charges line: "
+                "%(lines)s.", doc=move.ref, lines="; ".join(unknown.mapped("description")),
+            ))
         if not document_taxes:
             if any(rule.booking != "line" for rule in map(self._charge_rule, base) if rule):
                 self.message_post(body=_(
-                    "The charges document %s has no line to carry the VAT and perceptions: they were booked "
-                    "as lines.", move.ref,
+                    "The charges document %s has no charges line to carry the VAT and perceptions: they were "
+                    "booked as lines on the accounts of their taxes.", move.ref,
                 ))
             return
         notes = []

@@ -75,11 +75,11 @@ Manages the corporate credit card statements of the company.
   credit note; direct debits (insurance, subscriptions) recognized by the
   reading and matched like any purchase. Nothing is booked automatically
   for these cases.
-* Charges document as accounting books it: rules per keyword book each
-  line of the statement foot as a line (fees, on an account), as the VAT
-  of the charges or as a perception. VAT and perceptions are taxes of the
-  document with the amount printed in the statement, even for percentage
-  taxes, so the document can be posted with its VAT.
+* Charges document as accounting books it: one charges line (fees,
+  interest) on the bank charges account, carrying the VAT and the
+  perceptions as taxes with the amount printed in the statement, even for
+  percentage taxes, so the document can be posted with its VAT. The rules
+  that recognize them by keyword belong to each card brand.
 * Foreign currency part: optional foreign currency journal per bank.
   When the statement is marked as done, the user chooses how the pesos and
   the dollars are paid: dollars in dollars (two payments, and the charges

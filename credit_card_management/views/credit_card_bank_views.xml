@@ -54,27 +54,15 @@
                                            invisible="not create_closing_documents" options="{'no_create': True}"/>
                                     <field name="charges_account_id" required="create_closing_documents"
                                            invisible="not create_closing_documents" options="{'no_create': True}"/>
-                                    <field name="taxes_account_id" invisible="not create_closing_documents"
-                                           options="{'no_create': True}"/>
-                                    <field name="charges_tax_id" invisible="not create_closing_documents"
-                                           options="{'no_create': True}"/>
                                 </group>
                                 <group string="Payment">
                                     <field name="payment_grouping"/>
                                     <field name="foreign_journal_id" options="{'no_create': True}"/>
                                 </group>
                             </group>
-                            <field name="charge_rule_ids" invisible="not create_closing_documents">
-                                <list editable="bottom">
-                                    <field name="sequence" widget="handle"/>
-                                    <field name="keyword"/>
-                                    <field name="line_type"/>
-                                    <field name="booking"/>
-                                    <field name="account_id" required="booking == 'line'" options="{'no_create': True}"/>
-                                    <field name="tax_id" required="booking != 'line'" options="{'no_create': True}"/>
-                                    <field name="include_foreign_payment"/>
-                                </list>
-                            </field>
+                            <div class="text-muted" invisible="not create_closing_documents">
+                                The rules of the charges document (VAT and perceptions) are set in each card brand.
+                            </div>
                         </page>
                         <page string="Card brands" name="brands">
                             <field name="brand_ids">

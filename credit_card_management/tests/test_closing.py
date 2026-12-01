@@ -125,8 +125,6 @@ class TestClosing(CreditCardCommon):
             "consumption_journal_id": cls.company_data["default_journal_purchase"].id,
             "charges_journal_id": cls.charges_journal.id,
             "charges_account_id": cls.expense.id,
-            "taxes_account_id": cls.expense.id,
-            "charge_rule_ids": [(0, 0, {"keyword": "IVA", "line_type": "tax", "account_id": cls.vat_account.id})],
             "payment_grouping": "per_currency",
         })
 
@@ -157,30 +155,14 @@ class TestClosing(CreditCardCommon):
         self.assertEqual(consumption_ars.journal_id, self.company_data["default_journal_purchase"])
         self.assertEqual(charges.journal_id, self.charges_journal)
         self.assertEqual(consumption_ars.invoice_line_ids.account_id, self.liability)
-        vat_line = charges.invoice_line_ids.filtered(lambda l: "IVA" in l.name)
-        self.assertEqual(vat_line.account_id, self.vat_account)
-        self.assertEqual(
-            (charges.invoice_line_ids - vat_line).account_id, self.expense,
-        )
+        # D-T44: one charges line; with no rule, the tax goes into it (noted).
+        self.assertEqual(len(charges.invoice_line_ids), 1)
+        self.assertEqual(charges.invoice_line_ids.account_id, self.expense)
+        self.assertFalse(charges.invoice_line_ids.tax_ids)
+        self.assertTrue(statement.message_ids.filtered(lambda m: "taxes without a rule" in (m.body or "")))
         # Idempotent: a second run creates nothing.
         statement.action_create_closing_documents()
         self.assertEqual(statement.closing_move_ids, moves)
-
-    def test_charge_lines_taxes(self):
-        zero = self.env["account.tax"].create({
-            "name": "VAT not applicable", "amount": 0.0, "type_tax_use": "purchase",
-        })
-        other = self.env["account.tax"].create({
-            "name": "Exempt", "amount": 0.0, "type_tax_use": "purchase",
-        })
-        self.bank.charges_tax_id = zero
-        self.bank.charge_rule_ids.tax_id = other
-        statement = self._done_statement()
-        charges = statement.closing_move_ids.filtered(lambda m: m.credit_card_document_kind == "charges")
-        vat_line = charges.invoice_line_ids.filtered(lambda l: "IVA" in l.name)
-        self.assertEqual(vat_line.tax_ids, other)
-        self.assertEqual((charges.invoice_line_ids - vat_line).tax_ids, zero)
-        self.assertEqual(charges.amount_total, 121.0, "amounts are booked as printed")
 
     def test_statement_payment_per_currency(self):
         statement = self._done_statement()
@@ -236,9 +218,11 @@ class TestClosing(CreditCardCommon):
         })
         self.vat21 = self._tax("VAT 21% test", 21.0)
         self.perception = self._tax("Perception test", 1.0, "fixed", self.perc_account)
-        self.bank.charge_rule_ids = [(5, 0, 0),
-            (0, 0, {"keyword": "IVA", "line_type": "tax", "booking": "vat", "tax_id": self.vat21.id}),
-            (0, 0, {"keyword": "PERCEP", "line_type": "tax", "booking": "perception", "tax_id": self.perception.id}),
+        self.brand.charge_rule_ids = [(5, 0, 0),
+            (0, 0, {"sequence": 5, "keyword": "PERCEP", "line_type": "tax", "booking": "perception",
+                    "tax_id": self.perception.id}),
+            (0, 0, {"sequence": 10, "keyword": "IVA", "line_type": "tax", "booking": "vat",
+                    "tax_id": self.vat21.id}),
         ]
 
     def _close(self, payload):
@@ -256,8 +240,6 @@ class TestClosing(CreditCardCommon):
 
     def test_vat_and_perceptions_take_the_printed_amounts(self):
         self._set_tax_rules()
-        # The bank default tax (a 0% VAT) never doubles the VAT of the rule.
-        self.bank.charges_tax_id = self._tax("VAT not applicable test", 0.0)
         statement = self._close(self._charges_payload())
         charges = self._charges(statement)
         # One document line (the fee) carrying the VAT and the perception.
@@ -286,7 +268,7 @@ class TestClosing(CreditCardCommon):
     def test_percent_perception_takes_the_printed_amount(self):
         self._set_tax_rules()
         percent = self._tax("Perception 3% test", 3.0, account=self.perc_account)
-        self.bank.charge_rule_ids.filtered(lambda r: r.booking == "perception").tax_id = percent
+        self.brand.charge_rule_ids.filtered(lambda r: r.booking == "perception").tax_id = percent
         statement = self._close(self._charges_payload(perception=11.25))
         self.assertEqual(self._tax_amounts(self._charges(statement))[percent], 11.25)  # 3% of 100 would be 3.00
 
@@ -296,23 +278,46 @@ class TestClosing(CreditCardCommon):
         charges = self._charges(statement)
         self.assertEqual(len(charges.invoice_line_ids), 2)
         self.assertFalse(charges.line_ids.filtered("tax_line_id"))
-        self.assertEqual(charges.invoice_line_ids.account_id, self.expense)  # bank taxes account
+        # On the accounts of their taxes.
+        accounts = {l.name: l.account_id for l in charges.invoice_line_ids}
+        self.assertEqual(accounts, {"DB IVA 21%": self.vat_account, "PERCEP IIBB 2%": self.perc_account})
         self.assertAlmostEqual(charges.amount_total, 28.45)
-        self.assertTrue(statement.message_ids.filtered(lambda m: "no line to carry" in (m.body or "")))
+        self.assertTrue(statement.message_ids.filtered(lambda m: "no charges line to carry" in (m.body or "")))
 
     def test_rule_requirements_per_booking(self):
         Rule = self.env["credit.card.charge.rule"]
+        Rule.create({"brand_id": self.brand.id, "keyword": "COMISION", "booking": "line"})  # no tax needed
         with self.assertRaises(ValidationError):
-            Rule.create({"bank_id": self.bank.id, "keyword": "COMISION", "booking": "line"})
+            Rule.create({"brand_id": self.brand.id, "keyword": "IVA", "booking": "vat"})
         with self.assertRaises(ValidationError):
-            Rule.create({"bank_id": self.bank.id, "keyword": "IVA", "booking": "vat"})
-        with self.assertRaises(ValidationError):
-            Rule.create({"bank_id": self.bank.id, "keyword": "PERCEP", "booking": "perception",
+            Rule.create({"brand_id": self.brand.id, "keyword": "PERCEP", "booking": "perception",
                          "tax_id": self._tax("Zero test", 0.0).id})
-        rule = Rule.create({"bank_id": self.bank.id, "keyword": "PERCEP", "booking": "perception",
+        rule = Rule.create({"brand_id": self.brand.id, "keyword": "PERCEP", "booking": "perception",
                             "tax_id": self._tax("Perc test", 1.0, "fixed").id})
-        self.assertFalse(rule.account_id, "a tax rule needs no account")
         self.assertTrue(rule.include_foreign_payment, "included by default")
+        self.assertEqual(rule.company_id, self.brand.company_id)
+
+    def test_each_brand_of_a_bank_has_its_own_rules(self):
+        """D-T44: a bank with two brands; each statement follows the rules of its brand."""
+        self._set_tax_rules()
+        amex = self.env["credit.card.brand"].create({
+            "bank_id": self.bank.id, "brand": "amex", "liability_account_id": self.liability.id,
+        })
+        self.assertFalse(amex.charge_rule_ids)
+        visa_statement = self._close(self._charges_payload())
+        self.assertEqual(self._tax_amounts(self._charges(visa_statement)),
+                         {self.vat21: 20.95, self.perception: 7.5})
+        # Same PDF, read as Visa (its cards), booked as an Amex statement.
+        amex_statement = self._create_statement()
+        self._read(amex_statement, self._charges_payload())
+        amex_statement.action_start_process()
+        amex_statement.sudo().brand_id = amex
+        amex_statement.action_done()
+        charges = self._charges(amex_statement)
+        # No rules in Amex: everything in the charges line, without taxes.
+        self.assertEqual(len(charges.invoice_line_ids), 1)
+        self.assertFalse(charges.line_ids.filtered("tax_line_id"))
+        self.assertAlmostEqual(charges.amount_total, 128.45)
 
     # ------------------------------------------------------------------
     # Foreign currency part: journal, excluded charges, payments (D-T43)
@@ -324,7 +329,9 @@ class TestClosing(CreditCardCommon):
         })
 
     def test_charge_left_out_only_when_paid_in_foreign_currency(self):
-        self.bank.charge_rule_ids.include_foreign_payment = False  # the IVA line rule
+        self.brand.charge_rule_ids = [(0, 0, {
+            "keyword": "IVA", "line_type": "tax", "booking": "line", "include_foreign_payment": False,
+        })]
         in_local = self._close(PAYLOAD)
         self.assertEqual(in_local.foreign_payment_journal_id, self.bank_journal)
         self.assertFalse(in_local.paid_in_foreign_currency)
@@ -336,7 +343,7 @@ class TestClosing(CreditCardCommon):
         self.assertTrue(in_foreign.paid_in_foreign_currency)
         charges = self._charges(in_foreign)
         self.assertAlmostEqual(charges.amount_total, 100.0)
-        self.assertNotIn("DB IVA 21%", charges.invoice_line_ids.mapped("name"))
+        self.assertNotIn("DB IVA 21%", charges.invoice_line_ids.name)
 
     def test_foreign_part_paid_in_local_currency_from_the_same_journal(self):
         statement = self._close(PAYLOAD)

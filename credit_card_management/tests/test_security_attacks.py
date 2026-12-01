@@ -322,7 +322,8 @@ class TestSecurityAttacks(CreditCardCommon):
                   if "tests" not in path.parts}
         self.assertTrue(python)
         forbidden = {
-            r"\bcr\.execute\(": "raw SQL (use the ORM or odoo.tools.SQL)",
+            # Only composed SQL objects (odoo.tools.SQL escapes identifiers and values).
+            r"\bcr\.execute\((?!SQL\()": "raw SQL (use the ORM or odoo.tools.SQL)",
             r"(?<![\w.])eval\(|\bexec\(|safe_eval": "code evaluation",
             r"\bpickle\b|\bmarshal\b|\bsubprocess\b|os\.system": "unsafe module",
             r"verify\s*=\s*False": "TLS verification disabled",
