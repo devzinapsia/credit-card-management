@@ -3,6 +3,12 @@
 <h3>La lectura quedó en "Error de lectura"</h3>
 <p>El motivo está en el resumen y en <em>Ajustes &gt; Lecturas de IA</em>. Lo más común: clave de API inválida o vencida (revisarla en los ajustes), PDF escaneado o protegido, PDF más grande que el límite configurado, o el servicio no respondió a tiempo. Corregido el problema, <strong>Leer PDF</strong>. Una lectura que quedó colgada más de una hora pasa sola a error y no se vuelve a enviar.</p>
 
+<h3>La ventana queda en "Esperando que empiece la lectura"</h3>
+<p>La lectura la hace la acción planificada <em>Tarjetas de crédito: leer con IA los resúmenes en cola</em>. En las bases de prueba (staging) Odoo suele dejar las acciones planificadas desactivadas: un administrador la activa en <em>Ajustes &gt; Técnico &gt; Acciones planificadas</em> (con el modo desarrollador), o usa <strong>Ejecutar manualmente</strong> para leer en ese momento. La ventana se puede cerrar con <strong>Seguir en segundo plano</strong>: el resumen queda <em>En cola</em> hasta que la acción corra.</p>
+
+<h3>¿La IA lee nuestra base de datos?</h3>
+<p>No. La IA de este módulo recibe <strong>solo el PDF</strong> del resumen, instrucciones fijas de lectura (más las <em>Notas de lectura</em> que se escriban en la marca de tarjeta) y el formato de respuesta. No tiene acceso a Odoo ni puede consultar nada: las tarjetas, los comprobantes, los pagos y los empleados se identifican después, dentro de Odoo, y la respuesta se valida antes de guardar. El PDF sí sale de la base hacia el proveedor elegido en los ajustes (Anthropic, Google u OpenAI).</p>
+
 <h3>Los totales no cuadran</h3>
 <p>En la pestaña <strong>Totales</strong> se ve qué moneda o qué tarjeta tiene diferencia. Compará esas líneas con el PDF: suele ser una línea con el importe en la columna equivocada, un impuesto leído con la base en lugar del importe o una línea que falta. Se puede volver a leer el PDF o agregar en la marca de tarjeta <em>Notas de lectura</em> que expliquen el formato de ese banco.</p>
 

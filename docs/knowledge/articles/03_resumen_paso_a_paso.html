@@ -14,17 +14,20 @@
 <h2>1. Cargar el resumen</h2>
 <ol>
 <li><em>Tarjetas de crédito &gt; Nuevo resumen</em>, o <strong>Nuevo resumen</strong> en la tarjeta del banco en el <em>Tablero</em>.</li>
-<li>Completá <strong>banco y marca</strong>, <strong>período</strong> (desde / hasta), <strong>descripción</strong>, <strong>diario del banco</strong>, <strong>fecha de cierre</strong> y <strong>fecha de vencimiento</strong>, y adjuntá el <strong>PDF</strong> que envía el banco.</li>
-<li><strong>Crear y leer</strong>. El resumen se numera <em>BANCO/AAAA-MM</em> (con la marca si el banco tiene varias). El PDF queda guardado en el resumen y, si la base tiene Documentos, también en la carpeta del banco.</li>
+<li>Elegí <strong>banco y marca</strong> (el <strong>diario del banco</strong> se completa solo) y adjuntá el <strong>PDF</strong> que envía el banco.</li>
+<li><strong>Crear y leer</strong>. No hace falta cargar fechas: la <strong>fecha de cierre</strong>, el <strong>vencimiento</strong> y el <strong>período</strong> se leen del PDF. El período termina en la fecha de cierre y empieza el día siguiente al cierre anterior (el que figura en el PDF o, si no, el del resumen anterior de la marca).</li>
+<li>Si alguna fecha no se pudo leer, el mismo asistente la pide antes de abrir el resumen (con <strong>Completar después</strong> se deja para más tarde, pero sin fechas el resumen no puede pasar a <em>En proceso</em>). Las fechas que ya estaban cargadas nunca se reemplazan.</li>
+<li>El resumen se numera <em>BANCO/AAAA-MM</em> (con la marca si el banco tiene varias). El PDF queda guardado en el resumen y, si la base tiene Documentos, también en la carpeta del banco.</li>
 </ol>
 
 <h2>2. Lectura con IA</h2>
-<p>La lectura corre en segundo plano y tarda de segundos a unos minutos. Mientras tanto el resumen muestra <em>Leyendo</em>: recargá la página. Al terminar:</p>
+<p>La lectura tarda de segundos a unos minutos. Mientras tanto se ve una ventana <strong>Leyendo el resumen</strong> con el tiempo transcurrido; al terminar se abre el resumen sola. Con <strong>Seguir en segundo plano</strong> se cierra la ventana y la lectura continúa. Si después de un minuto y medio sigue <em>Esperando que empiece la lectura</em>, la acción planificada de lectura puede estar inactiva (pasa en las bases de staging): ver <a href="kt-article:faq">Preguntas frecuentes</a>. Al terminar:</p>
 <ul>
 <li>La pestaña <strong>Consumos</strong> tiene cada línea del resumen: compras, cuotas, comisiones, impuestos, intereses, pagos y devoluciones, con su tarjeta, titular, moneda y cuota.</li>
 <li>La pestaña <strong>Totales</strong> compara el <em>total a pagar</em> de cada moneda y el <em>subtotal de cada tarjeta</em> impresos en el PDF con la suma de las líneas leídas. Si no cuadran, el resumen queda <em>Leído, a revisar</em> con el detalle.</li>
 <li>Cada lectura queda registrada en <strong>Lecturas de IA</strong> (proveedor, modelo, fecha, resultado, errores y la respuesta recibida, con los números de tarjeta enmascarados).</li>
 </ul>
+<p>La IA <strong>solo lee el PDF</strong>: no tiene acceso a la base de datos de Odoo. Las tarjetas, los comprobantes y los empleados se identifican después, dentro de Odoo.</p>
 <p>Si la lectura falla (PDF ilegible, clave inválida, servicio no disponible), el resumen queda en <em>Error de lectura</em> con el motivo y no se crea nada: corregí el problema y usá <strong>Leer PDF</strong> otra vez.</p>
 
 <h2>3. Revisar la lectura</h2>
@@ -48,7 +51,7 @@
 <table class="table table-bordered">
 <thead><tr><th>Comprobante</th><th>Pago</th></tr></thead>
 <tbody>
-<tr><td><strong>Encontrado</strong>: vinculado (automático o elegido a mano).<br/><strong>A revisar</strong>: hay varios posibles; elegí el correcto en <em>Documento del comprobante</em>.<br/><strong>No encontrado</strong>: todavía no está cargado.</td>
+<tr><td><strong>Encontrado</strong>: vinculado (automático o elegido a mano).<br/><strong>A revisar</strong>: hay varios posibles; elegí el correcto en <em>Documento del comprobante</em> (en <em>Buscar más…</em> se ve el <strong>proveedor</strong>, la fecha, la referencia, el importe y el estado de pago de cada factura).<br/><strong>No encontrado</strong>: todavía no está cargado.</td>
 <td><strong>Pagado con el diario de la tarjeta</strong>: correcto.<br/><strong>Pagado con otro diario</strong>: error; el pago <u>no se modifica</u>, se corrige con una reversión y un pago nuevo.<br/><strong>Pendiente</strong>: el comprobante no tiene pago.<br/><strong>Pago generado</strong>: lo creó el módulo.</td></tr>
 </tbody>
 </table>

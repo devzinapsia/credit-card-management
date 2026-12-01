@@ -148,3 +148,13 @@ parámetros apagados o ganchos aislados (ver DECISIONS).
 2. `git branch` → `19.0`.
 3. Verificar que `ccm_test` y `pi_ccm` existen (`psql -l`); si no, restaurar según "Entorno local".
 4. Continuar por la primera fase con estado "Pendiente" en `ROADMAP.md`.
+
+## 2026-11-30 — Nuevo resumen con fechas del PDF, popup de lectura y seguridad (19.0.1.5.0)
+
+- Configuración automática: botón **Refrescar**; ayuda en todos los campos de Ajustes y tabla por campo en Knowledge (lote 19.0.1.4.9, foto en `refs/wip/ccm-4-9`).
+- Nuevo resumen: solo banco/marca, diario y PDF; las fechas se leen del PDF (D-T25); las faltantes se piden en el mismo asistente; botón "Crear" eliminado.
+- Popup "Leyendo el resumen" (acción de cliente `credit_card_statement_reading`, `static/src/statement_reading`): consulta el estado, avisa si la acción planificada no arranca en 90 s, "Seguir en segundo plano". Probado en navegador (8079).
+- La IA solo recibe el PDF (D-T26, test). Buscar más del comprobante con columna Proveedor.
+- Seguridad (D-T27, `docs/SECURITY.md`, `tests/test_security_attacks.py`): campos protegidos sin depender del contexto (estado/lectura del resumen; datos leídos, autorización, reclamo, deuda y pago de los consumos), asistente de otro usuario, totales manipulables, lecturas duplicadas; refuerzos: nombre de modelo, check_access explícitos. Abierta D-S01.
+- Tests: 131 (con Documentos) y 127 (con l10n_ar) en verde; ciclo en pi_ccm OK (19.0.1.5.0, puentes 19.0.1.0.2 / 19.0.1.0.0).
+- La base local `ccm_docs_test` quedó con datos de prueba de la interfaz (banco "Prueba", resúmenes, idioma es_AR).

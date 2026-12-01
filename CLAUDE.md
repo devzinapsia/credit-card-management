@@ -226,6 +226,12 @@ Use `↗` as plain text only when there is nothing natural to hyperlink.
    install again. Report all four steps explicitly. If there is no test
    database, ask what is needed to create one; do not skip silently.
 5. Check that new fields/views/filters follow the "always ask" answers above.
+6. **Security review on every change**: follow the checklist in
+   `docs/SECURITY.md` (public methods callable through RPC, `sudo()`, new
+   models' access and company rules, untrusted text from the PDF/AI/user,
+   AI isolation, secrets). Add every new public method to
+   `tests/test_security_attacks.py`; `TestSecurityAttacks` and
+   `TestSecurity` must pass. Report any finding before committing.
 
 ## Git guidelines (Odoo conventions, adapted to Zinapsia)
 

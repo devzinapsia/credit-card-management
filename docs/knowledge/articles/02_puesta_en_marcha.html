@@ -29,8 +29,8 @@
 <table class="table table-bordered">
 <thead><tr><th>Campo</th><th>Para qué sirve</th><th>Por defecto</th></tr></thead>
 <tbody>
-<tr><td><strong>Proveedor de IA</strong></td><td>Servicio que lee los PDF: Claude, Gemini u OpenAI. El PDF y su contenido se envían a ese servicio, con la cuenta de la empresa.</td><td>Claude</td></tr>
-<tr><td><strong>Modelo</strong></td><td>Modelo del proveedor que lee el PDF, escrito como en su documentación. Uno más económico cuesta menos por resumen; uno más capaz lee mejor los resúmenes complejos. Conviene dejar el propuesto.</td><td>Un modelo económico de cada proveedor</td></tr>
+<tr><td><strong>Proveedor de IA</strong></td><td>Servicio que lee los PDF: Claude, Gemini u OpenAI. El PDF y su contenido se envían a ese servicio, con la cuenta de la empresa. La IA solo lee el PDF: no tiene acceso a la base de datos.</td><td>Claude</td></tr>
+<tr><td><strong>Modelo</strong></td><td>Modelo del proveedor que lee el PDF, escrito como en su documentación (solo el nombre, sin espacios ni barras). Uno más económico cuesta menos por resumen; uno más capaz lee mejor los resúmenes complejos. Conviene dejar el propuesto.</td><td>Un modelo económico de cada proveedor</td></tr>
 <tr><td><strong>Nueva clave de API</strong></td><td>Clave de la cuenta de la empresa en el proveedor (consola de Anthropic, Google AI Studio o plataforma de OpenAI). Se pega y se guarda: queda encriptada y no se vuelve a mostrar, por eso el campo siempre se ve vacío. Vacío = se conserva la clave guardada.</td><td>—</td></tr>
 <tr><td><strong>Clave guardada</strong></td><td>Últimos caracteres de la clave en uso, para saber cuál es. <strong>Quitar</strong> la borra.</td><td>—</td></tr>
 <tr><td><strong>Tamaño máximo del PDF (MB)</strong> y <strong>Máximo de páginas del PDF</strong></td><td>Los PDF más grandes o con más páginas se rechazan antes de enviarlos, para evitar lecturas fallidas o caras.</td><td>20 MB y 100 páginas</td></tr>
