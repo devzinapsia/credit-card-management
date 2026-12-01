@@ -1,5 +1,7 @@
+import copy
+
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
-from odoo.addons.credit_card_management.tests.common import CreditCardCommon
+from odoo.addons.credit_card_management.tests.common import PAYLOAD, CreditCardCommon
 from odoo.tests import tagged
 
 
@@ -42,3 +44,40 @@ class TestL10nArClosing(CreditCardCommon):
         self.assertEqual(len(consumption), 2)  # pesos and dollars
         self.assertFalse(any(consumption.mapped("l10n_latam_use_documents")))
         self.assertFalse(consumption.l10n_latam_document_type_id)
+
+    def test_charges_document_39_with_printed_vat_and_perceptions_posts(self):
+        """D-T42: one fee line with VAT 21% and the perceptions, all with the
+        printed amounts, as a 39 A that can be posted (synthetic figures)."""
+        Chart = self.env["account.chart.template"].with_company(self.company)
+        vat21 = Chart.ref("ri_tax_vat_21_compras")
+        perc_vat = Chart.ref("ri_tax_percepcion_iva_sufrida")  # fixed tax
+        # "PERCEP IVA ..." also contains "IVA": the first rule in order wins,
+        # so the perception rule goes first (as the banks print it).
+        self.bank.charge_rule_ids = [
+            (0, 0, {"sequence": 5, "keyword": "PERCEP", "line_type": "tax", "booking": "perception",
+                    "tax_id": perc_vat.id}),
+            (0, 0, {"sequence": 10, "keyword": "IVA", "line_type": "tax", "booking": "vat", "tax_id": vat21.id}),
+        ]
+        payload = copy.deepcopy(PAYLOAD)
+        lines = payload["transactions"]
+        next(l for l in lines if l["description"] == "DB IVA 21%")["amount"] = 20.95
+        lines.append(dict(lines[-1], description="PERCEP IVA RG 3%", amount=3.0, notes="Base 100,00"))
+        totals = payload["statement"]["totals"]
+        ars = next(t for t in totals if t["currency"] == "ARS")
+        ars["total_to_pay"] = round(ars["total_to_pay"] - 21.0 + 20.95 + 3.0, 2)
+        statement = self._create_statement()
+        self._read(statement, payload)
+        statement.action_start_process()
+        statement.action_done()
+        charges = statement.closing_move_ids.filtered(lambda m: m.credit_card_document_kind == "charges")
+        self.assertEqual(charges.l10n_latam_document_type_id, self.doc_39)
+        self.assertEqual(charges.invoice_line_ids.tax_ids, vat21 | perc_vat)
+        amounts = {l.tax_line_id: l.amount_currency for l in charges.line_ids if l.tax_line_id}
+        self.assertEqual(amounts, {vat21: 20.95, perc_vat: 3.0})
+        charges.write({"l10n_latam_document_number": "00001-00000001"})
+        charges.action_post()
+        self.assertEqual(charges.state, "posted")
+        amounts = {l.tax_line_id: l.amount_currency for l in charges.line_ids if l.tax_line_id}
+        self.assertEqual(amounts, {vat21: 20.95, perc_vat: 3.0})
+        self.assertAlmostEqual(charges.amount_total, 100.0 + 20.95 + 3.0)
+
