@@ -6,6 +6,11 @@ brand and the year. The file is not duplicated: it stays linked to the
 statement and the document points to it. Deleting the document never
 deletes the statement PDF.
 
+Once the closing date is known (read from the PDF or entered in the
+wizard) the file is named ``AAAA_MM_DD_Resumen_Tarjeta_<BANK>_<Brand>.pdf``
+with the closing date, e.g. ``2026_11_26_Resumen_Tarjeta_GALICIA_Visa.pdf``;
+a second statement of the same brand and month adds ``_2``.
+
 The statement PDF lists the purchases of every cardholder, so the folder is
 closed to internal users: its members are the credit card users (view) and
 administrators (edit). Cardholders and approvers do not see it. Only the
