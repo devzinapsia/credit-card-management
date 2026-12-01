@@ -1,6 +1,7 @@
 from odoo import _, api, fields, models
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 
+from ..services.ai.base import MODEL_NAME_RE
 from .credit_card_ai_service import DEFAULTS, PROVIDERS
 
 # Settings form field -> system parameter key (without prefix).
@@ -280,6 +281,13 @@ class CreditCardSettings(models.TransientModel):
         """Save the settings; called by the Settings screen (base_settings), like res.config.settings."""
         self.ensure_one()
         self._check_manager()
+        for field_name in ("claude_model", "gemini_model", "openai_model"):
+            # The model name goes into the request (and into the Gemini URL):
+            # plain model names only.
+            if self[field_name] and not MODEL_NAME_RE.fullmatch(self[field_name]):
+                raise UserError(_("%(field)s: write only the model name, for example %(example)s.",
+                                  field=self._fields[field_name].get_description(self.env)["string"],
+                                  example=DEFAULTS[field_name]))
         params = self.env["ir.config_parameter"].sudo()
         service = self.env["credit.card.ai.service"]
         for field_name, key in PARAM_FIELDS.items():

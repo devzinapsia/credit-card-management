@@ -253,7 +253,7 @@ class TestStatementReading(CreditCardCommon):
             "statement_id": statement.id, "status": "running",
             "date_start": "2026-01-01 00:00:00",
         })
-        statement.reading_status = "processing"
+        statement.sudo().reading_status = "processing"
         with self.fake_ai(reader):
             self.env["credit.card.statement"]._cron_read_queued_statements()
         self.assertEqual(reader.calls, 0)

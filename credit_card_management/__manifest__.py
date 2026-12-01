@@ -1,6 +1,6 @@
 {
     "name": "Gestión de tarjetas de crédito",
-    "version": "19.0.1.4.9",
+    "version": "19.0.1.5.0",
     "category": "Accounting/Accounting",
     "summary": "Resúmenes de tarjetas de crédito corporativas leídos con IA, "
     "consumos por tarjeta y empleado, control y cierre",
@@ -35,6 +35,11 @@
         "views/credit_card_menus.xml",
     ],
     "uninstall_hook": "uninstall_hook",
+    "assets": {
+        "web.assets_backend": [
+            "credit_card_management/static/src/**/*",
+        ],
+    },
     "application": True,
     "installable": True,
     "auto_install": False,

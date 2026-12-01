@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="credit_card_management.StatementReadingDialog">
+        <Dialog title="title" size="'md'">
+            <div class="d-flex align-items-center gap-3">
+                <div class="spinner-border text-primary flex-shrink-0" role="status"/>
+                <div>
+                    <div class="fw-bold" t-esc="message"/>
+                    <div class="text-muted">
+                        Long statements can take a few minutes. You can keep working: the reading continues in the background.
+                    </div>
+                </div>
+            </div>
+            <div class="progress mt-3" style="height: 6px;">
+                <div class="progress-bar progress-bar-striped progress-bar-animated w-100" role="progressbar"/>
+            </div>
+            <div class="text-muted small mt-2">Elapsed time: <t t-esc="elapsed"/></div>
+            <div t-if="stalled" class="alert alert-warning mt-3 mb-0" role="alert">
+                The reading has not started yet. The scheduled action "Credit cards: read queued statements with AI"
+                may be inactive (for example in a staging database): ask an administrator to check it in
+                Settings > Technical > Scheduled actions.
+            </div>
+            <t t-set-slot="footer">
+                <button class="btn btn-secondary" t-on-click="keepInBackground">Continue in the background</button>
+            </t>
+        </Dialog>
+    </t>
+</templates>

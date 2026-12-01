@@ -261,7 +261,9 @@ class CreditCardTransaction(models.Model):
         if changed.get("voucher_state") == "to_review" or changed.get("payment_state") == "wrong_journal":
             changed["needs_review"] = True
         if changed:
-            self.with_context(credit_card_from_matching=True, credit_card_from_reading=True).write(changed)
+            # Matching results (payment control...) are protected fields: the
+            # callers are the reading or actions that checked the rights.
+            self.sudo().with_context(credit_card_from_matching=True, credit_card_from_reading=True).write(changed)
         return changed
 
     # ------------------------------------------------------------------
@@ -334,7 +336,7 @@ class CreditCardTransaction(models.Model):
             "communication": _("%(statement)s - %(line)s", statement=self.statement_id.name, line=self.description),
         })
         payment = wizard._create_payments()
-        self.with_context(credit_card_from_matching=True).write({"generated_payment_id": payment.id})
+        self.sudo().with_context(credit_card_from_matching=True).write({"generated_payment_id": payment.id})
         self._refresh_payment_control()
         self.message_post(body=_("Payment %s generated with the card journal.", payment.name))
         return payment

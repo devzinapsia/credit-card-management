@@ -4,6 +4,7 @@ import json
 import logging
 import time
 from collections import Counter
+from datetime import timedelta
 
 from odoo import _, api, fields, models, modules
 from odoo.exceptions import AccessError, UserError
@@ -27,6 +28,12 @@ READING_STATUS = [
 ]
 
 # Fields that can still change on a done statement (chatter and activities).
+# Set by the module actions only (after their rights checks, as superuser);
+# never written directly through RPC, whatever the context says.
+PROTECTED_FIELDS = frozenset({
+    "state", "done_by_id", "done_date", "reading_status", "reading_message", "read_by_id",
+    "attachment_id", "pdf_sha256", "statement_payment_ids",
+})
 DONE_WRITABLE_FIELDS = {
     "message_main_attachment_id", "message_follower_ids", "activity_ids",
 }
@@ -63,10 +70,13 @@ class CreditCardStatement(models.Model):
         "account.journal", string="Bank journal", required=True, tracking=True,
         domain="[('type', '=', 'bank'), ('company_id', 'in', [company_id, False])]",
     )
-    date_from = fields.Date(string="Period from", required=True, tracking=True)
-    date_to = fields.Date(string="Period to", required=True, tracking=True)
-    closing_date = fields.Date(string="Closing date", required=True, tracking=True)
-    due_date = fields.Date(string="Due date", required=True, tracking=True)
+    # The dates are read from the PDF: empty until the first reading, and
+    # required to put the statement in process (asked by the wizard when the
+    # PDF does not show them).
+    date_from = fields.Date(string="Period from", tracking=True)
+    date_to = fields.Date(string="Period to", tracking=True)
+    closing_date = fields.Date(string="Closing date", tracking=True)
+    due_date = fields.Date(string="Due date", tracking=True)
     attachment_id = fields.Many2one("ir.attachment", string="Statement PDF", readonly=True, copy=False)
     pdf_filename = fields.Char(related="attachment_id.name", string="PDF name")
     pdf_sha256 = fields.Char(string="PDF fingerprint", readonly=True, copy=False)
@@ -91,6 +101,20 @@ class CreditCardStatement(models.Model):
     totals_balanced = fields.Boolean(compute="_compute_totals_balanced", string="Totals balanced")
     done_by_id = fields.Many2one("res.users", string="Closed by", readonly=True, copy=False)
     done_date = fields.Datetime(string="Closed on", readonly=True, copy=False)
+
+    @api.constrains("date_from", "date_to", "closing_date", "due_date")
+    def _check_dates(self):
+        for statement in self:
+            if statement.date_from and statement.date_to and statement.date_from > statement.date_to:
+                raise UserError(_("The period start must be before its end."))
+            if statement.closing_date and statement.due_date and statement.due_date < statement.closing_date:
+                raise UserError(_("The due date cannot be before the closing date."))
+
+    def _missing_dates(self):
+        """Labels of the dates still empty (the PDF did not show them)."""
+        self.ensure_one()
+        return [self._fields[name].get_description(self.env)["string"]
+                for name in ("closing_date", "due_date", "date_from", "date_to") if not self[name]]
 
     # ------------------------------------------------------------------
     # Computes
@@ -147,8 +171,23 @@ class CreditCardStatement(models.Model):
     # ------------------------------------------------------------------
     # Lock of closed statements
     # ------------------------------------------------------------------
+    def _check_protected_fields(self, field_names):
+        protected = set(field_names) & PROTECTED_FIELDS
+        if protected and not self.env.su:
+            raise AccessError(_(
+                "These fields of the statement are set by the module only: %s.", ", ".join(sorted(protected)),
+            ))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            self._check_protected_fields(vals)
+        return super().create(vals_list)
+
     def write(self, vals):
-        if not self.env.context.get("credit_card_allow_done_write") and not set(vals) <= DONE_WRITABLE_FIELDS:
+        self._check_protected_fields(vals)
+        allow_done = self.env.su and self.env.context.get("credit_card_allow_done_write")
+        if not allow_done and not set(vals) <= DONE_WRITABLE_FIELDS:
             if self.filtered(lambda s: s.state == "done"):
                 raise UserError(_("A done statement is read only. Corrections need a reversal or adjustment."))
         return super().write(vals)
@@ -172,7 +211,7 @@ class CreditCardStatement(models.Model):
             "res_model": self._name,
             "res_id": self.id,
         })
-        self.write({
+        self.sudo().write({
             "attachment_id": attachment.id,
             "pdf_sha256": hashlib.sha256(pdf_bytes).hexdigest(),
             "reading_status": "pending",
@@ -206,14 +245,76 @@ class CreditCardStatement(models.Model):
     # ------------------------------------------------------------------
     def action_read_pdf(self):
         """Queue the AI reading; the cron reads it outside the web request."""
+        self._check_user_rights()
         for statement in self:
+            if statement.reading_status in ("queued", "processing"):
+                # Every reading is billed by the provider: never two at once.
+                raise UserError(_("The PDF of %s is already being read.", statement.name))
             if statement.state != "draft":
                 raise UserError(_("The PDF can only be read while the statement is in draft."))
             if not statement.attachment_id:
                 raise UserError(_("Attach the statement PDF first."))
-        self.write({"reading_status": "queued", "reading_message": False, "read_by_id": self.env.user.id})
+        self.sudo().write({"reading_status": "queued", "reading_message": False, "read_by_id": self.env.user.id})
         self.env.ref("credit_card_management.ir_cron_read_statements")._trigger()
+        if len(self) == 1:
+            return self._reading_wait_action(origin="form")
         return True
+
+    def _reading_wait_action(self, origin, wizard=None):
+        """Client action showing a dialog while the cron reads the PDF."""
+        self.ensure_one()
+        return {
+            "type": "ir.actions.client",
+            "tag": "credit_card_statement_reading",
+            "params": {
+                "statement_id": self.id,
+                "origin": origin,
+                "wizard_id": wizard.id if wizard else False,
+            },
+        }
+
+    def get_reading_progress(self):
+        """Polled by the reading dialog."""
+        self.ensure_one()
+        self.check_access("read")
+        return {
+            "reading_status": self.reading_status,
+            "finished": self.reading_status not in ("queued", "processing"),
+        }
+
+    def action_after_reading(self, origin="form", wizard_id=False):
+        """Next screen once the reading ended (or the user stopped waiting).
+
+        Missing dates are asked in the "New card statement" wizard; otherwise
+        the statement is shown (reloaded when the reading started from it).
+        """
+        self.ensure_one()
+        self.check_access("read")
+        if self.state == "draft" and self.reading_status not in ("queued", "processing") and self._missing_dates():
+            Wizard = self.env["credit.card.statement.create.wizard"]
+            # Only the wizard of this user and statement: an id sent by the
+            # browser could point to the wizard of someone else.
+            wizard = Wizard.search([
+                ("id", "=", int(wizard_id or 0)), ("create_uid", "=", self.env.uid),
+                ("statement_id", "=", self.id),
+            ], limit=1)
+            return (wizard or Wizard)._open_complete_step(self)
+        if origin == "form":
+            return {"type": "ir.actions.client", "tag": "soft_reload"}
+        return self._open_form()
+
+    def _open_form(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "res_model": self._name,
+            "res_id": self.id,
+            "view_mode": "form",
+            # Also returned through orm.call (reading dialog): the web client
+            # needs the views there.
+            "views": [(False, "form")],
+            "target": "current",
+        }
 
     @api.model
     def _cron_read_queued_statements(self, limit=10):
@@ -278,7 +379,7 @@ class CreditCardStatement(models.Model):
             "pdf_sha256": hashlib.sha256(pdf_bytes).hexdigest(),
             "pdf_size": len(pdf_bytes),
         })
-        self.write({"reading_status": "processing"})
+        self.sudo().write({"reading_status": "processing"})
         if commit:
             self.env.cr.commit()
         log_vals = {}
@@ -294,8 +395,10 @@ class CreditCardStatement(models.Model):
                     output_tokens=result.output_tokens or 0,
                 )
                 data, issues = validate_and_normalize(result.payload)
-                stats = self._apply_reading(data, issues, config)
-                self.transaction_ids._match_vouchers()
+                # The reading is a system process: it writes the lines read
+                # (protected fields) as superuser.
+                stats = self.sudo()._apply_reading(data, issues, config)
+                self.sudo().transaction_ids._match_vouchers()
             status = "needs_review" if stats["needs_review"] else "done"
             log_vals.update(
                 status="needs_review" if stats["needs_review"] else "success",
@@ -335,11 +438,12 @@ class CreditCardStatement(models.Model):
                 "res_model": log._name,
                 "res_id": log.id,
             })
-        self.write({"reading_status": status, "reading_message": message})
+        self.sudo().write({"reading_status": status, "reading_message": message})
         self.message_post(body=_(
             "PDF read with %(provider)s (%(model)s): %(status)s. %(message)s",
             provider=log.provider or "-", model=log.model_name or "-",
-            status=dict(READING_STATUS)[status], message=message or "",
+            status=dict(self._fields["reading_status"]._description_selection(self.env))[status],
+            message=message or "",
         ))
         return log
 
@@ -348,6 +452,84 @@ class CreditCardStatement(models.Model):
         secrets = [service._get_api_key(p) for p in ("claude", "gemini", "openai")]
         text = getattr(error, "message", None) or (error.args[0] if error.args else str(error))
         return mask_secret(str(text), secrets=secrets)
+
+    # ------------------------------------------------------------------
+    # Header dates read from the PDF
+    # ------------------------------------------------------------------
+    def _default_description(self):
+        self.ensure_one()
+        if self.closing_date:
+            return _("%(brand)s statement %(month)s", brand=self.brand_id.name,
+                     month=self.closing_date.strftime("%m/%Y"))
+        return _("%s statement", self.brand_id.name)
+
+    def _fill_header_dates(self, header):
+        """Fill the empty dates with the ones read; never overwrite a date.
+
+        Closing and due date come from the PDF. The period ends on the
+        closing date and starts the day after the previous closing date
+        (printed in the PDF, else the previous statement of the brand).
+        Returns the messages about the dates the PDF did not show.
+        """
+        self.ensure_one()
+        vals = {}
+        auto_description = self.description == self._default_description()
+        if not self.closing_date and header.get("closing_date"):
+            vals["closing_date"] = header["closing_date"]
+        if not self.due_date and header.get("due_date"):
+            vals["due_date"] = header["due_date"]
+        closing = vals.get("closing_date") or self.closing_date
+        if not self.date_to and closing:
+            vals["date_to"] = closing
+        if not self.date_from:
+            previous = header.get("previous_closing_date")
+            if not previous:
+                previous = self._previous_closing_date_before(closing)
+            if previous and (not closing or previous < closing):
+                vals["date_from"] = previous + timedelta(days=1)
+        # Inconsistent values (due before closing...) are left for the user.
+        if vals.get("due_date") and closing and vals["due_date"] < closing:
+            vals.pop("due_date")
+        if vals:
+            self.write(vals)
+            if auto_description:
+                self.description = self._default_description()
+            self._after_header_dates()
+        missing = self._missing_dates()
+        if missing:
+            return [_("Could not read from the PDF: %s. Complete them on the statement.", ", ".join(missing))]
+        return []
+
+    def _previous_closing_date_before(self, closing):
+        """Closing date of the previous statement of the same card brand."""
+        self.ensure_one()
+        domain = [("brand_id", "=", self.brand_id.id), ("id", "!=", self.id), ("closing_date", "!=", False)]
+        if closing:
+            domain.append(("closing_date", "<", closing))
+        return self.search(domain, order="closing_date desc", limit=1).closing_date
+
+    def _after_header_dates(self):
+        """Hook: the dates of the statement were filled (reading or wizard)."""
+
+    def _out_of_period(self, line_date, line_type):
+        self.ensure_one()
+        return bool(
+            line_date and self.date_from and self.date_to
+            and not (self.date_from <= line_date <= self.date_to)
+            and line_type not in ("installment", "payment")
+        )
+
+    def _flag_out_of_period_lines(self):
+        """Flag the lines outside the period once the period is known."""
+        reason = _("Date outside the statement period.")
+        for statement in self:
+            for line in statement.transaction_ids.filtered(
+                lambda l: statement._out_of_period(l.date, l.line_type) and reason not in (l.ai_review_reason or "")
+            ):
+                line.sudo().with_context(credit_card_from_reading=True, credit_card_from_matching=True).write({
+                    "ai_review_reason": "\n".join(filter(None, [line.ai_review_reason, reason])),
+                    "needs_review": True,
+                })
 
     # ------------------------------------------------------------------
     # Idempotent upsert of the lines read (FRD 5.5, UAT-15, D-T03)
@@ -395,6 +577,7 @@ class CreditCardStatement(models.Model):
                 line_issues.setdefault(issue.index, []).append(issue.message)
 
         header = data["statement"]
+        messages += self._fill_header_dates(header)
         if header.get("closing_date") and header["closing_date"] != self.closing_date:
             messages.append(_(
                 "The closing date read (%(read)s) differs from the one entered (%(entered)s).",
@@ -437,7 +620,7 @@ class CreditCardStatement(models.Model):
                 }[match]
             if line["confidence"] < config["min_confidence"]:
                 reasons.append(_("Low AI confidence (%s).", round(line["confidence"], 2)))
-            if line["date"] and not (self.date_from <= line["date"] <= self.date_to) and line["line_type"] not in ("installment", "payment"):
+            if self._out_of_period(line["date"], line["line_type"]):
                 reasons.append(_("Date outside the statement period."))
             ai_vals = {
                 "sequence": sequence,
@@ -525,9 +708,13 @@ class CreditCardStatement(models.Model):
         }
 
     def _store_totals(self, data, currencies):
-        """Replace the totals printed on the statement (pure AI data)."""
-        self.total_ids.unlink()
-        self.card_total_ids.unlink()
+        """Replace the totals printed on the statement (pure AI data).
+
+        Users only read them: the lines are checked against these figures,
+        so they are written by the reading alone (as superuser).
+        """
+        self.sudo().total_ids.unlink()
+        self.sudo().card_total_ids.unlink()
         Card = self.env["credit.card.account"]
         total_vals = []
         for total in data["statement"]["totals"]:
@@ -556,8 +743,8 @@ class CreditCardStatement(models.Model):
                     "currency_id": currency.id,
                     "amount_reported": total["amount"],
                 })
-        self.env["credit.card.statement.total"].create(total_vals)
-        self.env["credit.card.statement.card.total"].create(card_vals)
+        self.env["credit.card.statement.total"].sudo().create(total_vals)
+        self.env["credit.card.statement.card.total"].sudo().create(card_vals)
 
     # ------------------------------------------------------------------
     # States (FRD 4.3)
@@ -577,7 +764,10 @@ class CreditCardStatement(models.Model):
                 raise UserError(_("Only draft statements can be put in process."))
             if statement.reading_status not in ("done", "needs_review"):
                 raise UserError(_("Read the PDF successfully before putting the statement in process."))
-        self.write({"state": "in_process"})
+            missing = statement._missing_dates()
+            if missing:
+                raise UserError(_("Complete the dates of the statement first: %s.", ", ".join(missing)))
+        self.sudo().write({"state": "in_process"})
         # Voucher request emails (FRD 4.2 step 7) arrive in phase 2 (D-16).
         return True
 
@@ -585,7 +775,7 @@ class CreditCardStatement(models.Model):
         self._check_user_rights()
         if self.filtered(lambda s: s.state != "in_process"):
             raise UserError(_("Only statements in process can go back to draft."))
-        self.write({"state": "draft"})
+        self.sudo().write({"state": "draft"})
         return True
 
     def _check_can_close(self):
@@ -612,7 +802,7 @@ class CreditCardStatement(models.Model):
             if errors:
                 raise UserError(_("The statement %(name)s cannot be done:\n%(errors)s",
                                   name=statement.name, errors="\n".join("- %s" % e for e in errors)))
-        self.write({"state": "done", "done_by_id": self.env.user.id, "done_date": fields.Datetime.now()})
+        self.sudo().write({"state": "done", "done_by_id": self.env.user.id, "done_date": fields.Datetime.now()})
         return True
 
     # ------------------------------------------------------------------

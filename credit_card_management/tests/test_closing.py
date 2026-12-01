@@ -210,7 +210,7 @@ class TestClosing(CreditCardCommon):
         self._read(statement)
         statement.action_start_process()
         line = statement.transaction_ids.filtered(lambda t: t.card_account_id == self.card_jane)
-        line.with_context(credit_card_from_matching=True).write({"payment_state": "wrong_journal", "needs_review": True})
+        line.sudo().with_context(credit_card_from_matching=True).write({"payment_state": "wrong_journal", "needs_review": True})
         with self.assertRaises(UserError):
             statement.action_done()
         line.action_mark_reviewed()

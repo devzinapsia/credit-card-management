@@ -11,8 +11,9 @@ Manages the corporate credit card statements of the company.
   are proposed from the credit card journals named
   ``Tarjeta de crédito - Brand - Bank - Holder (digits)``, together with the
   bank partner and the bank journal, for the user to review and confirm.
-* "New card statement" wizard: bank and brand, statement period, description,
-  bank journal, closing date, due date and the PDF of the statement.
+* "New card statement" wizard: bank and brand, bank journal and the PDF of the
+  statement; closing date, due date and period are read from the PDF, and
+  the ones it does not show are asked after the reading.
 * Reading of the PDF with an AI service (Claude, Gemini or OpenAI, selectable
   in the settings). The answer is validated against a schema, the totals per
   currency and the subtotals per card are checked, and every doubtful line
@@ -67,6 +68,12 @@ Manages the corporate credit card statements of the company.
 AI service selected in the settings (Anthropic, Google or OpenAI), under the
 terms of the account the company contracted with that provider. Do not use
 the AI reading if that is not acceptable for your documents.
+
+The AI only receives the PDF, fixed reading instructions (plus the "reading
+notes" typed for the card brand) and the expected answer format. It has no
+access to the Odoo database and cannot call back into it: cards, vouchers,
+payments and employees are matched inside Odoo after the reading, and the
+answer is validated before anything is stored.
 
 **Table of contents**
 
@@ -126,12 +133,18 @@ Usage
 =====
 
 #. From the *Dashboard* or *New statement*, open the "New card statement"
-   wizard, fill in bank and brand, period, description, bank journal, closing
-   and due dates, attach the PDF and click **Create and read**.
-#. The statement is created in **Draft** and the PDF is queued to be read by
-   the AI service (a scheduled action runs it in the background). When the
-   reading ends, the statement shows the transactions, the totals per
-   currency against the printed totals and the subtotals per card.
+   wizard, choose bank and brand (the bank journal is proposed), attach the
+   PDF and click **Create and read**.
+#. The statement is created in **Draft** and a dialog shows the reading
+   progress (a scheduled action reads the PDF in the background; **Continue
+   in the background** closes the dialog). The closing date, the due date and
+   the period are taken from the PDF: the period ends on the closing date and
+   starts the day after the previous closing date (printed in the PDF, or the
+   previous statement of the brand). Dates already entered are never
+   overwritten. When a date cannot be read, the same wizard asks for it
+   before showing the statement.
+#. When the reading ends, the statement shows the transactions, the totals
+   per currency against the printed totals and the subtotals per card.
 #. Review the lines flagged **To review** (card not identified, low
    confidence, totals that do not match...). Assign the card by hand when
    needed, write observations and mark them as reviewed. If a statement shows
@@ -142,7 +155,8 @@ Usage
    are flagged, never deleted.
 #. After each reading the vouchers and payments are checked. Use
    **Reprocess** after loading more vouchers: it searches again without
-   duplicating anything and keeps the vouchers chosen by hand. Lines paid
+   duplicating anything and keeps the vouchers chosen by hand. When a voucher
+   has to be chosen by hand, **Search more** lists the vendor of each bill. Lines paid
    with another journal are flagged; correct those payments with a reversal.
 #. In process, **Request vouchers** emails each cardholder the transactions
    without voucher, and **Generate payments** (administrators, when enabled)

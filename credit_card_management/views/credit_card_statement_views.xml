@@ -66,9 +66,6 @@
                             invisible="state != 'in_process'"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,in_process,done"/>
                 </header>
-                <div class="alert alert-info mb-0" role="status" invisible="reading_status not in ('queued', 'processing')">
-                    The PDF is being read by the AI service. Reload the page in a moment.
-                </div>
                 <div class="alert alert-warning mb-0" role="alert"
                      invisible="reading_status not in ('error', 'needs_review') or not reading_message">
                     <field name="reading_message" readonly="1"/>
@@ -126,12 +123,12 @@
                         <group>
                             <label for="date_from" string="Period"/>
                             <div class="o_row">
-                                <field name="date_from" readonly="state != 'draft'"/>
+                                <field name="date_from" readonly="state != 'draft'" required="state != 'draft'"/>
                                 <span>to</span>
-                                <field name="date_to" readonly="state != 'draft'"/>
+                                <field name="date_to" readonly="state != 'draft'" required="state != 'draft'"/>
                             </div>
-                            <field name="closing_date" readonly="state != 'draft'"/>
-                            <field name="due_date" readonly="state == 'done'"/>
+                            <field name="closing_date" readonly="state != 'draft'" required="state != 'draft'"/>
+                            <field name="due_date" readonly="state == 'done'" required="state != 'draft'"/>
                             <field name="reading_status"/>
                             <field name="totals_balanced"/>
                             <field name="unidentified_count" invisible="not unidentified_count"/>

@@ -173,6 +173,23 @@ class TestAiAdapters(BaseCase):
                     walk(value)
         walk(STATEMENT_JSON_SCHEMA)
 
+    def test_request_has_only_pdf_prompt_and_schema(self):
+        """The AI only reads the PDF: no tools, nothing it could call back."""
+        expected = {
+            "claude": {"model", "max_tokens", "messages", "output_config"},
+            "gemini": {"contents", "generationConfig"},
+            "openai": {"model", "input", "text", "max_output_tokens"},
+        }
+        for provider, keys in expected.items():
+            adapter, http, _sleeps = reader(provider, FakeResponse(200, {}))
+            try:
+                adapter.read(PDF, "prompt", STATEMENT_JSON_SCHEMA)
+            except ReaderError:
+                pass  # the empty answer is irrelevant here
+            body = http.calls[0]["json"]
+            self.assertFalse({"tools", "tool_choice", "functions", "mcp_servers"} & set(body), provider)
+            self.assertLessEqual(set(body), keys | {"system", "temperature", "store"}, provider)
+
     def test_schema_within_claude_union_limit(self):
         """Claude rejects schemas with more than 16 nullable (union) properties."""
         def unions(node):

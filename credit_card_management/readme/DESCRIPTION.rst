@@ -7,8 +7,9 @@ Manages the corporate credit card statements of the company.
   are proposed from the credit card journals named
   ``Tarjeta de crédito - Brand - Bank - Holder (digits)``, together with the
   bank partner and the bank journal, for the user to review and confirm.
-* "New card statement" wizard: bank and brand, statement period, description,
-  bank journal, closing date, due date and the PDF of the statement.
+* "New card statement" wizard: bank and brand, bank journal and the PDF of the
+  statement; closing date, due date and period are read from the PDF, and
+  the ones it does not show are asked after the reading.
 * Reading of the PDF with an AI service (Claude, Gemini or OpenAI, selectable
   in the settings). The answer is validated against a schema, the totals per
   currency and the subtotals per card are checked, and every doubtful line
@@ -63,3 +64,9 @@ Manages the corporate credit card statements of the company.
 AI service selected in the settings (Anthropic, Google or OpenAI), under the
 terms of the account the company contracted with that provider. Do not use
 the AI reading if that is not acceptable for your documents.
+
+The AI only receives the PDF, fixed reading instructions (plus the "reading
+notes" typed for the card brand) and the expected answer format. It has no
+access to the Odoo database and cannot call back into it: cards, vouchers,
+payments and employees are matched inside Odoo after the reading, and the
+answer is validated before anything is stored.

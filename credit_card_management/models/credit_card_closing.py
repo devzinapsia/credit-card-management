@@ -165,7 +165,7 @@ class CreditCardTransaction(models.Model):
                     "no document nor payment is created.",
                     n=self.installment_number, total=self.installment_total,
                 )
-            self.with_context(credit_card_from_matching=True).write({
+            self.sudo().with_context(credit_card_from_matching=True).write({
                 "installment_origin_id": (origin.installment_origin_id or origin).id,
             })
             if origin.voucher_move_id:
@@ -375,7 +375,7 @@ class CreditCardStatement(models.Model):
                     "group_payment": True,
                 })
                 payments |= wizard._create_payments()
-            statement.with_context(credit_card_allow_done_write=True).write({
+            statement.sudo().with_context(credit_card_allow_done_write=True).write({
                 "statement_payment_ids": [Command.link(p.id) for p in payments],
             })
             statement.message_post(body=_("Statement payments registered: %s.", ", ".join(payments.mapped("name"))))

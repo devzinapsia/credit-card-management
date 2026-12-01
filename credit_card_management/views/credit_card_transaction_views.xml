@@ -19,7 +19,8 @@
                 <field name="currency_id" optional="show"/>
                 <field name="converted_amount" optional="hide"/>
                 <field name="converted_currency_id" optional="hide"/>
-                <field name="voucher_move_id" optional="show" readonly="statement_state == 'done'" options="{'no_create': True}"/>
+                <field name="voucher_move_id" optional="show" readonly="statement_state == 'done'" options="{'no_create': True}"
+                       context="{'list_view_ref': 'credit_card_management.credit_card_voucher_move_view_list'}"/>
                 <field name="voucher_state" widget="badge" optional="show"
                        decoration-success="voucher_state == 'found'" decoration-warning="voucher_state == 'to_review'"/>
                 <field name="payment_state" widget="badge" optional="show"
@@ -108,7 +109,8 @@
                             <field name="card_manually_set"/>
                         </group>
                         <group string="Control">
-                            <field name="voucher_move_id" readonly="statement_state == 'done'" options="{'no_create': True}"/>
+                            <field name="voucher_move_id" readonly="statement_state == 'done'" options="{'no_create': True}"
+                       context="{'list_view_ref': 'credit_card_management.credit_card_voucher_move_view_list'}"/>
                             <field name="voucher_state"/>
                             <field name="voucher_match"/>
                             <field name="voucher_candidate_ids" widget="many2many_tags" invisible="not voucher_candidate_ids"/>
@@ -350,6 +352,27 @@
         <field name="context">{'search_default_authorization_pending': 1, 'search_default_group_employee': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Nothing to authorize</p>
+        </field>
+    </record>
+    <!-- "Search more" of the voucher: the vendor is what tells the possible
+         vouchers apart. Low priority: never the default list of account.move. -->
+    <record id="credit_card_voucher_move_view_list" model="ir.ui.view">
+        <field name="name">account.move.list.credit.card.voucher</field>
+        <field name="model">account.move</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list string="Vouchers">
+                <field name="invoice_date"/>
+                <field name="name"/>
+                <field name="partner_id" string="Vendor"/>
+                <field name="ref" optional="show"/>
+                <field name="move_type" optional="hide"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="amount_total" string="Total"/>
+                <field name="payment_state" widget="badge" optional="show"
+                       decoration-success="payment_state in ('paid', 'in_payment')"
+                       decoration-warning="payment_state in ('not_paid', 'partial')"/>
+            </list>
         </field>
     </record>
 </odoo>

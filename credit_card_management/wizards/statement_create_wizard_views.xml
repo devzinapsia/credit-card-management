@@ -5,35 +5,57 @@
         <field name="model">credit.card.statement.create.wizard</field>
         <field name="arch" type="xml">
             <form>
+                <field name="step" invisible="1"/>
+                <field name="statement_id" invisible="1"/>
+                <field name="reading_status" invisible="1"/>
+                <field name="company_id" invisible="1"/>
+                <div class="alert alert-warning" role="alert" invisible="step != 'complete' or reading_status == 'error'">
+                    The PDF was read, but some dates could not be read from it. Complete them to continue.
+                </div>
+                <div class="alert alert-danger" role="alert" invisible="step != 'complete' or reading_status != 'error'">
+                    The PDF could not be read. You can enter the dates now and read the PDF again from the statement.
+                    <field name="reading_message" readonly="1" class="d-block mt-1"/>
+                </div>
                 <group>
                     <group>
-                        <field name="brand_id" options="{'no_create': True}"/>
+                        <field name="brand_id" options="{'no_create': True}" readonly="step == 'complete'"/>
                         <field name="bank_journal_id" options="{'no_create': True}"/>
-                        <field name="description"/>
-                        <field name="company_id" invisible="1"/>
+                        <field name="description" invisible="step != 'complete'" required="step == 'complete'"/>
                     </group>
-                    <group>
-                        <field name="closing_date"/>
-                        <field name="due_date"/>
+                    <group invisible="step != 'complete'">
+                        <field name="closing_date" required="step == 'complete'"/>
+                        <field name="due_date" required="step == 'complete'"/>
                         <label for="date_from" string="Period"/>
                         <div class="o_row">
-                            <field name="date_from"/>
+                            <field name="date_from" required="step == 'complete'"/>
                             <span>to</span>
-                            <field name="date_to"/>
+                            <field name="date_to" required="step == 'complete'"/>
                         </div>
                     </group>
                 </group>
-                <group>
-                    <field name="pdf_file" filename="pdf_filename"/>
+                <group invisible="step != 'upload'">
+                    <field name="pdf_file" filename="pdf_filename" required="step == 'upload'"/>
                     <field name="pdf_filename" invisible="1"/>
                 </group>
-                <div class="text-muted">
-                    The PDF is sent to the AI service configured in the settings to read its lines.
+                <div class="text-muted" invisible="step != 'upload'">
+                    <p class="mb-1">
+                        The closing date, the due date and the period are read from the PDF. Whatever cannot be read
+                        is asked here after the reading.
+                    </p>
+                    <p class="mb-0">
+                        The PDF is sent to the AI service configured in the settings. The AI only reads that file:
+                        it has no access to the Odoo database. Cards, vouchers and employees are matched inside Odoo
+                        afterwards.
+                    </p>
                 </div>
                 <footer>
-                    <button name="action_create_and_read" type="object" string="Create and read" class="btn-primary"/>
-                    <button name="action_create" type="object" string="Create"/>
-                    <button special="cancel" string="Cancel"/>
+                    <button name="action_create_and_read" type="object" string="Create and read" class="btn-primary"
+                            invisible="step != 'upload'"/>
+                    <button name="action_confirm_dates" type="object" string="Confirm" class="btn-primary"
+                            invisible="step != 'complete'"/>
+                    <button name="action_open_statement" type="object" string="Complete later"
+                            invisible="step != 'complete'"/>
+                    <button special="cancel" string="Cancel" invisible="step != 'upload'"/>
                 </footer>
             </form>
         </field>

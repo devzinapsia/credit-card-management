@@ -87,9 +87,11 @@ class FakeReader:
         self.payload = payload
         self.error = error
         self.calls = 0
+        self.args = None
 
     def read(self, pdf_bytes, prompt, schema):
         self.calls += 1
+        self.args = (pdf_bytes, prompt, schema)
         if self.error:
             raise self.error
         return ReadResult(copy.deepcopy(self.payload), "{}", "fake-model", 1000, 500)
@@ -174,8 +176,7 @@ class CreditCardCommon(AccountTestInvoicingCommon):
             "pdf_file": base64.b64encode(pdf or make_pdf()),
             "pdf_filename": "statement.pdf",
         })
-        action = wizard.action_create()
-        return env["credit.card.statement"].browse(action["res_id"])
+        return wizard._create_statement()
 
     @contextmanager
     def fake_ai(self, reader):

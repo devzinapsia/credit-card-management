@@ -1,6 +1,7 @@
 import base64
 import json
 import logging
+import re
 import time
 
 import requests
@@ -11,6 +12,9 @@ _logger = logging.getLogger(__name__)
 
 RETRY_STATUSES = {408, 409, 429, 500, 502, 503, 504, 529}
 
+
+# Plain model names only (letters, digits, ".", "_", ":" and "-").
+MODEL_NAME_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,99}")
 
 class ReaderError(Exception):
     """Error while reading a statement.
@@ -51,6 +55,10 @@ class BaseStatementReader:
             raise ReaderError("config", "The AI provider has no API key configured.")
         self.api_key = api_key
         self.model = model or self.default_model
+        # The model name goes into the request (and into the Gemini URL), and
+        # the parameter can be set without the settings screen.
+        if not MODEL_NAME_RE.fullmatch(self.model or ""):
+            raise ReaderError("config", "The AI model name is not valid.")
         self.timeout = timeout
         self.max_retries = max(int(max_retries or 0), 0)
         self.max_output_tokens = max_output_tokens

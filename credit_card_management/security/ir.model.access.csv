@@ -6,8 +6,8 @@ access_credit_card_brand_manager,credit.card.brand manager,model_credit_card_bra
 access_credit_card_account_user,credit.card.account user,model_credit_card_account,group_credit_card_user,1,0,0,0
 access_credit_card_account_manager,credit.card.account manager,model_credit_card_account,group_credit_card_manager,1,1,1,1
 access_credit_card_statement_user,credit.card.statement user,model_credit_card_statement,group_credit_card_user,1,1,1,1
-access_credit_card_statement_total_user,credit.card.statement.total user,model_credit_card_statement_total,group_credit_card_user,1,1,1,1
-access_credit_card_statement_card_total_user,credit.card.statement.card.total user,model_credit_card_statement_card_total,group_credit_card_user,1,1,1,1
+access_credit_card_statement_total_user,credit.card.statement.total user,model_credit_card_statement_total,group_credit_card_user,1,0,0,0
+access_credit_card_statement_card_total_user,credit.card.statement.card.total user,model_credit_card_statement_card_total,group_credit_card_user,1,0,0,0
 access_credit_card_transaction_user,credit.card.transaction user,model_credit_card_transaction,group_credit_card_user,1,1,1,1
 access_credit_card_ai_log_user,credit.card.ai.log user,model_credit_card_ai_log,group_credit_card_user,1,0,0,0
 access_credit_card_statement_create_wizard_user,credit.card.statement.create.wizard user,model_credit_card_statement_create_wizard,group_credit_card_user,1,1,1,1

@@ -1,10 +1,16 @@
 #. From the *Dashboard* or *New statement*, open the "New card statement"
-   wizard, fill in bank and brand, period, description, bank journal, closing
-   and due dates, attach the PDF and click **Create and read**.
-#. The statement is created in **Draft** and the PDF is queued to be read by
-   the AI service (a scheduled action runs it in the background). When the
-   reading ends, the statement shows the transactions, the totals per
-   currency against the printed totals and the subtotals per card.
+   wizard, choose bank and brand (the bank journal is proposed), attach the
+   PDF and click **Create and read**.
+#. The statement is created in **Draft** and a dialog shows the reading
+   progress (a scheduled action reads the PDF in the background; **Continue
+   in the background** closes the dialog). The closing date, the due date and
+   the period are taken from the PDF: the period ends on the closing date and
+   starts the day after the previous closing date (printed in the PDF, or the
+   previous statement of the brand). Dates already entered are never
+   overwritten. When a date cannot be read, the same wizard asks for it
+   before showing the statement.
+#. When the reading ends, the statement shows the transactions, the totals
+   per currency against the printed totals and the subtotals per card.
 #. Review the lines flagged **To review** (card not identified, low
    confidence, totals that do not match...). Assign the card by hand when
    needed, write observations and mark them as reviewed. If a statement shows
@@ -15,7 +21,8 @@
    are flagged, never deleted.
 #. After each reading the vouchers and payments are checked. Use
    **Reprocess** after loading more vouchers: it searches again without
-   duplicating anything and keeps the vouchers chosen by hand. Lines paid
+   duplicating anything and keeps the vouchers chosen by hand. When a voucher
+   has to be chosen by hand, **Search more** lists the vendor of each bill. Lines paid
    with another journal are flagged; correct those payments with a reversal.
 #. In process, **Request vouchers** emails each cardholder the transactions
    without voucher, and **Generate payments** (administrators, when enabled)

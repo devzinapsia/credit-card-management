@@ -42,9 +42,10 @@ class CreditCardTransaction(models.Model):
         self._check_claim_rights()
         # Claims are followed after the statement is done (they take months);
         # only the claim fields change.
-        self.with_context(credit_card_allow_done_write=True, credit_card_from_matching=True).write(vals)
+        self.sudo().with_context(credit_card_allow_done_write=True, credit_card_from_matching=True).write(vals)
 
     def action_open_claim(self):
+        self._check_claim_rights()
         return {
             "type": "ir.actions.act_window",
             "name": _("Unknown consumption"),
@@ -55,6 +56,7 @@ class CreditCardTransaction(models.Model):
         }
 
     def action_resolve_claim(self):
+        self._check_claim_rights()
         return {
             "type": "ir.actions.act_window",
             "name": _("Resolve claim"),

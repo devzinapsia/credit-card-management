@@ -219,7 +219,7 @@ class TestVouchers(CreditCardCommon):
         # A line with a reading reason stays flagged.
         double.voucher_move_id = False
         double.with_context(credit_card_from_matching=True).write({"voucher_state": "to_review", "needs_review": True})
-        double.with_context(credit_card_from_reading=True).write({"ai_review_reason": "Low AI confidence."})
+        double.sudo().with_context(credit_card_from_reading=True).write({"ai_review_reason": "Low AI confidence."})
         double.voucher_move_id = self.bill_a
         self.assertTrue(double.needs_review)
 

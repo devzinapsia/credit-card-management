@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 00:26+0000\n"
-"PO-Revision-Date: 2026-12-01 00:26+0000\n"
+"POT-Creation-Date: 2026-12-01 01:18+0000\n"
+"PO-Revision-Date: 2026-12-01 01:18+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -35,7 +35,7 @@ msgstr ""
 
 #. module: credit_card_management
 #. odoo-python
-#: code:addons/credit_card_management/wizards/statement_create_wizard.py:0
+#: code:addons/credit_card_management/models/credit_card_statement.py:0
 msgid "%(brand)s statement %(month)s"
 msgstr ""
 
@@ -43,6 +43,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/credit_card_management/models/credit_card_closing.py:0
 msgid "%(brand)s statement in %(currency)s"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_settings.py:0
+msgid "%(field)s: write only the model name, for example %(example)s."
 msgstr ""
 
 #. module: credit_card_management
@@ -55,6 +61,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/credit_card_management/models/credit_card_voucher.py:0
 msgid "%s payment(s) generated with the card journals."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_statement.py:0
+#: code:addons/credit_card_management/wizards/statement_create_wizard.py:0
+msgid "%s statement"
 msgstr ""
 
 #. module: credit_card_management
@@ -949,9 +962,31 @@ msgid "Company you are working in; the bank journal belongs to it."
 msgstr ""
 
 #. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_statement_create_wizard__step__complete
+msgid "Complete"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_create_wizard_view_form
+msgid "Complete later"
+msgstr ""
+
+#. module: credit_card_management
 #. odoo-python
 #: code:addons/credit_card_management/models/credit_card_closing.py:0
 msgid "Complete the closing settings of %(bank)s: %(missing)s."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_statement.py:0
+msgid "Complete the dates of the statement first: %s."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/wizards/statement_create_wizard.py:0
+msgid "Complete: %s."
 msgstr ""
 
 #. module: credit_card_management
@@ -968,6 +1003,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_authorization_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_claim_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_setup_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_create_wizard_view_form
 msgid "Confirm"
 msgstr ""
 
@@ -979,6 +1015,12 @@ msgstr ""
 #. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_bank__consumption_journal_id
 msgid "Consumption journal"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-javascript
+#: code:addons/credit_card_management/static/src/statement_reading/statement_reading_dialog.xml:0
+msgid "Continue in the background"
 msgstr ""
 
 #. module: credit_card_management
@@ -1007,8 +1049,9 @@ msgid "Converted currency"
 msgstr ""
 
 #. module: credit_card_management
-#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_create_wizard_view_form
-msgid "Create"
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_statement.py:0
+msgid "Could not read from the PDF: %s. Complete them on the statement."
 msgstr ""
 
 #. module: credit_card_management
@@ -1047,6 +1090,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/credit_card_management/models/credit_card_closing.py:0
 msgid "Create the closing documents first."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/wizards/statement_create_wizard.py:0
+msgid "Create the statement first."
 msgstr ""
 
 #. module: credit_card_management
@@ -1405,6 +1454,12 @@ msgstr ""
 msgid ""
 "Each cardholder will receive an email with the transactions without voucher."
 " Continue?"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-javascript
+#: code:addons/credit_card_management/static/src/statement_reading/statement_reading_dialog.xml:0
+msgid "Elapsed time:"
 msgstr ""
 
 #. module: credit_card_management
@@ -1995,6 +2050,14 @@ msgid "Link vouchers automatically"
 msgstr ""
 
 #. module: credit_card_management
+#. odoo-javascript
+#: code:addons/credit_card_management/static/src/statement_reading/statement_reading_dialog.xml:0
+msgid ""
+"Long statements can take a few minutes. You can keep working: the reading "
+"continues in the background."
+msgstr ""
+
+#. module: credit_card_management
 #. odoo-python
 #: code:addons/credit_card_management/models/credit_card_statement.py:0
 msgid "Low AI confidence (%s)."
@@ -2191,6 +2254,8 @@ msgid "New card digits"
 msgstr ""
 
 #. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/wizards/statement_create_wizard.py:0
 #: model:ir.actions.act_window,name:credit_card_management.action_credit_card_statement_create_wizard
 #: model:ir.model,name:credit_card_management.model_credit_card_statement_create_wizard
 msgid "New card statement"
@@ -2861,6 +2926,7 @@ msgstr ""
 
 #. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__reading_message
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_create_wizard__reading_message
 msgid "Reading message"
 msgstr ""
 
@@ -2877,7 +2943,14 @@ msgstr ""
 
 #. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__reading_status
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_create_wizard__reading_status
 msgid "Reading status"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-javascript
+#: code:addons/credit_card_management/static/src/statement_reading/statement_reading_dialog.js:0
+msgid "Reading the statement"
 msgstr ""
 
 #. module: credit_card_management
@@ -3191,6 +3264,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_ai_log__statement_id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_card_replace_wizard__statement_id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_card_total__statement_id
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_create_wizard__statement_id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_total__statement_id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__statement_id
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_search
@@ -3275,6 +3349,11 @@ msgid ""
 msgstr ""
 
 #. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_create_wizard__step
+msgid "Step"
+msgstr ""
+
+#. module: credit_card_management
 #: model:ir.model.fields,help:credit_card_management.field_credit_card_ai_log__response_attachment_id
 msgid "Structured response returned by the AI, with card numbers masked."
 msgstr ""
@@ -3340,9 +3419,22 @@ msgid "The AI did not return the statement totals: they could not be checked."
 msgstr ""
 
 #. module: credit_card_management
+#. odoo-javascript
+#: code:addons/credit_card_management/static/src/statement_reading/statement_reading_dialog.js:0
+msgid "The AI service is reading the PDF…"
+msgstr ""
+
+#. module: credit_card_management
 #. odoo-python
 #: code:addons/credit_card_management/models/credit_card_statement.py:0
 msgid "The PDF can only be read while the statement is in draft."
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_create_wizard_view_form
+msgid ""
+"The PDF could not be read. You can enter the dates now and read the PDF "
+"again from the statement."
 msgstr ""
 
 #. module: credit_card_management
@@ -3358,21 +3450,30 @@ msgid "The PDF has %(size).1f MB; the maximum allowed is %(max)s MB."
 msgstr ""
 
 #. module: credit_card_management
-#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
-msgid "The PDF is being read by the AI service. Reload the page in a moment."
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_create_wizard_view_form
+msgid ""
+"The PDF is sent to the AI service configured in the settings. The AI only reads that file:\n"
+"                        it has no access to the Odoo database. Cards, vouchers and employees are matched inside Odoo\n"
+"                        afterwards."
 msgstr ""
 
 #. module: credit_card_management
-#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_create_wizard_view_form
-msgid ""
-"The PDF is sent to the AI service configured in the settings to read its "
-"lines."
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_statement.py:0
+msgid "The PDF of %s is already being read."
 msgstr ""
 
 #. module: credit_card_management
 #. odoo-python
 #: code:addons/credit_card_management/models/credit_card_statement.py:0
 msgid "The PDF reading did not finish successfully."
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_create_wizard_view_form
+msgid ""
+"The PDF was read, but some dates could not be read from it. Complete them to"
+" continue."
 msgstr ""
 
 #. module: credit_card_management
@@ -3446,6 +3547,13 @@ msgid ""
 msgstr ""
 
 #. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_create_wizard_view_form
+msgid ""
+"The closing date, the due date and the period are read from the PDF. Whatever cannot be read\n"
+"                        is asked here after the reading."
+msgstr ""
+
+#. module: credit_card_management
 #. odoo-python
 #: code:addons/credit_card_management/models/credit_card_closing.py:0
 msgid "The closing documents are already paid."
@@ -3460,6 +3568,13 @@ msgstr ""
 
 #. module: credit_card_management
 #. odoo-python
+#: code:addons/credit_card_management/wizards/statement_create_wizard.py:0
+msgid "The dates can only be completed while the statement is in draft."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_statement.py:0
 #: code:addons/credit_card_management/wizards/statement_create_wizard.py:0
 msgid "The due date cannot be before the closing date."
 msgstr ""
@@ -3507,8 +3622,18 @@ msgstr ""
 
 #. module: credit_card_management
 #. odoo-python
+#: code:addons/credit_card_management/models/credit_card_statement.py:0
 #: code:addons/credit_card_management/wizards/statement_create_wizard.py:0
 msgid "The period start must be before its end."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-javascript
+#: code:addons/credit_card_management/static/src/statement_reading/statement_reading_dialog.xml:0
+msgid ""
+"The reading has not started yet. The scheduled action \"Credit cards: read queued statements with AI\"\n"
+"                may be inactive (for example in a staging database): ask an administrator to check it in\n"
+"                Settings > Technical > Scheduled actions."
 msgstr ""
 
 #. module: credit_card_management
@@ -3608,6 +3733,18 @@ msgstr ""
 #. module: credit_card_management
 #. odoo-python
 #: code:addons/credit_card_management/models/credit_card_statement.py:0
+msgid "These fields of the statement are set by the module only: %s."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_transaction.py:0
+msgid "These fields of the transactions are set by the module only: %s."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_statement.py:0
 msgid "This line is not in the last reading of the PDF."
 msgstr ""
 
@@ -3631,6 +3768,7 @@ msgstr ""
 #. module: credit_card_management
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_list
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_transaction_view_list_self
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_voucher_move_view_list
 msgid "Total"
 msgstr ""
 
@@ -3699,6 +3837,12 @@ msgstr ""
 #. module: credit_card_management
 #. odoo-python
 #: code:addons/credit_card_management/models/credit_card_transaction.py:0
+msgid "Transactions are created by the PDF reading only."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_transaction.py:0
 msgid "Transactions can only be deleted while the statement is in draft."
 msgstr ""
 
@@ -3761,6 +3905,11 @@ msgid "Unknown consumption"
 msgstr ""
 
 #. module: credit_card_management
+#: model:ir.model.fields.selection,name:credit_card_management.selection__credit_card_statement_create_wizard__step__upload
+msgid "Upload"
+msgstr ""
+
+#. module: credit_card_management
 #: model_terms:ir.actions.act_window,help:credit_card_management.action_credit_card_statement
 msgid "Use \"New statement\" to upload the bank PDF; the AI reads its lines."
 msgstr ""
@@ -3775,6 +3924,11 @@ msgstr ""
 msgid ""
 "Users who authorize the transactions of this card. By default, the user of "
 "the cardholder's manager."
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_voucher_move_view_list
+msgid "Vendor"
 msgstr ""
 
 #. module: credit_card_management
@@ -3869,6 +4023,11 @@ msgid "Voucher to review"
 msgstr ""
 
 #. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_voucher_move_view_list
+msgid "Vouchers"
+msgstr ""
+
+#. module: credit_card_management
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_settings_view_form
 msgid "Vouchers and payments"
 msgstr ""
@@ -3892,6 +4051,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/credit_card_management/models/credit_card_voucher.py:0
 msgid "Vouchers pending for card statement %s"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-javascript
+#: code:addons/credit_card_management/static/src/statement_reading/statement_reading_dialog.js:0
+msgid "Waiting for the reading to start…"
 msgstr ""
 
 #. module: credit_card_management

@@ -1,5 +1,5 @@
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 
 from ..services.statement_schema import LINE_TYPES
 
@@ -36,6 +36,18 @@ MATERIAL_AI_FIELDS = (
     "extracted_card_digits", "date", "description", "line_type", "amount", "currency_id",
     "installment_number", "installment_total",
 )
+
+
+# Written by the module only (reading, matching, authorization, claims,
+# payments). Users change them through the actions, which check the rights
+# and then write as superuser: a direct write through RPC is refused, whatever
+# context the browser sends (contexts are not a security boundary).
+PROTECTED_FIELDS = frozenset(AI_FIELDS) | {
+    "statement_id", "key", "authorization_state", "authorization_user_id", "authorization_date",
+    "authorization_note", "claim_state", "claim_reference", "claim_note", "claim_date", "claim_user_id",
+    "claim_resolution_date", "employee_debt_move_id", "employee_debt_reversal_id", "generated_payment_id",
+    "payment_state", "payment_ids", "refund_origin_id", "installment_origin_id",
+}
 
 
 class CreditCardTransaction(models.Model):
@@ -146,13 +158,23 @@ class CreditCardTransaction(models.Model):
     # Lock of closed statements (FRD 3.1, 4.3)
     # ------------------------------------------------------------------
     def _check_statement_open(self):
-        if self.env.context.get("credit_card_allow_done_write"):
+        if self.env.su and self.env.context.get("credit_card_allow_done_write"):
             return
         if self.filtered(lambda line: line.statement_state == "done"):
             raise UserError(_("The statement is done: its transactions can no longer be changed."))
 
+    def _check_protected_fields(self, field_names):
+        protected = set(field_names) & PROTECTED_FIELDS
+        if protected and not self.env.su:
+            raise AccessError(_(
+                "These fields of the transactions are set by the module only: %s.", ", ".join(sorted(protected)),
+            ))
+
     @api.model_create_multi
     def create(self, vals_list):
+        if not self.env.su:
+            # Transactions come from the PDF reading only.
+            raise AccessError(_("Transactions are created by the PDF reading only."))
         statements = self.env["credit.card.statement"].browse(
             {vals["statement_id"] for vals in vals_list if vals.get("statement_id")}
         )
@@ -161,6 +183,7 @@ class CreditCardTransaction(models.Model):
         return super().create(vals_list)
 
     def write(self, vals):
+        self._check_protected_fields(vals)
         mail_only = set(vals) <= {"message_main_attachment_id", "message_follower_ids", "activity_ids"}
         if not mail_only:
             self._check_statement_open()
