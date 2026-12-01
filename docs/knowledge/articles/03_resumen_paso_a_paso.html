@@ -67,11 +67,16 @@
 <ul>
 <li><strong>Pedir comprobantes</strong>: envía a cada titular un correo con sus consumos sin comprobante (compras, débitos automáticos, cuotas y devoluciones) y el plazo para enviarlos. Son los mismos que exige el cierre cuando está activado <em>Cerrar solo con todos los comprobantes encontrados</em>. Los débitos automáticos se piden igual que una compra, aunque Administración pueda bajar algunos comprobantes del portal del proveedor. Si quien inicia el proceso también es titular, recibe el suyo.</li>
 <li><strong>Reprocesar</strong>: cuando se cargan más facturas, busca de nuevo. No duplica nada y no cambia los comprobantes elegidos a mano. Si una línea estaba <em>a revisar</em> solo por su comprobante y ahora queda encontrado (al reprocesar o elegido a mano), deja de estar a revisar; si tiene otro motivo (lectura de la IA, reclamo), sigue marcada.</li>
-<li><strong>Generar pagos</strong> (administradores, solo si está habilitado): paga con el diario de la tarjeta los comprobantes vinculados que no tienen pago y coinciden en importe.</li>
+<li><strong>Generar pagos</strong> (administradores, solo si está habilitado): paga con el diario de la tarjeta los comprobantes vinculados que no tienen pago y coinciden en importe. Al terminar muestra un cartel con lo que hizo (por ejemplo <em>Se generaron 5 pagos: …</em> o <em>No se generó ningún pago</em>) y por qué no generó los demás: ya tenían pago, sin comprobante vinculado, cuotas, devoluciones, otra moneda, saldo distinto del importe… Lo mismo queda en el chatter del resumen.</li>
 </ul>
 
 <h2>6. Autorizar</h2>
-<p>Cada compra se <strong>autoriza</strong> o se marca <strong>No autorizado</strong> (pide el motivo). Lo hacen los aprobadores de cada tarjeta desde <em>Para autorizar</em>, o Tesorería desde el resumen (<strong>Autorizar pendientes</strong>). Con <strong>Crear deudas de empleados</strong> se genera el asiento de lo que el empleado le debe a la empresa (si está configurado).</p>
+<p>Cada compra se <strong>autoriza</strong> o se marca <strong>No autorizado</strong> (pide el motivo). Lo hacen:</p>
+<ul>
+<li><strong>Tesorería</strong> (permiso <em>Tarjetas de crédito: Usuario</em> o <em>Administrador</em>): en <em>Para autorizar</em> ve <strong>todos</strong> los consumos pendientes de todas las tarjetas, <strong>incluidos los propios</strong> si también tiene tarjeta, y puede autorizarlos. También desde el resumen, con <strong>Autorizar pendientes</strong>.</li>
+<li><strong>Aprobadores</strong> (permiso <em>Titulares de tarjetas de crédito: Aprobador</em>): en <em>Para autorizar</em> ven solo los consumos de las tarjetas donde figuran en <em>Aprobadores</em>, nunca los propios.</li>
+</ul>
+<p> Con <strong>Crear deudas de empleados</strong> se genera el asiento de lo que el empleado le debe a la empresa (si está configurado).</p>
 
 <h2>7. Cerrar</h2>
 <p><strong>Marcar como terminado</strong> controla, según los ajustes:</p>

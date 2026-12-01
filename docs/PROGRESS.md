@@ -179,3 +179,12 @@ parámetros apagados o ganchos aislados (ver DECISIONS).
 - Caso zinapsia: MOVISTAR DA del 18/11 (Marcelo) no encontraba su factura FA-A 02465-01866545 (fecha 7/11, contable 11/11) pagada el 7/11 con el diario de su tarjeta: la ventana de ±7 días no llegaba. Ahora pagos y facturas (fecha contable) se buscan en el período del resumen; cuotas y resúmenes sin período siguen con la ventana (D-T32).
 - Un comprobante ya usado en otro consumo (de cualquier resumen) no se puede elegir a mano; las cuotas de una misma compra lo comparten. Al completar las fechas en el asistente se vuelven a buscar los comprobantes.
 - Knowledge: pregunta frecuente con la lógica de búsqueda.
+
+## 2026-12-01 — "Para autorizar" para Tesorería (19.0.1.6.2)
+
+- En zinapsia el resumen mostraba 9 para autorizar y el menú *Para autorizar* estaba vacío: el menú listaba solo las tarjetas donde el usuario es aprobador, y ninguna tarjeta tiene aprobadores. Ahora Tesorería (Usuario/Administrador) ve todos los pendientes, incluidos los propios (D-S01 decidida: sí puede); el aprobador, solo sus tarjetas (D-T33). Campo de búsqueda `can_authorize` según el rol (una acción de servidor no sirve: Odoo 19 exige permiso de escritura para ejecutarla, y el aprobador no lo tiene).
+
+## 2026-12-01 — Generar pagos: cartel con el resultado (19.0.1.6.3)
+
+- Prueba del usuario en zinapsia: borró el pago de una factura y "Generar pagos" no lo volvió a crear. Reproducido: si la factura se había encontrado solo por su pago con la tarjeta (contabilizada antes del período), al borrar el pago la nueva búsqueda la perdía. Ahora un comprobante automático se mantiene mientras siga válido (D-T34).
+- El botón termina con un cartel: pagos generados (con su número) o "No se generó ningún pago", y los motivos de los demás (ya tenían pago, sin comprobante, cuotas, devoluciones, otra moneda, saldo distinto...).

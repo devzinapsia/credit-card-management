@@ -26,8 +26,19 @@
 <li><strong>Un comprobante documenta un solo consumo.</strong> Si ya se usó en otro consumo, de este resumen o de uno anterior, no se propone y tampoco se puede elegir a mano. Lo mismo con los pagos.</li>
 <li><strong>Cuotas</strong>, caso aparte: la primera cuota busca la factura de la compra completa (o la de la cuota, según el ajuste <em>Comprobantes de cuotas</em>) alrededor de la fecha de la compra, con la <em>Ventana de fechas del comprobante</em>; las cuotas siguientes reutilizan el comprobante de la primera. Las cuotas de una misma compra son las únicas que comparten comprobante.</li>
 <li><strong>Fuera del período no se busca.</strong> Si el pago o la factura quedaron fuera (por ejemplo, un pago hecho antes del inicio del período), elegí el comprobante a mano en <em>Documento del comprobante</em>. Si el resumen todavía no tiene fechas de período, se usa la ventana de días alrededor de la fecha del consumo.</li>
-<li>Los comprobantes elegidos a mano nunca se cambian al reprocesar.</li>
+<li>Los comprobantes elegidos a mano nunca se cambian al reprocesar. Uno encontrado automáticamente también queda vinculado mientras siga siendo válido (publicado, mismo importe y moneda, no usado en otro consumo), aunque después se borre su pago: así <strong>Generar pagos</strong> puede volver a crearlo.</li>
 </ul>
+
+<h3>¿Quién ve qué en "Para autorizar"? ¿Tesorería puede autorizar sus propios consumos?</h3>
+<ul>
+<li><strong>Tesorería</strong> (permiso <em>Tarjetas de crédito: Usuario</em> o <em>Administrador</em>): ve <strong>todos</strong> los consumos pendientes de autorización, de todas las tarjetas, igual que el botón <em>Para autorizar</em> del resumen. <strong>Sí puede autorizar sus propios consumos</strong> (decisión de la empresa); queda registrado quién autorizó y cuándo.</li>
+<li><strong>Aprobador</strong> sin permiso de Tesorería: ve solo los consumos de las tarjetas donde figura en <em>Aprobadores</em> (ficha de la tarjeta; por defecto, el usuario del jefe del titular). <strong>Nunca</strong> puede autorizar los propios.</li>
+<li>Si un aprobador ve la lista vacía, revisá que figure en <em>Aprobadores</em> de las tarjetas que le corresponden: tener el permiso de Aprobador no alcanza.</li>
+<li>El ajuste <em>Cerrar solo con las autorizaciones resueltas</em> solo decide si el resumen se puede terminar con consumos pendientes; no apaga la autorización.</li>
+</ul>
+
+<h3>Presioné "Generar pagos" y no generó nada</h3>
+<p>El cartel del final (y el mensaje en el chatter del resumen) dice cuántos pagos generó y por qué no generó los demás. Solo se paga un consumo que tiene comprobante vinculado y publicado, sin ningún pago, en la misma moneda y con un saldo igual al importe del consumo (con la tolerancia de los ajustes). Las cuotas y las devoluciones no se pagan, y un comprobante pagado con otro diario no se toca.</p>
 
 <h3>Los totales no cuadran</h3>
 <p>En la pestaña <strong>Totales</strong> se ve qué moneda o qué tarjeta tiene diferencia. Compará esas líneas con el PDF: suele ser una línea con el importe en la columna equivocada, un impuesto leído con la base en lugar del importe o una línea que falta. Se puede volver a leer el PDF o agregar en la marca de tarjeta <em>Notas de lectura</em> que expliquen el formato de ese banco.</p>

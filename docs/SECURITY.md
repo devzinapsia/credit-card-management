@@ -47,6 +47,6 @@ tienen que pasar siempre.
 - `check_access` explícito en la consulta del progreso de lectura y en la apertura de reclamos.
 - El asistente de resumen controla el acceso a la marca y al diario (la regla multicompañía de Odoo ya impedía crear el resumen).
 
-Pendiente de definición (no es técnico, ver `DECISIONS.md`):
+Definiciones del cliente (ver `DECISIONS.md`):
 
-- Un **usuario de tarjetas** (Tesorería) puede autorizar sus propios consumos si también es titular; a los aprobadores se les impide. Separar esas funciones es una decisión del cliente.
+- ~~Un **usuario de tarjetas** (Tesorería) puede autorizar sus propios consumos si también es titular.~~ Decidido por el usuario el 2026-12-01 (D-S01): Tesorería sí puede; la decisión queda registrada con usuario y fecha. A los aprobadores se les sigue impidiendo.
