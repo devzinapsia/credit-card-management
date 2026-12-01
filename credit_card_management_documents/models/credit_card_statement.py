@@ -1,4 +1,4 @@
-from odoo import models
+from odoo import Command, models
 
 
 class CreditCardStatement(models.Model):
@@ -23,6 +23,17 @@ class CreditCardStatement(models.Model):
         if vals:
             return self.env["documents.document"].sudo().create(vals)
         return self.env["documents.document"]
+
+    def _after_header_dates(self):
+        # The PDF is stored before it is read: add the year tag once the
+        # closing date is known. Tags added by people are kept (link only).
+        super()._after_header_dates()
+        Document = self.env["documents.document"].sudo()
+        for statement in self.filtered("attachment_id"):
+            documents = Document.search([("attachment_id", "=", statement.attachment_id.id)])
+            tags = statement.sudo()._get_document_tags()
+            if documents and tags:
+                documents.write({"tag_ids": [Command.link(tag.id) for tag in tags]})
 
     def _check_create_documents(self):
         return bool(self.env.context.get("credit_card_statement_pdf")) and super()._check_create_documents()

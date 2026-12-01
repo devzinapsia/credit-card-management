@@ -36,6 +36,22 @@ class TestStatementDocuments(CreditCardCommon):
         self.assertEqual(self._document_of(second).folder_id, document.folder_id)
         self.assertEqual(len(root.children_ids.filtered(lambda f: f.type == "folder")), 1)
 
+    def test_year_tag_added_when_the_reading_fills_the_date(self):
+        import base64
+
+        from odoo.addons.credit_card_management.tests.common import FakeReader, PAYLOAD, make_pdf
+
+        wizard = self.env["credit.card.statement.create.wizard"].create({
+            "brand_id": self.brand.id, "bank_journal_id": self.bank_journal.id,
+            "pdf_file": base64.b64encode(make_pdf()), "pdf_filename": "statement.pdf",
+        })
+        action = wizard.action_create_and_read()
+        statement = self.env["credit.card.statement"].browse(action["params"]["statement_id"])
+        self.assertNotIn("2026", self._document_of(statement).tag_ids.mapped("name"))
+        with self.fake_ai(FakeReader(PAYLOAD)):
+            self.env["credit.card.statement"]._cron_read_queued_statements()
+        self.assertIn("2026", self._document_of(statement).tag_ids.mapped("name"))
+
     def test_folder_only_for_credit_card_users(self):
         statement = self._create_statement()
         root = self.company.credit_card_documents_folder_id
