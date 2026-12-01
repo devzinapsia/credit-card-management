@@ -73,6 +73,31 @@ class TestAuthorization(CreditCardCommon):
             form = act.view_ids.filtered(lambda v: v.view_mode == "form").view_id
             self.env["credit.card.transaction"].with_user(user).get_view(form.id, "form")
 
+    def _to_authorize(self, user):
+        """Transactions of the "To authorize" menu for a user, as the web client loads them."""
+        menu = self.env.ref("credit_card_management.menu_credit_card_to_authorize")
+        self.assertTrue(menu.with_user(user)._filter_visible_menus(), "the menu is visible")
+        self.assertIn("('can_authorize', '=', True)", menu.action.domain)
+        Line = self.env["credit.card.transaction"].with_user(user)
+        return Line.search([
+            ("can_authorize", "=", True), ("in_last_reading", "=", True),
+            ("line_type", "in", ("purchase", "installment", "refund", "direct_debit")),
+            ("authorization_state", "=", "pending"),
+        ])
+
+    def test_treasury_queue_has_every_pending_transaction(self):
+        """A credit card user (treasury) sees and authorizes every pending
+        transaction, their own included (D-T33, D-S01); approvers only their cards."""
+        self.emp_john.sudo().user_id = self.cc_user
+        pending = self.statement.transaction_ids.filtered(
+            lambda l: l._needs_authorization() and l.authorization_state == "pending"
+        )
+        self.assertEqual(self._to_authorize(self.cc_user), pending)
+        self.assertEqual(self._to_authorize(self.boss_user), self.jane_line)
+        own = self.john_lines.filtered(lambda l: l._needs_authorization())[:1]
+        own.with_user(self.cc_user).action_authorize()
+        self.assertEqual(own.authorization_state, "authorized")
+
     def test_approver_authorizes_only_assigned_cards(self):
         visible = self.env["credit.card.transaction"].with_user(self.boss_user).search([])
         self.assertEqual(visible, self.jane_line)

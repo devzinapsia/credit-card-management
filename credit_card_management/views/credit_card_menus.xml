@@ -9,7 +9,8 @@
     <menuitem id="menu_credit_card_my_transactions" name="My transactions" parent="menu_credit_card_root" sequence="2"
               action="action_credit_card_my_transactions" groups="group_credit_card_cardholder"/>
     <menuitem id="menu_credit_card_to_authorize" name="To authorize" parent="menu_credit_card_root" sequence="3"
-              action="action_credit_card_to_authorize" groups="group_credit_card_approver"/>
+              action="action_credit_card_to_authorize"
+              groups="group_credit_card_user,group_credit_card_approver"/>
     <menuitem id="menu_credit_card_new_statement" name="New statement" parent="menu_credit_card_root" sequence="5"
               action="action_credit_card_statement_create_wizard" groups="group_credit_card_user"/>
     <menuitem id="menu_credit_card_statements" name="Statements" parent="menu_credit_card_root" sequence="10"

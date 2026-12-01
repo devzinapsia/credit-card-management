@@ -4278,3 +4278,8 @@ msgid ""
 "statement %(statement)s. A voucher documents one transaction only (the "
 "installments of one purchase share it)."
 msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__can_authorize
+msgid "Can authorize"
+msgstr ""

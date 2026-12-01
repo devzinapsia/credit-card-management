@@ -246,10 +246,10 @@
                 <field name="statement_state" column_invisible="True"/>
                 <field name="line_type" column_invisible="True"/>
                 <button name="action_authorize" type="object" icon="fa-thumbs-up" title="Authorize"
-                        groups="credit_card_management.group_credit_card_approver"
+                        groups="credit_card_management.group_credit_card_user,credit_card_management.group_credit_card_approver"
                         invisible="authorization_state == 'authorized' or statement_state == 'done'"/>
                 <button name="action_not_authorize" type="object" icon="fa-thumbs-down" title="Not authorized"
-                        groups="credit_card_management.group_credit_card_approver"
+                        groups="credit_card_management.group_credit_card_user,credit_card_management.group_credit_card_approver"
                         invisible="authorization_state == 'not_authorized' or statement_state == 'done'"/>
             </list>
         </field>
@@ -263,10 +263,10 @@
             <form create="false" delete="false" edit="false">
                 <header>
                     <button name="action_authorize" type="object" string="Authorize" class="btn-primary"
-                            groups="credit_card_management.group_credit_card_approver"
+                            groups="credit_card_management.group_credit_card_user,credit_card_management.group_credit_card_approver"
                             invisible="authorization_state == 'authorized' or statement_state == 'done'"/>
                     <button name="action_not_authorize" type="object" string="Not authorized"
-                            groups="credit_card_management.group_credit_card_approver"
+                            groups="credit_card_management.group_credit_card_user,credit_card_management.group_credit_card_approver"
                             invisible="authorization_state == 'not_authorized' or statement_state == 'done'"/>
                 </header>
                 <sheet>
@@ -344,7 +344,8 @@
         <field name="name">To authorize</field>
         <field name="res_model">credit.card.transaction</field>
         <field name="view_mode">list,form</field>
-        <field name="domain">[('approver_user_ids', 'in', [uid]), ('line_type', 'in', ('purchase', 'installment', 'refund', 'direct_debit'))]</field>
+        <!-- Treasury: every transaction; approvers: their cards, not their own (D-T33). -->
+        <field name="domain">[('can_authorize', '=', True), ('in_last_reading', '=', True), ('line_type', 'in', ('purchase', 'installment', 'refund', 'direct_debit'))]</field>
         <field name="view_ids" eval="[(5, 0, 0),
             (0, 0, {'view_mode': 'list', 'view_id': ref('credit_card_transaction_view_list_self')}),
             (0, 0, {'view_mode': 'form', 'view_id': ref('credit_card_transaction_view_form_self')})]"/>

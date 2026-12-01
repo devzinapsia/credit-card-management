@@ -64,6 +64,9 @@ class CreditCardTransaction(models.Model):
     # with read access only (D-03: channel still to be defined).
     _mail_post_access = "read"
 
+    can_authorize = fields.Boolean(
+        string="Can authorize", compute="_compute_can_authorize", search="_search_can_authorize",
+    )
     approver_user_ids = fields.Many2many(
         "res.users", "credit_card_transaction_approver_rel", "transaction_id", "user_id",
         string="Approvers", compute="_compute_approver_user_ids", store=True,
@@ -82,6 +85,34 @@ class CreditCardTransaction(models.Model):
     def _compute_approver_user_ids(self):
         for line in self:
             line.approver_user_ids = line.card_account_id.approver_user_ids
+
+    @api.depends_context("uid")
+    def _compute_can_authorize(self):
+        is_user = self.env.user.has_group("credit_card_management.group_credit_card_user")
+        for line in self:
+            line.can_authorize = is_user or (
+                self.env.user in line.approver_user_ids and line.user_id != self.env.user
+            )
+
+    def _search_can_authorize(self, operator, value):
+        """"To authorize" queue (D-T33).
+
+        Credit card users (treasury) may authorize any transaction, their
+        own included (D-S01, user's decision): every line. Approvers: the
+        cards where they are approvers, never their own transactions. The
+        record rules still apply on top of this domain.
+        """
+        # Odoo 19 normalizes ('can_authorize', '=', True) to ('in', {True}).
+        if operator not in ("in", "not in"):
+            return NotImplemented
+        if True in value and False in value:
+            return [("id", "!=", False)] if operator == "in" else [("id", "=", False)]
+        if self.env.user.has_group("credit_card_management.group_credit_card_user"):
+            domain = [("id", "!=", False)]
+        else:
+            domain = ["&", ("approver_user_ids", "in", [self.env.uid]), ("user_id", "!=", self.env.uid)]
+        positive = (True in value) == (operator == "in")
+        return domain if positive else ["!"] + domain
 
     def _needs_authorization(self):
         self.ensure_one()
