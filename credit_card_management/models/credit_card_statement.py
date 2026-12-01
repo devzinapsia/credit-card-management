@@ -6,6 +6,8 @@ import time
 from collections import Counter
 from datetime import timedelta
 
+from dateutil.relativedelta import relativedelta
+
 from odoo import _, api, fields, models, modules
 from odoo.exceptions import AccessError, UserError
 
@@ -119,7 +121,7 @@ class CreditCardStatement(models.Model):
     # ------------------------------------------------------------------
     # Computes
     # ------------------------------------------------------------------
-    @api.depends("brand_id", "brand_id.bank_id.code", "brand_id.bank_id.brand_ids", "closing_date")
+    @api.depends("brand_id", "brand_id.bank_id.code", "closing_date")
     def _compute_name(self):
         for statement in self:
             if statement.state != "draft" and statement.name:
@@ -131,19 +133,60 @@ class CreditCardStatement(models.Model):
             statement.name = statement._get_statement_name()
 
     def _get_statement_name(self):
-        """Hook: statement number ``<bank>/<YYYY-MM>`` of the closing month (D-T10).
+        """Hook: statement number ``<BANK>/<BRAND>/<YYYY-MM>`` of the closing month (D-T31).
 
-        When the bank has more than one card brand the brand is added so two
-        statements of the same month do not share the name.
+        The brand is always there, so adding a brand to the bank never
+        changes the numbering. A second statement of the same brand and
+        month gets ``-2`` (then ``-3``...), the first one has no suffix.
         """
         self.ensure_one()
         if not self.brand_id or not self.closing_date:
             return _("New")
+        base = self._statement_base_name()
+        month_start = self.closing_date.replace(day=1)
+        others = self.search([
+            ("brand_id", "=", self.brand_id.id), ("closing_date", ">=", month_start),
+            ("closing_date", "<", month_start + relativedelta(months=1)),
+        ], order="id") - self._origin
+        # Numbers of statements out of draft are frozen: never reuse them.
+        taken = set(others.filtered(lambda s: s.state != "draft").mapped("name"))
+        position = 1 + len(others.filtered(lambda s: not self._origin.id or s.id < self._origin.id))
+        name = self._statement_name_with_suffix(base, position)
+        while name in taken:
+            position += 1
+            name = self._statement_name_with_suffix(base, position)
+        return name
+
+    def _statement_base_name(self):
+        self.ensure_one()
         bank = self.brand_id.bank_id
-        prefix = bank.code or bank.name
-        if len(bank.with_context(active_test=False).brand_ids) > 1:
-            prefix = "%s %s" % (prefix, dict(self.brand_id._fields["brand"].selection).get(self.brand_id.brand))
-        return "%s/%s" % (prefix, self.closing_date.strftime("%Y-%m"))
+        return "%s/%s/%s" % (
+            (bank.code or bank.name or "").upper(), self.brand_id.brand.upper(), self.closing_date.strftime("%Y-%m"),
+        )
+
+    @api.model
+    def _statement_name_with_suffix(self, base, position):
+        return base if position == 1 else "%s-%s" % (base, position)
+
+    @api.model
+    def _renumber_statements(self):
+        """Give every statement, done ones included, the current numbering.
+
+        Run once by the migration to 19.0.1.6.0 (user request, D-T31): the
+        first statement of each brand and month (by creation) keeps the
+        plain number, the next ones get -2, -3...
+        """
+        counter = Counter()
+        statements = self.with_context(active_test=False).search(
+            [("brand_id", "!=", False), ("closing_date", "!=", False)], order="id",
+        )
+        for statement in statements:
+            base = statement._statement_base_name()
+            counter[(statement.brand_id.id, base)] += 1
+            name = self._statement_name_with_suffix(base, counter[(statement.brand_id.id, base)])
+            if statement.name != name:
+                statement.sudo().with_context(credit_card_allow_done_write=True).write({"name": name})
+        return statements
 
     @api.depends("transaction_ids.needs_review", "transaction_ids.card_account_id", "ai_log_ids")
     def _compute_counts(self):

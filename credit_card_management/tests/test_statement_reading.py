@@ -17,7 +17,7 @@ class TestStatementReading(CreditCardCommon):
         statement = self._create_statement()
         self.assertEqual(statement.state, "draft")
         self.assertEqual(statement.reading_status, "pending")
-        self.assertEqual(statement.name, "TEST/2026-10")
+        self.assertEqual(statement.name, "TEST/VISA/2026-10")
         self.assertEqual(statement.bank_journal_id, self.bank_journal)
         self.assertTrue(statement.attachment_id)
         self.assertEqual(statement.attachment_id.res_model, "credit.card.statement")
@@ -29,10 +29,32 @@ class TestStatementReading(CreditCardCommon):
         with self.assertRaises(UserError):
             self._create_statement(pdf=b"not a pdf")
 
-    def test_statement_name_includes_brand_when_bank_has_several(self):
-        self.env["credit.card.brand"].create({"bank_id": self.bank.id, "brand": "cabal"})
-        statement = self._create_statement()
-        self.assertEqual(statement.name, "TEST Visa/2026-10")
+    def test_statement_name_bank_brand_month(self):
+        """<BANK>/<BRAND>/<YYYY-MM>; -2 only for a second statement of the month (D-T31)."""
+        first = self._create_statement()
+        self.assertEqual(first.name, "TEST/VISA/2026-10")
+        # A new brand of the bank does not change the numbering.
+        cabal = self.env["credit.card.brand"].create({"bank_id": self.bank.id, "brand": "cabal"})
+        self.assertEqual(self._create_statement().name, "TEST/VISA/2026-10-2")
+        self.assertEqual(self._create_statement().name, "TEST/VISA/2026-10-3")
+        other_brand = self._create_statement()
+        other_brand.brand_id = cabal
+        self.assertEqual(other_brand.name, "TEST/CABAL/2026-10")
+        self.assertEqual(first.name, "TEST/VISA/2026-10")
+
+    def test_renumber_existing_statements(self):
+        """The migration renames every statement, done ones included."""
+        done = self._create_statement()
+        self._read(done)
+        done.action_start_process()
+        done.action_done()
+        second = self._create_statement()
+        # Numbers given by the previous versions.
+        done.sudo().with_context(credit_card_allow_done_write=True).write({"name": "TEST/2026-10"})
+        second.sudo().write({"name": "TEST/2026-10"})
+        self.env["credit.card.statement"]._renumber_statements()
+        self.assertEqual((done.name, second.name), ("TEST/VISA/2026-10", "TEST/VISA/2026-10-2"))
+        self.assertEqual(done.state, "done")
 
     def test_uat_02_read_multi_card_multi_currency(self):
         statement = self._create_statement()
@@ -279,13 +301,12 @@ class TestStatementReading(CreditCardCommon):
         self._read(statement)
         statement.action_start_process()
         statement.action_done()
-        self.assertEqual(statement.name, "TEST/2026-10")
-        self.env["credit.card.brand"].create({"bank_id": self.bank.id, "brand": "cabal"})
+        self.assertEqual(statement.name, "TEST/VISA/2026-10")
         self.bank.code = "OTHER"
         self.env.flush_all()
-        self.assertEqual(statement.name, "TEST/2026-10")
+        self.assertEqual(statement.name, "TEST/VISA/2026-10")
         draft = self._create_statement()
-        self.assertEqual(draft.name, "OTHER Visa/2026-10")
+        self.assertEqual(draft.name, "OTHER/VISA/2026-10-2")
 
     def test_same_digits_told_apart_by_holder(self):
         twin_journal = self._create_card_journal("Tarjeta de crédito - Visa - Test - Max Twin (6811)", "TCT8")

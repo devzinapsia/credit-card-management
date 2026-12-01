@@ -168,3 +168,8 @@ parámetros apagados o ganchos aislados (ver DECISIONS).
 
 - En zinapsia, "Pedir comprobantes" no le llegó a un titular con solo débitos automáticos: el pedido filtraba `line_type == "purchase"`, de antes de que existiera el tipo débito automático, mientras el cierre ("todos los comprobantes encontrados") los exige. Ahora se piden los mismos consumos que exige el cierre (D-T30; D-13 en parte decidida: el débito se pide siempre al titular).
 - Test `test_request_asks_every_voucher_the_closing_needs`. Suites: 133 (Documentos) y 129 (localización argentina), sin fallas.
+
+## 2026-12-01 — Numeración BANCO/MARCA/AAAA-MM (19.0.1.6.0)
+
+- Número `<BANCO>/<MARCA>/<AAAA-MM>` siempre con la marca; `-2`, `-3`... solo para el segundo resumen de la marca en el mes (D-T31). Migración `migrations/19.0.1.6.0/post-migrate.py` renumera todos los resúmenes (pedido del usuario), probada en la base local con un resumen en proceso con el número viejo.
+- Los documentos contables del cierre ya generados conservan el número viejo en "Origen".
