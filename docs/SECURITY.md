@@ -30,7 +30,7 @@ tienen que pasar siempre.
    Un **contexto** nunca es una protección (lo manda el navegador): para que solo el módulo escriba un campo, agregarlo a `PROTECTED_FIELDS` y escribirlo con `sudo()` después del control.
 3. **Modelo nuevo**: permisos en `ir.model.access.csv` y, si tiene `company_id`, regla multicompañía (lo controla `test_every_model_has_access_rules`).
 4. **Texto que viene del PDF, de la IA o del usuario**: nunca en `Markup` armado con `+`, `format` o f-strings; en QWeb/OWL solo `t-esc`/`t-out` sin `markup()`; nada de `innerHTML`.
-5. **Nada de** SQL crudo, `eval`/`exec`/`safe_eval`, `pickle`, `subprocess`, `verify=False` (lo controla `test_code_has_no_dangerous_patterns`).
+5. **Nada de** SQL crudo, `eval`/`exec`/`safe_eval`, `pickle`, `subprocess`, `verify=False` (lo controla `test_code_has_no_dangerous_patterns`). Las migraciones que necesitan SQL lo arman con `odoo.tools.SQL` (`cr.execute(SQL(...))`, nombres con `SQL.identifier`, nunca con texto de los datos): es lo único que el control acepta.
 6. **IA**: no agregar herramientas (`tools`), ni datos de la base al prompt (salvo las notas de lectura de la marca), ni URLs configurables. Las llamadas en los tests siempre simuladas.
 7. **Secretos y números de tarjeta**: nunca en logs, chatter, errores, tests ni respuestas guardadas.
 8. Correr las suites completas (incluye `TestSecurityAttacks` y `TestSecurity`) y, si cambia la interfaz, probarla en el navegador.

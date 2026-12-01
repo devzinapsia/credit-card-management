@@ -93,8 +93,11 @@
 <li>Si un resumen leído antes de este cambio tenía líneas de pago, se quitan al actualizar el módulo (resúmenes en borrador o en proceso) o al volver a leerlo, y queda la nota en el chatter. Los resúmenes terminados no se tocan.</li>
 </ul>
 
-<h3>¿Por qué una regla de IVA o de percepción no me pide cuenta?</h3>
-<p>Porque en esos modos la línea del resumen no se registra como una línea del comprobante: se agrega el <strong>impuesto</strong> de la regla, y el importe va a la cuenta que tiene configurada ese impuesto (por ejemplo <em>IVA crédito fiscal</em> o <em>Percepción IIBB sufrida</em>). La cuenta solo hace falta en las reglas <em>Línea</em>, como la comisión.</p>
+<h3>¿Por qué las reglas no piden cuenta?</h3>
+<p>Porque el comprobante de gastos tiene una sola línea, en la <strong>cuenta de gastos bancarios</strong> del banco, y el IVA y las percepciones son impuestos de esa línea: cada importe va a la cuenta que tiene configurada su impuesto (por ejemplo <em>IVA crédito fiscal</em> o <em>Percepción IIBB sufrida</em>).</p>
+
+<h3>¿Dónde se configuran las reglas de impuestos?</h3>
+<p>En cada <strong>marca de tarjeta</strong> (<em>Ajustes &gt; Marcas de tarjeta</em>, pestaña <em>Comprobante de gastos</em>), no en el banco: cada marca tiene su propio resumen, así que Visa y American Express del mismo banco pueden tener reglas distintas.</p>
 
 <h3>¿Por qué el IVA y las percepciones se registran con el importe del resumen y no con el que calcula Odoo?</h3>
 <p>Porque el comprobante tiene que reflejar lo que el banco cobró. Aunque el impuesto sea de tipo porcentaje (IVA 21 %, percepción 3 %), se registra el <strong>importe impreso</strong>: el banco redondea a su manera, y algunas percepciones se calculan sobre otra base (por ejemplo la de Ganancias, sobre las compras en dólares), que Odoo no puede deducir de la comisión. Si el IVA calculado no coincide con el impreso, queda una nota en el chatter del resumen.</p>
