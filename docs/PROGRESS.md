@@ -230,3 +230,14 @@ parámetros apagados o ganchos aislados (ver DECISIONS).
 ## 2026-12-01 — Eliminar consumos actualiza los totales; reparación de zinapsia (19.0.1.13.0)
 
 - `_totals_after_deletion` (al eliminar, a *Pagos y ajustes* si la línea es parte del total impreso; si no, solo se elimina) y `_restore_deleted_payments` con la migración 19.0.1.13.0 (pagos de la última respuesta de la IA, solo si el total cuadra). Probado en la copia del 01/12 sin guardar (con la respuesta armada desde el chatter, porque el backup no trae adjuntos): GALICIA/VISA/2026-11 queda cuadrado y sin errores de cierre (D-T46).
+
+## 2026-12-01 — Título de la ventana de cierre en español; botón de documentos (19.0.1.13.1)
+
+- "Mark as done" (título de la ventana) salía en inglés: la entrada del `.po` no tenía la marca `#. odoo-python` (se agregó la referencia de código a una entrada de vista sin la marca). Corregido; `test_i18n` controla la marca en todos los textos Python. El ayudante de fusión de traducciones ahora copia también las marcas `#.`.
+- *Crear documentos del cierre* solo se muestra cuando puede crear algo (`show_create_closing_documents`): en proceso, o terminado sin sus documentos (ninguno o uno cancelado).
+- Puente argentino 19.0.1.1.0: en el banco, cada tipo de documento va debajo de su diario (consumos y después gastos); si el diario no usa documentos, el tipo queda vacío y de solo lectura (campo calculado editable; el de gastos vuelve al 39 si el diario usa documentos).
+
+## 2026-12-01 — Número del 39 y volver a en proceso (19.0.1.14.0; l10n_ar 19.0.1.2.0)
+
+- Puente argentino: número del 39 desde la fecha (0AAAA-0000MMDD, un dígito más si se repite; búsqueda por nombre porque el número no está guardado) (D-T47).
+- Base: *Volver a en proceso* (`action_reopen`): control de bloqueo fiscal previo con el mismo criterio de Odoo, pagos y comprobantes a borrador y eliminados con los permisos del usuario (D-T48). Probado también con un 39 publicado en el puente argentino.

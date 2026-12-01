@@ -7,7 +7,7 @@
 <tbody>
 <tr><td><strong>Borrador</strong></td><td>Resumen creado con su PDF. Se lee y se revisa la lectura.</td></tr>
 <tr><td><strong>En proceso</strong></td><td>Se gestionan comprobantes, pagos y autorizaciones.</td></tr>
-<tr><td><strong>Terminado</strong></td><td>Cerrado. Ya no se puede modificar (solo se siguen los reclamos).</td></tr>
+<tr><td><strong>Terminado</strong></td><td>Cerrado. Ya no se puede modificar (solo se siguen los reclamos). Un administrador lo puede devolver a <em>En proceso</em> (ver punto 8).</td></tr>
 </tbody>
 </table>
 
@@ -85,7 +85,7 @@
 <div class="alert alert-warning" role="alert">
 <p><strong>⚠️ Importante: "Marcar como terminado" no siempre crea las facturas del banco.</strong></p>
 <p>Solo las crea si el banco tiene activado <strong>Crear documentos del cierre</strong> (<em>Ajustes &gt; Bancos &gt; (banco) &gt; pestaña Cierre</em>). Viene <strong>desactivado</strong>: en ese caso el resumen queda terminado (solo lectura) y <strong>no se crea ningún documento contable</strong>.</p>
-<p>Recomendado: activarlo y completar la configuración del cierre <strong>antes</strong> de terminar el resumen; con el resumen <em>En proceso</em>, usar <strong>Crear documentos del cierre</strong> para revisarlos en borrador, y recién después <strong>Marcar como terminado</strong>. Si el resumen ya se terminó sin documentos, se puede activar la opción y crearlos igual desde el resumen terminado.</p>
+<p>Recomendado: activarlo y completar la configuración del cierre <strong>antes</strong> de terminar el resumen; con el resumen <em>En proceso</em>, usar <strong>Crear documentos del cierre</strong> para revisarlos en borrador, y recién después <strong>Marcar como terminado</strong>. Si el resumen ya se terminó sin documentos, se puede activar la opción y crearlos igual desde el resumen terminado. Con el resumen terminado y sus documentos creados, el botón <strong>Crear documentos del cierre</strong> ya no se muestra; vuelve a aparecer si Contabilidad cancela uno de ellos, para crearlo de nuevo.</p>
 </div>
 <p><strong>Marcar como terminado</strong> controla, según los ajustes:</p>
 <ul>
@@ -117,7 +117,21 @@
 <li><strong>Consumos en pesos</strong> y <strong>consumos en dólares</strong>, en el diario de consumos, contra la cuenta de pasivo de la marca.</li>
 <li><strong>Gastos e impuestos</strong> del pie del resumen, en el diario de gastos, según las <strong>reglas de la marca</strong>: una sola <strong>línea de gastos</strong> (comisiones, intereses) con el IVA y las percepciones como <strong>impuestos de esa línea, con el importe impreso en el resumen</strong> (ver <a href="kt-article:puesta">Puesta en marcha</a>, punto 4). Si una línea de IVA calculado no coincide con la impresa, se registra la impresa y queda la nota en el chatter.</li>
 </ul>
-<p>Todos con fecha de cierre, vencimiento del resumen y proveedor el banco. Contabilidad los completa (número de comprobante) y los publica. Después, <strong>Registrar el pago del resumen</strong> crea los pagos según la elección de arriba, que se concilian con el extracto como cualquier otro pago (pasos 4 a 7 del <a href="kt-article:circuito">circuito</a>).</p>
+<p>Todos con fecha de cierre, vencimiento del resumen y proveedor el banco. En Argentina, si el diario usa documentos y el tipo es el <strong>39</strong>, el número se completa solo con la fecha del comprobante: <strong>0AAAA-0000MMDD</strong> (por ejemplo, cierre 26/11/2026 → <em>02026-00001126</em>). Si ya hay un 39 del banco con ese número, se agrega un dígito al final: <em>02026-00011261</em>, después <em>02026-00011262</em>… Contabilidad los revisa y los publica. Después, <strong>Registrar el pago del resumen</strong> crea los pagos según la elección de arriba, que se concilian con el extracto como cualquier otro pago (pasos 4 a 7 del <a href="kt-article:circuito">circuito</a>).</p>
 <div class="alert alert-warning" role="alert">
 <p><strong>⚠️ No edites la línea de gastos en el borrador.</strong> Si cambiás el importe, la cuenta o los impuestos de una línea, Odoo vuelve a calcular los impuestos y se pierden los importes impresos del IVA y las percepciones. Si hace falta corregir, ajustá también los importes de los impuestos en el pie del comprobante para que coincidan con el resumen.</p>
 </div>
+
+<h2>8. Volver un resumen terminado a En proceso</h2>
+<p>Si hace falta corregir un resumen ya terminado (un consumo mal asignado, un gasto mal leído…), un <strong>administrador de tarjetas</strong> usa el botón <strong>Volver a en proceso</strong>. Para eso el sistema:</p>
+<ol>
+<li>pasa a <strong>borrador</strong> los pagos del resumen y los <strong>elimina</strong>;</li>
+<li>pasa a <strong>borrador</strong> los comprobantes del cierre (consumos y gastos) y los <strong>elimina</strong>;</li>
+<li>deja el resumen <em>En proceso</em> y lo registra en el chatter, con la lista de lo eliminado.</li>
+</ol>
+<p>Después se corrige y se vuelve a <strong>Marcar como terminado</strong>: los comprobantes se crean de nuevo.</p>
+<div class="alert alert-warning" role="alert">
+<p><strong>⚠️ Solo si no hay bloqueo fiscal.</strong> Si algún comprobante o pago está en un período bloqueado (fecha de bloqueo fiscal en <em>Contabilidad &gt; Configuración</em>), no se hace nada y el mensaje dice cuáles son: en ese caso Contabilidad tiene que revertirlos con notas de crédito o asientos de ajuste.</p>
+<p>Además, las acciones contables se hacen con los permisos del usuario: hace falta poder pasar a borrador y eliminar comprobantes y pagos en Contabilidad. Si un pago ya está conciliado con el extracto, al pasarlo a borrador se desconcilia; revisá la conciliación bancaria después.</p>
+</div>
+

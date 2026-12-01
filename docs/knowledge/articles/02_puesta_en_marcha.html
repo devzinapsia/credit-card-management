@@ -97,13 +97,14 @@
 <div class="alert alert-warning" role="alert">
 <p><strong>⚠️ Importante: "Marcar como terminado" no siempre crea las facturas del banco.</strong></p>
 <p>Solo las crea si el banco tiene activado <strong>Crear documentos del cierre</strong> (<em>Ajustes &gt; Bancos &gt; (banco) &gt; pestaña Cierre</em>). Viene <strong>desactivado</strong>: en ese caso el resumen queda terminado (solo lectura) y <strong>no se crea ningún documento contable</strong>.</p>
-<p>Recomendado: activarlo y completar la configuración del cierre <strong>antes</strong> de terminar el resumen; con el resumen <em>En proceso</em>, usar <strong>Crear documentos del cierre</strong> para revisarlos en borrador, y recién después <strong>Marcar como terminado</strong>. Si el resumen ya se terminó sin documentos, se puede activar la opción y crearlos igual desde el resumen terminado.</p>
+<p>Recomendado: activarlo y completar la configuración del cierre <strong>antes</strong> de terminar el resumen; con el resumen <em>En proceso</em>, usar <strong>Crear documentos del cierre</strong> para revisarlos en borrador, y recién después <strong>Marcar como terminado</strong>. Si el resumen ya se terminó sin documentos, se puede activar la opción y crearlos igual desde el resumen terminado. Con el resumen terminado y sus documentos creados, el botón <strong>Crear documentos del cierre</strong> ya no se muestra; vuelve a aparecer si Contabilidad cancela uno de ellos, para crearlo de nuevo.</p>
 </div>
 <p>Para que el módulo cree los comprobantes del resumen como en el <a href="kt-article:circuito">circuito</a>, en cada banco, pestaña <strong>Cierre</strong>:</p>
 <ul>
 <li><strong>Crear documentos del cierre</strong> y, si se quiere, <strong>Publicar los documentos del cierre</strong> (si no, quedan en borrador para Contabilidad).</li>
 <li><strong>Diario de consumos</strong>: el de gastos no fiscales (por ejemplo <em>Gastos No Fiscales</em>).</li>
-<li><strong>Diario de gastos</strong>: el de facturas de proveedor fiscales. En Argentina, el tipo de documento de gastos es por defecto el <strong>39 (Otros comprobantes R.G. 1415)</strong>, hasta que el banco emita su liquidación.</li>
+<li><strong>Diario de gastos</strong>: el de facturas de proveedor fiscales.</li>
+<li><strong>Tipo de documento</strong> (Argentina): cada diario tiene debajo su tipo de documento. En el de gastos es por defecto el <strong>39 (Otros comprobantes R.G. 1415)</strong>, hasta que el banco emita su liquidación. Si el diario <strong>no usa documentos</strong> (por ejemplo <em>Gastos No Fiscales</em> para los consumos), su tipo de documento queda vacío y no se puede editar.</li>
 <li><strong>Cuenta de gastos bancarios</strong>: la de la <strong>línea de gastos</strong> del comprobante de gastos (comisiones, renovaciones, mantenimiento, intereses y las líneas que ninguna regla reconoce).</li>
 <li>Las <strong>reglas</strong> del IVA y las percepciones se configuran en cada <strong>marca de tarjeta</strong>, porque cada marca tiene su resumen (ver abajo).</li>
 <li><strong>Pago del resumen</strong>: <em>Un pago por moneda</em> para registrar un pago por los pesos (consumos y gastos) y otro por los dólares.</li>
