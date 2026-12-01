@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- Same "?" as web.FormLabel; the help is passed as JSON (escaped). -->
+    <t t-inherit="web.FormLabelHighlightText" t-inherit-mode="extension">
+        <xpath expr="//HighlightText" position="after">
+            <sup t-if="showCreditCardFieldHelp" class="d-print-none text-info p-1"
+                 t-att="{'data-tooltip-template': 'web.FieldTooltip', 'data-tooltip-info': tooltipInfo, 'data-tooltip-touch-tap-to-show': 'true'}">?</sup>
+        </xpath>
+    </t>
+</templates>

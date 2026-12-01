@@ -1,4 +1,5 @@
 import copy
+import re
 
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import Form, tagged
@@ -253,3 +254,12 @@ class TestCardReplacement(CreditCardCommon):
                 "transaction_id": line.id, "new_digits": "5555", "previous_card_id": self.card_john.id,
                 "employee_id": self.emp_john.id, "journal_name": "x",
             })
+
+    def test_every_setting_field_has_its_help(self):
+        """Each field of the settings form shows its "?" help (patched label)."""
+        Settings = self.env["credit.card.settings"]
+        arch = Settings.get_views([(False, "form")])["views"]["form"]["arch"]
+        names = set(re.findall(r'<field name="(\w+)"', arch)) - {"company_id"}
+        self.assertTrue(names)
+        missing = sorted(name for name in names if not Settings._fields[name].help)
+        self.assertFalse(missing, "Settings fields without help: %s" % missing)

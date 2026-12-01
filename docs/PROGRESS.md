@@ -158,3 +158,8 @@ parámetros apagados o ganchos aislados (ver DECISIONS).
 - Seguridad (D-T27, `docs/SECURITY.md`, `tests/test_security_attacks.py`): campos protegidos sin depender del contexto (estado/lectura del resumen; datos leídos, autorización, reclamo, deuda y pago de los consumos), asistente de otro usuario, totales manipulables, lecturas duplicadas; refuerzos: nombre de modelo, check_access explícitos. Abierta D-S01.
 - Tests: 131 (con Documentos) y 127 (con l10n_ar) en verde; ciclo en pi_ccm OK (19.0.1.5.0, puentes 19.0.1.0.2 / 19.0.1.0.0).
 - La base local `ccm_docs_test` quedó con datos de prueba de la interfaz (banco "Prueba", resúmenes, idioma es_AR).
+
+## 2026-11-30 — Ayuda "?" en Ajustes (19.0.1.5.1)
+
+- Los Ajustes usan la etiqueta propia de Odoo para la búsqueda, que no muestra el "?" de la ayuda del campo. Un parche de la etiqueta (`static/src/settings/`) lo vuelve a mostrar solo en el formulario `credit.card.settings`; los Ajustes de las otras apps no cambian (verificado en el navegador).
+- Test `test_every_setting_field_has_its_help`: todo campo del formulario de ajustes tiene ayuda. Suite con Documentos: 132 pruebas, sin fallas.
