@@ -59,12 +59,6 @@ msgstr ""
 
 #. module: credit_card_management
 #. odoo-python
-#: code:addons/credit_card_management/models/credit_card_voucher.py:0
-msgid "%s payment(s) generated with the card journals."
-msgstr ""
-
-#. module: credit_card_management
-#. odoo-python
 #: code:addons/credit_card_management/models/credit_card_statement.py:0
 #: code:addons/credit_card_management/wizards/statement_create_wizard.py:0
 msgid "%s statement"
@@ -1632,6 +1626,8 @@ msgid ""
 msgstr ""
 
 #. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
 msgid "Generate payments"
 msgstr ""
@@ -4282,4 +4278,76 @@ msgstr ""
 #. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__can_authorize
 msgid "Can authorize"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "%(count)s payment(s) generated with the card journals: %(names)s."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "No payment was generated."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "Not generated: %s."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "already paid"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "without linked voucher"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "installments (their voucher is the whole purchase)"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "refunds"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "voucher not posted"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "voucher in another currency"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "voucher without amount due"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "amount due of the voucher different from the transaction"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "card without journal"
 msgstr ""

@@ -1,3 +1,4 @@
+from collections import Counter
 from datetime import timedelta
 
 from odoo import _, api, fields, models
@@ -248,6 +249,11 @@ class CreditCardTransaction(models.Model):
             vals = {}
             if not line.date:
                 vouchers, note = self.env["account.move"], _("No date: the voucher cannot be searched.")
+            elif line._keeps_auto_voucher(config, used_vouchers):
+                # A voucher found before stays linked while it is still valid:
+                # deleting its payment must not lose it (it may have been found
+                # only through that payment).
+                vouchers, note = line.voucher_move_id, False
             else:
                 vouchers, note = line._find_voucher(config, used_vouchers, used_payments)
             if len(vouchers) == 1 and config["auto_link"] and not note:
@@ -275,6 +281,16 @@ class CreditCardTransaction(models.Model):
             line._write_if_changed(vals)
         self._refresh_payment_control()
         to_review._clear_resolved_voucher_review()
+
+    def _keeps_auto_voucher(self, config, used_vouchers):
+        self.ensure_one()
+        voucher = self.voucher_move_id
+        return bool(
+            self.voucher_match == "auto" and voucher and self.line_type != "installment"
+            and voucher.state == "posted" and voucher not in used_vouchers
+            and voucher.currency_id == self.currency_id
+            and abs(voucher.amount_total - abs(self.amount)) <= config["amount_tolerance"]
+        )
 
     def _clear_resolved_voucher_review(self):
         """Unflag the lines whose only reason to review was their voucher.
@@ -361,21 +377,45 @@ class CreditCardTransaction(models.Model):
     # ------------------------------------------------------------------
     # Payment generation (FRD 4.2 step 9; UAT-10; D-04)
     # ------------------------------------------------------------------
-    def _can_generate_payment(self, config):
+    @api.model
+    def _payment_skip_reasons(self):
+        return [
+            ("paid", _("already paid")),
+            ("no_voucher", _("without linked voucher")),
+            ("installment", _("installments (their voucher is the whole purchase)")),
+            ("refund", _("refunds")),
+            ("not_posted", _("voucher not posted")),
+            ("currency", _("voucher in another currency")),
+            ("no_balance", _("voucher without amount due")),
+            ("amount", _("amount due of the voucher different from the transaction")),
+            ("no_journal", _("card without journal")),
+        ]
+
+    def _payment_skip_reason(self, config):
+        """Why no payment is generated for this line (False: it can be)."""
         self.ensure_one()
         voucher = self.voucher_move_id
-        return (
-            self.statement_id.state == "in_process"
-            and voucher
-            and voucher.state == "posted"
-            and voucher.move_type in ("in_invoice", "in_receipt")
-            and self.payment_state == "pending"
-            and not self.generated_payment_id
-            and voucher.currency_id == self.currency_id
-            and voucher.amount_residual > 0
-            and abs(voucher.amount_residual - self.amount) <= config["amount_tolerance"]
-            and self.journal_id
-        )
+        if self.payment_state != "pending" or self.generated_payment_id:
+            return "paid"
+        if not voucher:
+            return "no_voucher"
+        if voucher.move_type not in ("in_invoice", "in_receipt") or self.line_type == "refund":
+            return "refund"
+        if voucher.state != "posted":
+            return "not_posted"
+        if voucher.currency_id != self.currency_id:
+            return "currency"
+        if voucher.amount_residual <= 0:
+            return "no_balance"
+        if abs(voucher.amount_residual - self.amount) > config["amount_tolerance"]:
+            return "installment" if self.line_type == "installment" else "amount"
+        if not self.journal_id:
+            return "no_journal"
+        return False
+
+    def _can_generate_payment(self, config):
+        self.ensure_one()
+        return self.statement_id.state == "in_process" and not self._payment_skip_reason(config)
 
     def _generate_payment(self):
         """Pay the voucher with the card journal; traceable to the line."""
@@ -528,18 +568,56 @@ class CreditCardStatement(models.Model):
         )
 
     def action_generate_payments(self):
-        """Generate the missing payments, only when the setting allows it (D-04, UAT-10)."""
+        """Generate the missing payments, only when the setting allows it (D-04, UAT-10).
+
+        Ends with a notification (and a chatter message) telling what was
+        done: the payments created and why the other lines were skipped.
+        """
         config = self.env["credit.card.ai.service"]._get_voucher_config()
         if not config["payment_generation"]:
             raise UserError(_("Payment generation is disabled in the settings."))
         if not self.env.user.has_group("credit_card_management.group_credit_card_manager"):
             raise AccessError(_("Only credit card administrators can generate payments."))
-        payments = self.env["account.payment"]
+        if self.filtered(lambda s: s.state != "in_process"):
+            raise UserError(_("Payments are generated while the statement is in process."))
+        all_payments = self.env["account.payment"]
+        all_skipped = Counter()
         for statement in self:
-            if statement.state != "in_process":
-                raise UserError(_("Payments are generated while the statement is in process."))
             statement.transaction_ids._match_vouchers(config)
-            for line in statement.transaction_ids.filtered(lambda l: l._can_generate_payment(config)):
-                payments |= line._generate_payment()
-            statement.message_post(body=_("%s payment(s) generated with the card journals.", len(payments)))
-        return True
+            payments = self.env["account.payment"]
+            skipped = Counter()
+            for line in statement.transaction_ids.filtered(lambda l: l._needs_voucher()):
+                reason = line._payment_skip_reason(config)
+                if reason:
+                    skipped[reason] += 1
+                else:
+                    payments |= line._generate_payment()
+            summary = self._payment_generation_summary(payments, skipped)
+            statement.message_post(body=summary)
+            all_payments |= payments
+            all_skipped.update(skipped)
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {
+                "title": _("Generate payments"),
+                "message": self._payment_generation_summary(all_payments, all_skipped),
+                "type": "success" if all_payments else "warning",
+                "sticky": True,
+                "next": {"type": "ir.actions.client", "tag": "soft_reload"},
+            },
+        }
+
+    @api.model
+    def _payment_generation_summary(self, payments, skipped):
+        if payments:
+            text = _("%(count)s payment(s) generated with the card journals: %(names)s.",
+                     count=len(payments), names=", ".join(payments.mapped("name")))
+        else:
+            text = _("No payment was generated.")
+        if skipped:
+            labels = dict(self.env["credit.card.transaction"]._payment_skip_reasons())
+            text += " " + _("Not generated: %s.", ", ".join(
+                "%s %s" % (count, labels[reason]) for reason, count in sorted(skipped.items(), key=lambda i: -i[1])
+            ))
+        return text

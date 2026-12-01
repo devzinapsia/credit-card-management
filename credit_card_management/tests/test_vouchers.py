@@ -167,10 +167,52 @@ class TestVouchers(CreditCardCommon):
         shop = self._line_of(statement, "TIENDA TEST")
         self.assertFalse(shop.generated_payment_id)
         self.assertEqual(shop.payment_state, "wrong_journal")
-        # Running it again creates nothing more.
+        # Running it again creates nothing more, and says why.
         count = self.env["account.payment"].search_count([])
-        statement.action_generate_payments()
+        result = statement.action_generate_payments()
         self.assertEqual(self.env["account.payment"].search_count([]), count)
+        message = result["params"]["message"]
+        self.assertIn("No payment was generated.", message)
+        self.assertIn("already paid", message)
+        self.assertIn("without linked voucher", message)
+        self.assertEqual(result["params"]["type"], "warning")
+
+    def _delete_payment(self, payment):
+        payment.action_draft()
+        payment.unlink()
+
+    def test_generate_payment_after_the_payment_was_deleted(self):
+        """User test in zinapsia: delete the card payment of a linked bill,
+        then Generate payments must create it again."""
+        self.env["ir.config_parameter"].sudo().set_param("credit_card_management.payment_generation", "1")
+        statement = self._statement()
+        statement.action_start_process()
+        toll = self._line_of(statement, "AUTOPISTA TEST")
+        self.assertEqual((toll.voucher_move_id, toll.payment_state), (self.bill_toll, "ok_journal"))
+        self._delete_payment(self.pay_toll)
+        result = statement.action_generate_payments()
+        self.assertEqual(result["tag"], "display_notification")
+        self.assertIn("2 payment(s) generated", result["params"]["message"])  # also LIBRERIA CENTRAL
+        self.assertIn(toll.generated_payment_id.name, result["params"]["message"])
+        self.assertEqual(toll.voucher_move_id, self.bill_toll)
+        self.assertTrue(toll.generated_payment_id)
+        self.assertEqual(toll.payment_state, "generated")
+
+    def test_generate_payment_bill_booked_before_the_period(self):
+        """The bill was found through its card payment (booked before the
+        period); once the payment is deleted the link must not be lost."""
+        self.env["ir.config_parameter"].sudo().set_param("credit_card_management.payment_generation", "1")
+        shop = self.env["res.partner"].create({"name": "SERVICIO PREVIO SA", "supplier_rank": 1})
+        bill = self.init_invoice("in_invoice", partner=shop, invoice_date="2026-09-01", amounts=[61.5], taxes=[], post=True)
+        payment = self._pay(bill, self.journal_jane, "2026-09-15")
+        statement = self._with_lines(_line("6811", "ROE JANE", "2026-09-20", "SERVICIO DEB AUT", 61.5, self.cur, "direct_debit"))
+        statement.action_start_process()
+        line = self._line_of(statement, "SERVICIO DEB AUT")
+        self.assertEqual((line.voucher_move_id, line.payment_state), (bill, "ok_journal"))
+        self._delete_payment(payment)
+        statement.action_generate_payments()
+        self.assertEqual(line.voucher_move_id, bill)
+        self.assertEqual(line.payment_state, "generated")
 
     def test_identical_bills_told_apart_by_card_journal(self):
         """Two equal bills of one vendor in a foreign currency, each paid in local currency with its card."""

@@ -60,12 +60,6 @@ msgstr "%(statement)s - %(line)s"
 
 #. module: credit_card_management
 #. odoo-python
-#: code:addons/credit_card_management/models/credit_card_voucher.py:0
-msgid "%s payment(s) generated with the card journals."
-msgstr "%s pago(s) generado(s) con los diarios de tarjeta."
-
-#. module: credit_card_management
-#. odoo-python
 #: code:addons/credit_card_management/models/credit_card_statement.py:0
 #: code:addons/credit_card_management/wizards/statement_create_wizard.py:0
 msgid "%s statement"
@@ -1637,6 +1631,8 @@ msgid ""
 msgstr "Modelo de Gemini que lee el PDF, escrito como en la documentación de Google AI Studio. Mantenga el propuesto salvo que necesite otro: un modelo más económico cuesta menos por resumen; uno más capaz lee mejor los resúmenes complejos."
 
 #. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
 msgid "Generate payments"
 msgstr "Generar pagos"
@@ -4312,3 +4308,76 @@ msgstr ""
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__can_authorize
 msgid "Can authorize"
 msgstr "Puedo autorizar"
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "%(count)s payment(s) generated with the card journals: %(names)s."
+msgstr ""
+"Se generaron %(count)s pago(s) con los diarios de las tarjetas: %(names)s."
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "No payment was generated."
+msgstr "No se generó ningún pago."
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "Not generated: %s."
+msgstr "Sin generar: %s."
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "already paid"
+msgstr "ya tenían pago"
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "without linked voucher"
+msgstr "sin comprobante vinculado"
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "installments (their voucher is the whole purchase)"
+msgstr "cuotas (su comprobante es la compra completa)"
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "refunds"
+msgstr "devoluciones"
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "voucher not posted"
+msgstr "comprobante sin publicar"
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "voucher in another currency"
+msgstr "comprobante en otra moneda"
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "voucher without amount due"
+msgstr "comprobante sin saldo pendiente"
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "amount due of the voucher different from the transaction"
+msgstr "saldo del comprobante distinto del importe del consumo"
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_voucher.py:0
+msgid "card without journal"
+msgstr "tarjeta sin diario"
