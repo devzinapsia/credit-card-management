@@ -45,6 +45,8 @@
                 </field>
                 <footer>
                     <button name="action_confirm" type="object" string="Confirm" class="btn-primary"/>
+                    <button name="action_refresh" type="object" string="Refresh" class="btn-secondary"
+                            help="Read the credit card journals again, for example after renaming a journal or creating an employee. Changes made in this proposal are discarded."/>
                     <button special="cancel" string="Cancel"/>
                 </footer>
             </form>

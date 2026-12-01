@@ -218,6 +218,15 @@ class CreditCardSetupWizard(models.TransientModel):
     # ------------------------------------------------------------------
     # Confirmation
     # ------------------------------------------------------------------
+    def action_refresh(self):
+        """Read the journals again (after renaming a journal, creating an
+        employee, ...) and show a new proposal. Changes made in this one
+        are discarded."""
+        self.ensure_one()
+        action = self.env["ir.actions.actions"]._for_xml_id("credit_card_management.action_credit_card_setup_wizard")
+        action["context"] = dict(self.env.context)
+        return action
+
     def action_confirm(self):
         self.ensure_one()
         cards = self.card_line_ids.filtered("selected")

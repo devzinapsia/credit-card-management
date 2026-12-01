@@ -89,6 +89,17 @@ class TestSetupWizard(CreditCardCommon):
             counts,
         )
 
+    def test_refresh_reads_the_journals_again(self):
+        wizard = Form(self.env["credit.card.setup.wizard"].with_user(self.cc_manager)).save()
+        journal = self.env["account.journal"].browse(wizard.card_line_ids[:1].journal_id.id)
+        journal.name = "Tarjeta de crédito - Visa - Refreshbank - Ana Gomez (9911)"
+        action = wizard.action_refresh()
+        self.assertEqual((action["res_model"], action["target"]), ("credit.card.setup.wizard", "new"))
+        fresh = Form(self.env["credit.card.setup.wizard"].with_user(self.cc_manager).with_context(action["context"])).save()
+        line = fresh.card_line_ids.filtered(lambda l: l.journal_id == journal)
+        self.assertEqual((line.bank_name, line.last_digits), ("Refreshbank", "9911"))
+        self.assertIn("Refreshbank", fresh.bank_line_ids.mapped("name"))
+
     def test_confirm_through_the_form(self):
         """Bug: confirming from the screen lost the read-only columns of the lines (journal)."""
         form = Form(self.env["credit.card.setup.wizard"].with_user(self.cc_manager))

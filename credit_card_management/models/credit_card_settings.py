@@ -52,104 +52,170 @@ class CreditCardSettings(models.TransientModel):
     ai_provider = fields.Selection(
         [("claude", "Claude (Anthropic)"), ("gemini", "Gemini (Google)"), ("openai", "OpenAI")],
         string="AI provider", required=True,
-        help="Service that reads the statement PDFs. The PDF is sent to this third-party service.",
+        help="Service that reads the statement PDFs. The PDF and its content are sent to this third-party "
+             "service, under the company account of the API key below.",
     )
-    claude_model = fields.Char(string="Claude model")
-    gemini_model = fields.Char(string="Gemini model")
-    openai_model = fields.Char(string="OpenAI model")
+    claude_model = fields.Char(
+        string="Claude model",
+        help="Claude model that reads the PDF, written as in the Anthropic documentation. Keep the proposed "
+             "one unless you need another: a cheaper model costs less per statement, a more capable one reads "
+             "complex statements better.",
+    )
+    gemini_model = fields.Char(
+        string="Gemini model",
+        help="Gemini model that reads the PDF, written as in the Google AI Studio documentation. Keep the "
+             "proposed one unless you need another: a cheaper model costs less per statement, a more capable "
+             "one reads complex statements better.",
+    )
+    openai_model = fields.Char(
+        string="OpenAI model",
+        help="OpenAI model that reads the PDF, written as in the OpenAI documentation. Keep the proposed one "
+             "unless you need another: a cheaper model costs less per statement, a more capable one reads "
+             "complex statements better.",
+    )
     claude_api_key = fields.Char(
         string="New Claude API key", compute="_compute_api_key_inputs", inverse="_inverse_claude_api_key",
         groups="credit_card_management.group_credit_card_manager",
+        help="API key of the company account, created in the Anthropic console. Paste it and save: it is "
+             "stored encrypted and never shown again, so this field always looks empty. Leave it empty to "
+             "keep the saved key.",
     )
     gemini_api_key = fields.Char(
         string="New Gemini API key", compute="_compute_api_key_inputs", inverse="_inverse_gemini_api_key",
         groups="credit_card_management.group_credit_card_manager",
+        help="API key of the company account, created in Google AI Studio. Paste it and save: it is stored "
+             "encrypted and never shown again, so this field always looks empty. Leave it empty to keep the "
+             "saved key.",
     )
     openai_api_key = fields.Char(
         string="New OpenAI API key", compute="_compute_api_key_inputs", inverse="_inverse_openai_api_key",
         groups="credit_card_management.group_credit_card_manager",
+        help="API key of the company account, created in the OpenAI platform. Paste it and save: it is "
+             "stored encrypted and never shown again, so this field always looks empty. Leave it empty to "
+             "keep the saved key.",
     )
-    claude_api_key_hint = fields.Char(string="Claude key saved", compute="_compute_api_key_hints")
-    gemini_api_key_hint = fields.Char(string="Gemini key saved", compute="_compute_api_key_hints")
-    openai_api_key_hint = fields.Char(string="OpenAI key saved", compute="_compute_api_key_hints")
-    ai_timeout = fields.Integer(string="AI timeout (seconds)")
-    ai_max_retries = fields.Integer(string="AI retries")
-    ai_max_file_mb = fields.Float(string="Maximum PDF size (MB)")
-    ai_max_pages = fields.Integer(string="Maximum PDF pages")
+    claude_api_key_hint = fields.Char(
+        string="Claude key saved", compute="_compute_api_key_hints",
+        help="Last characters of the saved key, to know which key is in use. Remove deletes it.",
+    )
+    gemini_api_key_hint = fields.Char(
+        string="Gemini key saved", compute="_compute_api_key_hints",
+        help="Last characters of the saved key, to know which key is in use. Remove deletes it.",
+    )
+    openai_api_key_hint = fields.Char(
+        string="OpenAI key saved", compute="_compute_api_key_hints",
+        help="Last characters of the saved key, to know which key is in use. Remove deletes it.",
+    )
+    ai_timeout = fields.Integer(
+        string="AI timeout (seconds)",
+        help="How long to wait for the provider to answer one statement. Long statements can take a few "
+             "minutes. When the time runs out the reading ends with an error and is not retried, since the "
+             "provider may still be processing (and charging) it: read the PDF again.",
+    )
+    ai_max_retries = fields.Integer(
+        string="AI retries",
+        help="How many more times a reading is tried when the provider is busy, overloaded or cannot be "
+             "reached for a moment. An invalid key, a rejected request or a timeout are not retried.",
+    )
+    ai_max_file_mb = fields.Float(
+        string="Maximum PDF size (MB)",
+        help="Bigger PDFs are rejected before being sent, to avoid failed or expensive readings.",
+    )
+    ai_max_pages = fields.Integer(
+        string="Maximum PDF pages",
+        help="PDFs with more pages are rejected before being sent, to avoid failed or expensive readings.",
+    )
     ai_min_confidence = fields.Float(
         string="Minimum AI confidence",
-        help="Lines read with a lower confidence are flagged for review.",
+        help="From 0 to 1. The AI rates how sure it is of each line it reads; lines rated below this value "
+             "are flagged to review. 0.8 means 80%.",
     )
 
     voucher_date_window = fields.Integer(
         string="Voucher date window (days)",
-        help="Vouchers and payments are searched this many days before and after the transaction date.",
+        help="The voucher (vendor bill) and its payment are searched this many days before and after the "
+             "transaction date. Increase it if bills are loaded long after the purchase.",
     )
     voucher_amount_tolerance = fields.Float(
         string="Voucher amount tolerance",
-        help="Maximum difference between the transaction and the voucher or payment amount.",
+        help="Maximum difference accepted between the transaction and the bill or payment, in the "
+             "transaction currency. Use it for rounding differences.",
     )
     voucher_auto_link = fields.Boolean(
         string="Link vouchers automatically",
-        help="Link a voucher when exactly one matches. Otherwise it is only suggested for review.",
+        help="When exactly one bill matches a transaction, link it. If unchecked, the bill is only suggested "
+             "and a person confirms it.",
     )
     voucher_request_on_process = fields.Boolean(
         string="Request vouchers when the process starts",
-        help="Email each cardholder the transactions without voucher when a statement moves to In process.",
+        help="When a statement moves to In process, email each cardholder the list of their purchases "
+             "without a voucher. The request can also be sent at any time with Request vouchers.",
     )
     voucher_request_days = fields.Integer(
-        string="Days to send the vouchers", help="Deadline written in the voucher request email.",
+        string="Days to send the vouchers",
+        help="Days the cardholder has to send the vouchers: the resulting date is written in the request "
+             "email. It is informative, nothing is blocked when it passes.",
     )
     payment_generation = fields.Boolean(
         string="Allow payment generation",
-        help="Credit card administrators can generate the missing payment of a voucher with the card journal.",
+        help="Lets credit card administrators create, with the card journal, the payment of a linked bill "
+             "that has no payment yet. Off by default: payments are usually registered by accounting.",
     )
 
     close_requires_authorization = fields.Boolean(
         string="Close only with authorizations resolved",
-        help="A statement cannot be done while a transaction waits for authorization.",
+        help="A statement cannot be marked as done while a purchase is still waiting to be authorized or "
+             "not authorized.",
     )
     installment_voucher_mode = fields.Selection(
         [("full", "One document for the whole purchase"), ("per_installment", "One document per installment")],
         string="Installment vouchers",
-        help="How installment purchases are documented: the later installments reuse the voucher of the first one, "
-             "or each installment has its own document.",
+        help="Purchases in installments: one document for the whole purchase (installments 2, 3... reuse the "
+             "bill of the first one) or a separate document for each installment.",
     )
     close_requires_payment_review = fields.Boolean(
         string="Close only with wrong journal payments reviewed",
-        help="Transactions paid with another journal must be marked as reviewed before closing.",
+        help="A statement cannot be marked as done while a bill paid with a journal other than the card's is "
+             "not marked as reviewed. The payment itself is never changed.",
     )
     close_requires_vouchers = fields.Boolean(
         string="Close only with every voucher found",
-        help="A statement cannot be done while a purchase has no voucher.",
+        help="A statement cannot be marked as done while a purchase has no voucher.",
     )
     close_with_open_claims = fields.Boolean(
         string="Allow closing with open claims",
-        help="Claims to the bank usually take longer than one statement.",
+        help="If checked, a statement can be marked as done while some of its transactions are still claimed "
+             "to the bank (claims usually take longer than one statement). If unchecked, every claim must be "
+             "resolved first.",
     )
     exclude_claims_from_closing = fields.Boolean(
         string="Leave claimed consumption out of the closing documents",
-        help="By default the claimed consumption is booked, since the bank charges it until the claim is solved.",
+        help="If checked, the claimed transactions are left out of the closing documents. By default they are "
+             "included, since the bank charges them until the claim is resolved.",
     )
     company_id = fields.Many2one("res.company", default=lambda self: self.env.company, required=True)
     debt_mode = fields.Selection(
         [("none", "Only report"), ("entry", "Journal entry")], string="Employee debt",
-        help="What to do with the transactions the company does not authorize.",
+        help="What to do with the purchases the company does not authorize: only report them (the debt is "
+             "handled outside Odoo) or create a journal entry with what the employee owes. Set per company.",
     )
     debt_journal_id = fields.Many2one(
         "account.journal", string="Employee debt journal",
         domain="[('type', '=', 'general'), ('company_id', '=', company_id)]",
+        help="Miscellaneous journal where the employee debt entries are created.",
     )
     debt_account_id = fields.Many2one(
         "account.account", string="Employee receivable account",
-        help="Debit: what the employee owes the company.",
+        help="Account debited with what the employee owes the company.",
     )
     recovery_account_id = fields.Many2one(
         "account.account", string="Recovery account",
-        help="Credit: account defined by accounting for the recovery of the consumption.",
+        help="Account credited with the recovery of the consumption, defined by accounting.",
     )
     debt_auto_post = fields.Boolean(
-        string="Post employee debts", help="Post the entries; otherwise they stay in draft for accounting.",
+        string="Post employee debts",
+        help="Post the employee debt entries when they are created. If unchecked, they stay in draft for "
+             "accounting to review.",
     )
 
     @api.model

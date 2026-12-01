@@ -15,14 +15,68 @@
 <p>Para que un titular entre a Odoo, su empleado tiene que tener un usuario vinculado.</p>
 
 <h2>2. Ajustes del módulo</h2>
-<p><em>Tarjetas de crédito &gt; Ajustes &gt; Ajustes</em>. Al terminar, botón <strong>Guardar</strong>.</p>
-<ul>
-<li><strong>Proveedor de IA</strong>: Claude, Gemini u OpenAI. Elegí el modelo (vienen modelos económicos por defecto) y pegá la <strong>clave de API</strong> de la cuenta de la empresa. La clave queda guardada y solo se ven sus últimos 4 caracteres; con <strong>Quitar</strong> se borra.</li>
-<li><strong>Límites</strong>: tamaño y páginas máximas del PDF, tiempo de espera, reintentos y la confianza mínima (debajo de ella, la línea queda <em>a revisar</em>).</li>
-<li><strong>Comprobantes y pagos</strong>: cuántos días antes y después se buscan los comprobantes, la tolerancia de importe, si un comprobante único se vincula solo, si se piden comprobantes al iniciar el proceso, el plazo del pedido y si se permite generar pagos (apagado por defecto).</li>
-<li><strong>Cuotas y cierre</strong>: si las compras en cuotas se documentan por el total o por cuota, y qué exige el cierre (pagos con diario incorrecto revisados, todos los comprobantes encontrados, reclamos abiertos).</li>
-<li><strong>Autorización y deuda del empleado</strong>: si el cierre exige las autorizaciones resueltas y qué hacer con los no autorizados: <em>Solo informar</em> o <em>Asiento contable</em> (diario, cuenta a cobrar al empleado, cuenta de recupero y si se publica).</li>
-</ul>
+<p><em>Tarjetas de crédito &gt; Ajustes &gt; Ajustes</em>. Al terminar, botón <strong>Guardar</strong>. Cada campo tiene su ayuda en el signo <strong>?</strong> junto a la etiqueta; acá está lo mismo, con el valor por defecto.</p>
+
+<h3>Configuración automática</h3>
+<table class="table table-bordered">
+<thead><tr><th>Campo</th><th>Para qué sirve</th></tr></thead>
+<tbody>
+<tr><td><strong>Ejecutar configuración automática</strong></td><td>Abre el asistente que crea bancos, marcas y tarjetas a partir de los diarios de tarjeta (ver punto 3).</td></tr>
+</tbody>
+</table>
+
+<h3>Lectura de resúmenes con IA</h3>
+<table class="table table-bordered">
+<thead><tr><th>Campo</th><th>Para qué sirve</th><th>Por defecto</th></tr></thead>
+<tbody>
+<tr><td><strong>Proveedor de IA</strong></td><td>Servicio que lee los PDF: Claude, Gemini u OpenAI. El PDF y su contenido se envían a ese servicio, con la cuenta de la empresa.</td><td>Claude</td></tr>
+<tr><td><strong>Modelo</strong></td><td>Modelo del proveedor que lee el PDF, escrito como en su documentación. Uno más económico cuesta menos por resumen; uno más capaz lee mejor los resúmenes complejos. Conviene dejar el propuesto.</td><td>Un modelo económico de cada proveedor</td></tr>
+<tr><td><strong>Nueva clave de API</strong></td><td>Clave de la cuenta de la empresa en el proveedor (consola de Anthropic, Google AI Studio o plataforma de OpenAI). Se pega y se guarda: queda encriptada y no se vuelve a mostrar, por eso el campo siempre se ve vacío. Vacío = se conserva la clave guardada.</td><td>—</td></tr>
+<tr><td><strong>Clave guardada</strong></td><td>Últimos caracteres de la clave en uso, para saber cuál es. <strong>Quitar</strong> la borra.</td><td>—</td></tr>
+<tr><td><strong>Tamaño máximo del PDF (MB)</strong> y <strong>Máximo de páginas del PDF</strong></td><td>Los PDF más grandes o con más páginas se rechazan antes de enviarlos, para evitar lecturas fallidas o caras.</td><td>20 MB y 100 páginas</td></tr>
+<tr><td><strong>Tiempo de espera de la IA (segundos)</strong></td><td>Cuánto se espera la respuesta para un resumen. Si se agota, la lectura termina con error y <em>no</em> se reintenta (el proveedor puede seguir procesándola y cobrándola): se lee el PDF otra vez.</td><td>300</td></tr>
+<tr><td><strong>Reintentos de IA</strong></td><td>Cuántas veces más se intenta cuando el proveedor está ocupado, saturado o no responde por un momento. Una clave inválida o un pedido rechazado no se reintentan.</td><td>2</td></tr>
+<tr><td><strong>Confianza mínima de la IA</strong></td><td>De 0 a 1. La IA califica qué tan segura está de cada línea; las que quedan por debajo se marcan <em>a revisar</em>. 0,8 = 80 %.</td><td>0,8</td></tr>
+</tbody>
+</table>
+
+<h3>Comprobantes y pagos</h3>
+<table class="table table-bordered">
+<thead><tr><th>Campo</th><th>Para qué sirve</th><th>Por defecto</th></tr></thead>
+<tbody>
+<tr><td><strong>Ventana de fechas del comprobante (días)</strong></td><td>La factura de proveedor y su pago se buscan esta cantidad de días antes y después de la fecha del consumo. Aumentarla si las facturas se cargan mucho después de la compra.</td><td>7</td></tr>
+<tr><td><strong>Tolerancia de importe del comprobante</strong></td><td>Diferencia máxima aceptada entre el consumo y la factura o el pago, en la moneda del consumo. Para diferencias de redondeo.</td><td>0,01</td></tr>
+<tr><td><strong>Vincular comprobantes automáticamente</strong></td><td>Si una sola factura coincide, se vincula sola. Si está desmarcado, solo se sugiere y una persona la confirma.</td><td>Sí</td></tr>
+<tr><td><strong>Pedir comprobantes al iniciar el proceso</strong></td><td>Al pasar un resumen a <em>En proceso</em>, cada titular recibe por correo sus compras sin comprobante. También se puede enviar cuando se quiera con <strong>Pedir comprobantes</strong>.</td><td>No</td></tr>
+<tr><td><strong>Días para enviar los comprobantes</strong></td><td>Plazo que se escribe en el correo del pedido. Es informativo: no se bloquea nada cuando vence.</td><td>5</td></tr>
+<tr><td><strong>Permitir generar pagos</strong></td><td>Los administradores de tarjetas pueden crear, con el diario de la tarjeta, el pago de una factura vinculada que no tiene pago. Desactivado porque los pagos suele registrarlos Contabilidad.</td><td>No</td></tr>
+</tbody>
+</table>
+
+<h3>Cuotas y cierre</h3>
+<table class="table table-bordered">
+<thead><tr><th>Campo</th><th>Para qué sirve</th><th>Por defecto</th></tr></thead>
+<tbody>
+<tr><td><strong>Comprobantes de cuotas</strong></td><td><em>Un documento por la compra completa</em> (las cuotas 2, 3… usan la factura de la primera) o <em>Un documento por cuota</em>.</td><td>Un documento por la compra completa</td></tr>
+<tr><td><strong>Cerrar solo con los pagos con diario incorrecto revisados</strong></td><td>No se puede terminar el resumen mientras una factura pagada con un diario que no es el de la tarjeta no esté marcada como revisada. El pago nunca se modifica.</td><td>Sí</td></tr>
+<tr><td><strong>Cerrar solo con todos los comprobantes encontrados</strong></td><td>No se puede terminar el resumen mientras una compra no tenga comprobante.</td><td>No</td></tr>
+<tr><td><strong>Permitir cerrar con reclamos abiertos</strong></td><td>Marcado: se puede terminar el resumen aunque haya consumos reclamados al banco (los reclamos suelen durar más de un resumen). Desmarcado: primero hay que resolver todos los reclamos.</td><td>Sí</td></tr>
+<tr><td><strong>Dejar los consumos en reclamo fuera de los documentos del cierre</strong></td><td>Marcado: los consumos reclamados no entran en los comprobantes del cierre. Por defecto entran, porque el banco los cobra hasta que se resuelve el reclamo.</td><td>No</td></tr>
+</tbody>
+</table>
+
+<h3>Autorización y deuda del empleado</h3>
+<table class="table table-bordered">
+<thead><tr><th>Campo</th><th>Para qué sirve</th><th>Por defecto</th></tr></thead>
+<tbody>
+<tr><td><strong>Cerrar solo con las autorizaciones resueltas</strong></td><td>No se puede terminar el resumen mientras una compra espere que la autoricen o la marquen como no autorizada.</td><td>Sí</td></tr>
+<tr><td><strong>Deuda del empleado</strong> (por compañía)</td><td>Qué hacer con las compras no autorizadas: <em>Solo informar</em> (la deuda se gestiona fuera de Odoo) o <em>Asiento contable</em> con lo que debe el empleado.</td><td>Solo informar</td></tr>
+<tr><td><strong>Diario de deudas de empleados</strong></td><td>Diario de operaciones varias donde se crean esos asientos.</td><td>—</td></tr>
+<tr><td><strong>Cuenta a cobrar al empleado</strong></td><td>Se debita con lo que el empleado le debe a la empresa.</td><td>—</td></tr>
+<tr><td><strong>Cuenta de recupero</strong></td><td>Se acredita con el recupero del consumo; la define Contabilidad.</td><td>—</td></tr>
+<tr><td><strong>Publicar las deudas de empleados</strong></td><td>Publica los asientos al crearlos; si no, quedan en borrador para Contabilidad.</td><td>—</td></tr>
+</tbody>
+</table>
 
 <h2>3. Configuración automática (estándar Zinapsia)</h2>
 <p>Usa los diarios de tipo <strong>Tarjeta de crédito</strong> que ya existen, siempre que tengan el nombre estándar:</p>
@@ -33,6 +87,7 @@
 <li>Revisá la lista de <strong>Tarjetas</strong>: marca, últimos dígitos y <strong>titular</strong> (el empleado se propone por el nombre del diario). Solo se configuran las marcadas en <em>Configurar</em>.</li>
 <li>Las tarjetas con problemas quedan sin marcar y con una nota: nombre de banco mal escrito, dos diarios con los mismos dígitos o titular que no es empleado. Corregí el nombre del diario o elegí el empleado y marcala.</li>
 <li><strong>Mismos dígitos:</strong> si dos tarjetas de la misma marca realmente terminan igual, marcalas igual: se permite. Al leer el resumen, cada consumo se asigna por el <em>nombre en el resumen</em> del titular; si el resumen no trae el nombre, el consumo queda a revisar para elegir la tarjeta a mano.</li>
+<li>Si cambiaste algo mientras el asistente estaba abierto (renombraste un diario, creaste un empleado), usá <strong>Refrescar</strong>: vuelve a leer los diarios y arma la propuesta de nuevo (se pierden los cambios hechos en la propuesta).</li>
 <li><strong>Confirmar</strong>. Se puede ejecutar de nuevo cuando se agregan tarjetas: solo completa lo que falta, no duplica nada.</li>
 </ol>
 <p>También se pueden cargar o corregir a mano en <em>Ajustes &gt; Bancos</em>, <em>Marcas de tarjeta</em> y <em>Tarjetas</em>. En cada tarjeta se elige primero el <strong>banco</strong> (las marcas se filtran por banco, así no se confunden dos Visa de bancos distintos), después la marca, el diario y el titular, y se indican los <strong>aprobadores</strong> (por defecto, el usuario del jefe del titular).</p>

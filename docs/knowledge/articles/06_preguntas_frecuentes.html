@@ -9,6 +9,23 @@
 <h3>Un comprobante se pagó con el diario equivocado</h3>
 <p>La línea muestra <em>Pagado con otro diario</em>. El módulo nunca modifica un pago publicado: se revierte el pago incorrecto y se registra de nuevo con el diario de la tarjeta. Después, <strong>Reprocesar</strong>. Si se decide dejarlo así, <strong>Marcar como revisado</strong> para poder cerrar.</p>
 
+<h3>Tengo dos cuentas en el mismo banco, cada una con su Visa. ¿Qué hace el módulo?</h3>
+<p>Por ejemplo, dos cuentas en Galicia (dos diarios bancarios) y una Visa debitada de cada una:</p>
+<ul>
+<li><strong>Configuración automática:</strong> agrupa los diarios de tarjeta por el nombre del banco, así que crea <strong>un banco</strong> (Galicia) y <strong>una marca</strong> (Visa Galicia); cada banco tiene cada marca una sola vez. Las tarjetas de las dos cuentas quedan en esa marca, cada una con su titular y sus dígitos.</li>
+<li><strong>Diario del banco:</strong> el banco tiene un diario por defecto. Si hay varios diarios bancarios de ese banco, la configuración propone el primero en moneda local y lo avisa en la nota (<em>Coinciden varios diarios bancarios</em>): elegí el que más se usa.</li>
+<li><strong>Cada resumen</strong> tiene su propio <strong>diario del banco</strong>: viene el del banco, y se cambia al cargar el resumen por el de la cuenta desde la que se paga.</li>
+<li>Si el banco envía <strong>un resumen por cuenta</strong>, se cargan dos resúmenes de Visa Galicia por mes. Los consumos se asignan a cada tarjeta por sus dígitos y titular, y los totales se controlan por resumen. Tené en cuenta que hoy:
+<ul>
+<li>los dos resúmenes del mes se numeran igual (por ejemplo, <em>GALICIA/2026-11</em>); usá la <strong>descripción</strong> para distinguirlos;</li>
+<li>al cargar un resumen, <em>Período desde</em> se propone a partir del último resumen de la marca, que puede ser el de la otra cuenta: revisalo;</li>
+<li>la marca tiene <strong>una sola cuenta de pasivo</strong> (la del primer diario de tarjeta), que es la que usa el comprobante de consumos del cierre.</li>
+</ul></li>
+</ul>
+
+<h3>Cambié un diario o un empleado con la configuración automática abierta</h3>
+<p>Usá <strong>Refrescar</strong> en el asistente: vuelve a leer los diarios de tarjeta y arma la propuesta de nuevo. Los cambios hechos en la propuesta anterior se pierden.</p>
+
 <h3>¿Puedo cambiar algo de un resumen terminado?</h3>
 <p>No: queda de solo lectura. Las correcciones se hacen con reversiones o ajustes contables. Lo único que sigue abierto son los reclamos.</p>
 
