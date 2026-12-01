@@ -45,6 +45,23 @@ class TestL10nArClosing(CreditCardCommon):
         self.assertFalse(any(consumption.mapped("l10n_latam_use_documents")))
         self.assertFalse(consumption.l10n_latam_document_type_id)
 
+    def test_document_type_only_for_journals_with_documents(self):
+        """A journal without documents clears and disables its document type;
+        a journal with documents gets the 39 back for the charges."""
+        purchase = self.company_data["default_journal_purchase"]
+        self.assertTrue(self.bank.charges_journal_use_documents)
+        self.assertFalse(self.bank.consumption_journal_use_documents)
+        self.assertFalse(self.bank.consumption_document_type_id)
+        self.bank.consumption_journal_id = purchase
+        self.bank.consumption_document_type_id = self.doc_39
+        self.bank.consumption_journal_id = self.non_fiscal
+        self.assertFalse(self.bank.consumption_document_type_id)
+        self.bank.charges_journal_id = self.non_fiscal
+        self.assertFalse(self.bank.charges_journal_use_documents)
+        self.assertFalse(self.bank.charges_document_type_id)
+        self.bank.charges_journal_id = purchase
+        self.assertEqual(self.bank.charges_document_type_id, self.doc_39)
+
     def test_charges_document_39_with_printed_vat_and_perceptions_posts(self):
         """D-T42: one fee line with VAT 21% and the perceptions, all with the
         printed amounts, as a 39 A that can be posted (synthetic figures)."""
@@ -80,4 +97,3 @@ class TestL10nArClosing(CreditCardCommon):
         amounts = {l.tax_line_id: l.amount_currency for l in charges.line_ids if l.tax_line_id}
         self.assertEqual(amounts, {vat21: 20.95, perc_vat: 3.0})
         self.assertAlmostEqual(charges.amount_total, 100.0 + 20.95 + 3.0)
-

@@ -5,11 +5,17 @@
         <field name="model">credit.card.bank</field>
         <field name="inherit_id" ref="credit_card_management.credit_card_bank_view_form"/>
         <field name="arch" type="xml">
-            <field name="charges_journal_id" position="after">
-                <field name="charges_document_type_id" invisible="not create_closing_documents"
-                       options="{'no_create': True}"/>
+            <!-- Each document type right after its journal; disabled and empty
+                 when the journal does not use documents. -->
+            <field name="consumption_journal_id" position="after">
+                <field name="consumption_journal_use_documents" invisible="1"/>
                 <field name="consumption_document_type_id" invisible="not create_closing_documents"
-                       options="{'no_create': True}"/>
+                       readonly="not consumption_journal_use_documents" options="{'no_create': True}"/>
+            </field>
+            <field name="charges_journal_id" position="after">
+                <field name="charges_journal_use_documents" invisible="1"/>
+                <field name="charges_document_type_id" invisible="not create_closing_documents"
+                       readonly="not charges_journal_use_documents" options="{'no_create': True}"/>
             </field>
         </field>
     </record>

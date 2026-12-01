@@ -59,3 +59,33 @@ msgstr "ID"
 #: model:ir.model.fields,help:credit_card_management_l10n_ar.field_credit_card_bank__consumption_document_type_id
 msgid "Only used when the consumption journal uses documents."
 msgstr "Solo se usa cuando el diario de consumos usa documentos."
+
+#. module: credit_card_management_l10n_ar
+#: model:ir.model.fields,field_description:credit_card_management_l10n_ar.field_credit_card_bank__charges_journal_use_documents
+msgid "Charges journal uses documents"
+msgstr "El diario de gastos usa documentos"
+
+#. module: credit_card_management_l10n_ar
+#: model:ir.model.fields,field_description:credit_card_management_l10n_ar.field_credit_card_bank__consumption_journal_use_documents
+msgid "Consumption journal uses documents"
+msgstr "El diario de consumos usa documentos"
+
+#. module: credit_card_management_l10n_ar
+#: model:ir.model.fields,help:credit_card_management_l10n_ar.field_credit_card_bank__charges_document_type_id
+msgid "Document type of the bank charges and taxes document, when its journal uses documents (39 by default); empty otherwise."
+msgstr "Tipo de documento del comprobante de gastos e impuestos del banco, si su diario usa documentos (39 por defecto); si no, queda vacío."
+
+#. module: credit_card_management_l10n_ar
+#: model:ir.model.fields,help:credit_card_management_l10n_ar.field_credit_card_bank__consumption_document_type_id
+msgid "Only when the consumption journal uses documents; empty otherwise."
+msgstr "Solo si el diario de consumos usa documentos; si no, queda vacío."
+
+#. module: credit_card_management_l10n_ar
+#: model:ir.model.fields,help:credit_card_management_l10n_ar.field_credit_card_bank__charges_journal_use_documents
+msgid "The charges document type is only used, and editable, when this is set."
+msgstr "El tipo de documento de gastos solo se usa, y se puede editar, cuando esto está marcado."
+
+#. module: credit_card_management_l10n_ar
+#: model:ir.model.fields,help:credit_card_management_l10n_ar.field_credit_card_bank__consumption_journal_use_documents
+msgid "The consumption document type is only used, and editable, when this is set."
+msgstr "El tipo de documento de consumos solo se usa, y se puede editar, cuando esto está marcado."
