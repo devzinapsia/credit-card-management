@@ -17,7 +17,7 @@
 <li>Elegí <strong>banco y marca</strong> (el <strong>diario del banco</strong> se completa solo) y adjuntá el <strong>PDF</strong> que envía el banco.</li>
 <li><strong>Crear y leer</strong>. No hace falta cargar fechas: la <strong>fecha de cierre</strong>, el <strong>vencimiento</strong> y el <strong>período</strong> se leen del PDF. El período termina en la fecha de cierre y empieza el día siguiente al cierre anterior (el que figura en el PDF o, si no, el del resumen anterior de la marca).</li>
 <li>Si alguna fecha no se pudo leer, el mismo asistente la pide antes de abrir el resumen (con <strong>Completar después</strong> se deja para más tarde, pero sin fechas el resumen no puede pasar a <em>En proceso</em>). Las fechas que ya estaban cargadas nunca se reemplazan.</li>
-<li>El resumen se numera <em>BANCO/MARCA/AAAA-MM</em> con el mes de cierre, por ejemplo <em>GALICIA/VISA/2026-11</em>. Si en el mismo mes hay otro resumen de esa marca, el segundo lleva <em>-2</em> (<em>GALICIA/VISA/2026-11-2</em>), el tercero <em>-3</em>, y así. El PDF queda guardado en el resumen y, si la base tiene Documentos, también en la carpeta del banco.</li>
+<li>El resumen se numera <em>BANCO/MARCA/AAAA-MM</em> con el mes de cierre, por ejemplo <em>GALICIA/VISA/2026-11</em>. Si en el mismo mes hay otro resumen de esa marca, el segundo lleva <em>-2</em> (<em>GALICIA/VISA/2026-11-2</em>), el tercero <em>-3</em>, y así. El PDF queda guardado en el resumen y, si la base tiene Documentos, también en la carpeta del banco, con el nombre <em>AAAA_MM_DD_Resumen_Tarjeta_BANCO_Marca.pdf</em> y la fecha de cierre (por ejemplo <em>2026_11_26_Resumen_Tarjeta_GALICIA_Visa.pdf</em>; el segundo resumen del mes de la misma marca termina en <em>_2</em>). Hasta que la lectura trae la fecha de cierre, conserva el nombre del archivo subido.</li>
 </ol>
 
 <h2>2. Lectura con IA</h2>
@@ -66,7 +66,7 @@
 </tbody>
 </table>
 <ul>
-<li><strong>Pedir comprobantes</strong>: envía a cada titular un correo con sus consumos sin comprobante (compras, débitos automáticos, cuotas y devoluciones) y el plazo para enviarlos. Son los mismos que exige el cierre cuando está activado <em>Cerrar solo con todos los comprobantes encontrados</em>. Los débitos automáticos se piden igual que una compra, aunque Administración pueda bajar algunos comprobantes del portal del proveedor. Si quien inicia el proceso también es titular, recibe el suyo.</li>
+<li><strong>Pedir comprobantes</strong>: envía a cada titular un correo con sus consumos sin comprobante (compras, débitos automáticos, cuotas y devoluciones) y el plazo para enviarlos. Son los mismos que exige el cierre cuando está activado <em>Cerrar solo con todos los comprobantes encontrados</em>. Los débitos automáticos se piden igual que una compra, aunque Administración pueda bajar algunos comprobantes del portal del proveedor. Si quien inicia el proceso también es titular, recibe el suyo. El correo le pide al titular que <strong>responda adjuntando los comprobantes</strong> antes de la fecha límite e indica su tarjeta (por ejemplo <em>GALICIA-VISA-7595</em>) y el período (<em>2026-11</em>). Cada respuesta llega al chatter del resumen y <strong>crea una actividad</strong> <em>Comprobantes recibidos por correo</em> para quien envió el pedido.</li>
 <li><strong>Reprocesar</strong>: cuando se cargan más facturas, busca de nuevo. No duplica nada y no cambia los comprobantes elegidos a mano. Si una línea estaba <em>a revisar</em> solo por su comprobante y ahora queda encontrado (al reprocesar o elegido a mano), deja de estar a revisar; si tiene otro motivo (lectura de la IA, reclamo), sigue marcada.</li>
 <li><strong>Generar pagos</strong> (administradores, solo si está habilitado): paga con el diario de la tarjeta los comprobantes vinculados que no tienen pago y coinciden en importe. Al terminar muestra un cartel con lo que hizo (por ejemplo <em>Se generaron 5 pagos: …</em> o <em>No se generó ningún pago</em>) y por qué no generó los demás: ya tenían pago, sin comprobante vinculado, cuotas, devoluciones, otra moneda, saldo distinto del importe… Lo mismo queda en el chatter del resumen.</li>
 </ul>
@@ -80,6 +80,11 @@
 <p> Con <strong>Crear deudas de empleados</strong> se genera el asiento de lo que el empleado le debe a la empresa (si está configurado).</p>
 
 <h2>7. Cerrar</h2>
+<div class="alert alert-warning" role="alert">
+<p><strong>⚠️ Importante: "Marcar como terminado" no siempre crea las facturas del banco.</strong></p>
+<p>Solo las crea si el banco tiene activado <strong>Crear documentos del cierre</strong> (<em>Ajustes &gt; Bancos &gt; (banco) &gt; pestaña Cierre</em>). Viene <strong>desactivado</strong>: en ese caso el resumen queda terminado (solo lectura) y <strong>no se crea ningún documento contable</strong>.</p>
+<p>Recomendado: activarlo y completar la configuración del cierre <strong>antes</strong> de terminar el resumen; con el resumen <em>En proceso</em>, usar <strong>Crear documentos del cierre</strong> para revisarlos en borrador, y recién después <strong>Marcar como terminado</strong>. Si el resumen ya se terminó sin documentos, se puede activar la opción y crearlos igual desde el resumen terminado.</p>
+</div>
 <p><strong>Marcar como terminado</strong> controla, según los ajustes:</p>
 <ul>
 <li>lectura terminada sin error y todas las compras con su tarjeta;</li>
