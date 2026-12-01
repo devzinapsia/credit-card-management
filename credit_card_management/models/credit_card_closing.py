@@ -1,6 +1,7 @@
 from collections import defaultdict
 
 from odoo import Command, _, api, fields, models
+from odoo.tools import format_amount
 from odoo.exceptions import AccessError, UserError, ValidationError
 
 from .credit_card_account import normalize_tokens
@@ -457,6 +458,54 @@ class CreditCardStatement(models.Model):
         if notes:
             self.message_post(body=_("Charges document %(doc)s: %(notes)s", doc=move.ref, notes=" ".join(notes)))
 
+    def _totals_mismatch_message(self):
+        """What does not match, by how much and what to do (Totals tab).
+
+        The closing documents are built from the lines, so they must add up
+        to what the bank printed; the user needs the currency or card and
+        the difference to find the cause.
+        """
+        self.ensure_one()
+
+        def amount(value, currency):
+            return format_amount(self.env, value, currency)
+
+        details = []
+        payment_missing = False
+        for total in self.total_ids.filtered(lambda t: not t.is_balanced):
+            cur = total.currency_id
+            lines = total.amount_extracted - total.previous_balance - total.payments
+            details.append(_(
+                "%(currency)s: total to pay printed %(printed)s; previous balance %(previous)s + payments and "
+                "adjustments %(payments)s + lines %(lines)s = %(read)s; difference %(diff)s.",
+                currency=cur.name, printed=amount(total.amount_reported, cur), previous=amount(total.previous_balance, cur),
+                payments=amount(total.payments, cur), lines=amount(lines, cur), read=amount(total.amount_extracted, cur),
+                diff=amount(total.difference, cur),
+            ))
+            payment_missing = payment_missing or (
+                bool(total.previous_balance) and cur.is_zero(total.payments)
+                and cur.compare_amounts(total.difference, -total.previous_balance) == 0
+            )
+        for total in self.card_total_ids.filtered(lambda t: not t.is_balanced):
+            cur = total.currency_id
+            details.append(_(
+                "Card %(digits)s (%(currency)s): subtotal printed %(printed)s; sum of its lines %(read)s; "
+                "difference %(diff)s.",
+                digits=total.card_last_digits or "-", currency=cur.name, printed=amount(total.amount_reported, cur),
+                read=amount(total.amount_extracted, cur), diff=amount(total.difference, cur),
+            ))
+        message = _("The totals of the statement do not match the lines read (Totals tab):")
+        if payment_missing:
+            # The difference is exactly the previous balance with no payment:
+            # the payment lines were deleted before they went to the totals.
+            hint = _("The payment of the previous statement is missing (payments and adjustments are zero): it "
+                     "was probably deleted from the transactions. Read the PDF again (Back to draft, Read PDF) to "
+                     "bring it back to the totals; the manual decisions are kept.")
+        else:
+            hint = _("Check in the chatter whether lines were deleted; if a line of the PDF is missing or was read "
+                     "wrong, read the PDF again (Back to draft, Read PDF).")
+        return "\n".join([str(message)] + ["  * %s" % d for d in details] + [str(hint)])
+
     def _check_closing_configuration(self):
         self.ensure_one()
         bank = self.bank_id
@@ -509,7 +558,7 @@ class CreditCardStatement(models.Model):
             if not statement.bank_id.create_closing_documents:
                 raise UserError(_("The bank %s does not create closing documents.", statement.bank_id.name))
             if not statement.totals_balanced:
-                raise UserError(_("The totals of the statement do not match the lines read."))
+                raise UserError(statement._totals_mismatch_message())
         self.with_context(credit_card_allow_done_write=True)._create_closing_documents()
         return True
 
@@ -584,7 +633,7 @@ class CreditCardStatement(models.Model):
                 errors.append(_("%s transaction(s) have no voucher.", len(pending)))
         if self.bank_id.create_closing_documents:
             if not self.totals_balanced:
-                errors.append(_("The totals of the statement do not match the lines read."))
+                errors.append(self._totals_mismatch_message())
             try:
                 self._check_closing_configuration()
             except UserError as error:

@@ -256,8 +256,12 @@ class CreditCardTransaction(models.Model):
                     "The transaction %s cannot be deleted: it has an employee debt, a generated payment or a claim, "
                     "or other transactions refer to it.", line.description or line.id,
                 ))
+        cleanup = self.env.su and self.env.context.get("credit_card_payment_cleanup")
         for statement in self.statement_id:
             lines = self.filtered(lambda l: l.statement_id == statement)
+            # The cleanup of payment lines puts their amounts in the totals
+            # itself; any other deletion keeps the totals right here (D-T46).
+            totals_note = "" if cleanup else statement._totals_after_deletion(lines)
             summary = "; ".join("%s %s %s %s" % (
                 l.date and l.date.strftime("%d/%m/%Y") or "", l.description or "", l.amount, l.currency_id.name or "",
             ) for l in lines)
@@ -271,6 +275,8 @@ class CreditCardTransaction(models.Model):
                 )
             else:
                 body = _("Transactions deleted by %(user)s: %(lines)s.", user=self.env.user.name, lines=summary)
+                if totals_note:
+                    body = "%s %s" % (body, totals_note)
             statement.message_post(body=body)
         return super().unlink()
 

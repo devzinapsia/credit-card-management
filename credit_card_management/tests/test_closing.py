@@ -423,6 +423,31 @@ class TestClosing(CreditCardCommon):
         with self.assertRaises(UserError):
             unbalanced.action_done()
 
+    def test_unbalanced_totals_message_says_what_and_how_much(self):
+        """The closing error names the currency or card, the amounts and the
+        difference, and recognizes a deleted payment of the previous statement."""
+        statement = self._create_statement()
+        self._read(statement)
+        statement.action_start_process()
+        # The payments were deleted by hand before they went to the totals
+        # (zinapsia, 2026-12): the totals lose exactly the previous balance.
+        statement.total_ids.sudo().write({"payments": 0.0})
+        with self.assertRaises(UserError) as error:
+            statement.action_done()
+        message = str(error.exception)
+        self.assertIn("Totals tab", message)
+        self.assertIn("ARS: total to pay printed", message)
+        self.assertIn("previous balance", message)
+        self.assertIn("difference", message)
+        self.assertIn("1,000.00", message)  # the missing ARS payment
+        self.assertEqual(message.count("The payment of the previous statement is missing"), 1)
+        # A card that does not add up is named with its digits.
+        statement.total_ids.sudo().write({"payments": 0.0})
+        card_total = statement.card_total_ids.filtered(lambda t: t.card_last_digits == "6811")
+        card_total.sudo().amount_reported = 499.0
+        message = statement._totals_mismatch_message()
+        self.assertIn("Card 6811", message)
+
     def test_no_documents_when_bank_does_not_create_them(self):
         self.bank.create_closing_documents = False
         statement = self._done_statement()

@@ -4737,3 +4737,45 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_bank_view_form
 msgid "The rules of the charges document (VAT and perceptions) are set in each card brand."
 msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_closing.py:0
+msgid "%(currency)s: total to pay printed %(printed)s; previous balance %(previous)s + payments and adjustments %(payments)s + lines %(lines)s = %(read)s; difference %(diff)s."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_closing.py:0
+msgid "Card %(digits)s (%(currency)s): subtotal printed %(printed)s; sum of its lines %(read)s; difference %(diff)s."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_closing.py:0
+msgid "Check in the chatter whether lines were deleted; if a line of the PDF is missing or was read wrong, read the PDF again (Back to draft, Read PDF)."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_closing.py:0
+msgid "The payment of the previous statement is missing (payments and adjustments are zero): it was probably deleted from the transactions. Read the PDF again (Back to draft, Read PDF) to bring it back to the totals; the manual decisions are kept."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_closing.py:0
+msgid "The totals of the statement do not match the lines read (Totals tab):"
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_statement.py:0
+msgid "Payments of the previous statement restored in the totals from the AI reading (%s): they had been deleted from the transactions."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_statement.py:0
+msgid "Their amount went to Payments and adjustments of the totals (%s), so the total to pay still matches the statement."
+msgstr ""

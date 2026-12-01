@@ -508,3 +508,57 @@ class TestStatementTotalsAndCount(CreditCardCommon):
         self.assertEqual(self.brand.last_amount_to_pay, statement.amount_to_pay)
         self.assertEqual(self.brand.last_amount_to_pay_foreign, statement.amount_to_pay_foreign)
 
+
+class TestDeletionKeepsTotals(CreditCardCommon):
+    """Deleting transactions keeps the totals right (D-T46)."""
+
+    def _old_payment(self, statement):
+        # A payment of the previous statement read as a transaction (before
+        # 19.0.1.9.0 the reading brought them to the grid).
+        return self.env["credit.card.transaction"].sudo().create({
+            "statement_id": statement.id, "key": "old-payment", "sequence": 99, "date": "2026-09-21",
+            "description": "SU PAGO EN PESOS", "line_type": "other", "amount": -1000.0,
+            "currency_id": self.ars.id, "in_last_reading": True,
+        })
+
+    def test_deleted_line_of_the_printed_total_goes_to_payments(self):
+        statement = self._create_statement()
+        self._read(statement)
+        ars_total = statement.total_ids.filtered(lambda t: t.currency_id == self.ars)
+        ars_total.sudo().payments = 0.0
+        line = self._old_payment(statement)
+        self.assertTrue(statement.totals_balanced)
+        line.with_user(self.cc_user).unlink()
+        self.assertEqual(ars_total.payments, -1000.0)
+        self.assertTrue(statement.totals_balanced)
+        self.assertTrue(statement.message_ids.filtered(
+            lambda m: "went to Payments and adjustments" in (m.body or "")
+        ))
+
+    def test_deleted_line_read_twice_leaves_the_totals(self):
+        statement = self._create_statement()
+        self._read(statement)
+        fee = statement.transaction_ids.filtered(lambda t: t.line_type == "fee")
+        twice = fee.sudo().copy({"key": "fee-twice", "in_last_reading": True})
+        self.assertFalse(statement.totals_balanced)
+        payments = statement.total_ids.mapped("payments")
+        twice.with_user(self.cc_user).unlink()
+        self.assertEqual(statement.total_ids.mapped("payments"), payments)
+        self.assertTrue(statement.totals_balanced)
+
+    def test_restore_deleted_payments_from_the_ai_answer(self):
+        statement = self._create_statement()
+        self._read(statement)
+        statement.action_start_process()
+        # As in zinapsia: payment lines deleted before they reached the totals.
+        statement.total_ids.sudo().write({"payments": 0.0})
+        self.assertFalse(statement.totals_balanced)
+        statement._restore_deleted_payments()
+        amounts = {t.currency_id.name: t.payments for t in statement.total_ids}
+        self.assertEqual(amounts, {"ARS": -1000.0, "USD": -5.0})
+        self.assertTrue(statement.totals_balanced)
+        self.assertTrue(statement.message_ids.filtered(lambda m: "restored in the totals" in (m.body or "")))
+        # Idempotent, and never touches a total that already has its payments.
+        statement._restore_deleted_payments()
+        self.assertEqual({t.currency_id.name: t.payments for t in statement.total_ids}, amounts)
+

@@ -40,7 +40,9 @@ Manages the corporate credit card statements of the company.
 * Transactions grid: the statement is the first column, and each line shows
   its amount in the company currency (last rate up to the closing date).
   Lines read by mistake can be deleted (administrators, while the statement
-  is in process), recorded in the statement chatter.
+  is in process), recorded in the statement chatter; the totals follow: a
+  deleted line that is part of the printed total goes to payments and
+  adjustments, so the check against the statement stays right.
 * Payment control: a voucher paid with the card journal is marked as
   correct; a voucher paid with another journal is reported, and the payment
   is never modified. Missing payments can be generated with the card journal

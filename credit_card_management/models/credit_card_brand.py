@@ -37,17 +37,21 @@ class CreditCardBrand(models.Model):
     statement_in_process_count = fields.Integer(compute="_compute_dashboard", string="Statements in process")
     review_count = fields.Integer(compute="_compute_dashboard", string="Transactions to review")
     last_statement_id = fields.Many2one("credit.card.statement", compute="_compute_dashboard", string="Last statement")
-    last_currency_id = fields.Many2one(related="last_statement_id.currency_id", string="Last statement currency")
+    # Computed with the dashboard (not related to the computed last
+    # statement, which Odoo cannot use as a recompute trigger).
+    last_currency_id = fields.Many2one(
+        "res.currency", compute="_compute_dashboard", string="Last statement currency",
+    )
     last_foreign_currency_id = fields.Many2one(
-        related="last_statement_id.foreign_currency_id", string="Last statement foreign currency",
+        "res.currency", compute="_compute_dashboard", string="Last statement foreign currency",
     )
     last_amount_to_pay = fields.Monetary(
-        related="last_statement_id.amount_to_pay", string="Total to pay of the last statement",
+        compute="_compute_dashboard", string="Total to pay of the last statement",
         currency_field="last_currency_id",
     )
     last_amount_to_pay_foreign = fields.Monetary(
-        related="last_statement_id.amount_to_pay_foreign",
-        string="Total to pay of the last statement (foreign currency)", currency_field="last_foreign_currency_id",
+        compute="_compute_dashboard", string="Total to pay of the last statement (foreign currency)",
+        currency_field="last_foreign_currency_id",
     )
     color = fields.Integer()
 
@@ -70,7 +74,12 @@ class CreditCardBrand(models.Model):
             brand.statement_draft_count = len(statements.filtered(lambda s: s.state == "draft"))
             brand.statement_in_process_count = len(statements.filtered(lambda s: s.state == "in_process"))
             brand.review_count = sum(statements.filtered(lambda s: s.state != "done").mapped("review_count"))
-            brand.last_statement_id = statements[:1]
+            last = statements[:1]
+            brand.last_statement_id = last
+            brand.last_currency_id = last.currency_id
+            brand.last_foreign_currency_id = last.foreign_currency_id
+            brand.last_amount_to_pay = last.amount_to_pay
+            brand.last_amount_to_pay_foreign = last.amount_to_pay_foreign
 
     def action_new_statement(self):
         self.ensure_one()

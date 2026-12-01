@@ -803,6 +803,73 @@ class CreditCardStatement(models.Model):
             "message": "\n".join(str(m) for m in messages),
         }
 
+    def _totals_after_deletion(self, lines):
+        """Keep the totals right when transactions are deleted (D-T46).
+
+        A deleted line that is part of the total printed (a payment of the
+        previous statement read as a transaction, a line that is not a
+        consumption) goes to "Payments and adjustments", so the total still
+        matches. A line that is not part of it (read twice, or not in the PDF)
+        just goes away. Per currency, the choice is the one that leaves the
+        total closest to the printed one. Returns a note for the chatter.
+        """
+        self.ensure_one()
+        moved = []
+        for currency in lines.currency_id:
+            group = lines.filtered(lambda l: l.in_last_reading and l.currency_id == currency)
+            amount = sum(group.mapped("amount"))
+            total = self.total_ids.filtered(lambda t: t.currency_id == currency)[:1]
+            if not total or currency.is_zero(amount):
+                continue
+            difference = total.difference
+            if currency.compare_amounts(abs(difference + amount), abs(difference)) < 0:
+                continue  # not part of the printed total: deleting it fixes the total
+            total.sudo().payments += amount
+            moved.append("%s %s" % (currency.name, amount))
+        if not moved:
+            return ""
+        return _("Their amount went to Payments and adjustments of the totals (%s), so the total to pay still "
+                 "matches the statement.", ", ".join(moved))
+
+    def _restore_deleted_payments(self):
+        """Repair the totals of statements whose payment lines were deleted
+        by hand before they went to the totals (D-T46, 19.0.1.13.0).
+
+        The payments come from the last AI answer stored in the statement;
+        a total is only changed when that makes it match the printed one.
+        """
+        for statement in self.filtered(lambda s: s.state != "done"):
+            logs = statement.ai_log_ids.filtered(
+                lambda l: l.response_attachment_id and l.status in ("success", "needs_review")
+            ).sorted("id")
+            if not logs:
+                continue
+            try:
+                payload = json.loads(logs[-1].response_attachment_id.raw or b"{}")
+            except ValueError:
+                continue
+            payments = Counter()
+            for item in (payload.get("transactions") if isinstance(payload, dict) else None) or []:
+                if isinstance(item, dict) and item.get("line_type") == "payment":
+                    try:
+                        payments[str(item.get("currency"))] += float(item.get("amount") or 0.0)
+                    except (TypeError, ValueError):
+                        continue
+            restored = []
+            for total in statement.total_ids:
+                currency = total.currency_id
+                amount = currency.round(payments.get(currency.name, 0.0))
+                if currency.is_zero(amount) or not currency.is_zero(total.payments) \
+                        or currency.compare_amounts(total.difference, amount) != 0:
+                    continue
+                total.sudo().payments = amount
+                restored.append("%s %s" % (currency.name, amount))
+            if restored:
+                statement.message_post(body=_(
+                    "Payments of the previous statement restored in the totals from the AI reading (%s): they had "
+                    "been deleted from the transactions.", ", ".join(restored),
+                ))
+
     def _move_payment_lines_to_totals(self):
         """Turn the payment lines of earlier readings into totals (D-T40).
 
