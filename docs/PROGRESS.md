@@ -188,3 +188,8 @@ parámetros apagados o ganchos aislados (ver DECISIONS).
 
 - Prueba del usuario en zinapsia: borró el pago de una factura y "Generar pagos" no lo volvió a crear. Reproducido: si la factura se había encontrado solo por su pago con la tarjeta (contabilizada antes del período), al borrar el pago la nueva búsqueda la perdía. Ahora un comprobante automático se mantiene mientras siga válido (D-T34).
 - El botón termina con un cartel: pagos generados (con su número) o "No se generó ningún pago", y los motivos de los demás (ya tenían pago, sin comprobante, cuotas, devoluciones, otra moneda, saldo distinto...).
+
+## 2026-12-01 — Chatter abajo en Resúmenes; Consumos: resumen, importe convertido, eliminar (19.0.1.7.0)
+
+- Resúmenes: el chatter siempre debajo de la grilla (parche del layout del chatter solo para `credit.card.statement` y estilo en columna para pantallas ≥1534 px), verificado en el navegador a 1812 px (D-T37).
+- Consumos: columna Resumen primera y visible; *Importe convertido* en moneda de la empresa con la última cotización hasta el cierre (D-T35); eliminar consumos leídos por error (D-T36). Knowledge: preguntas frecuentes de conversión, observaciones y eliminación.

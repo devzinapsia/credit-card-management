@@ -40,6 +40,16 @@
 <h3>Presioné "Generar pagos" y no generó nada</h3>
 <p>El cartel del final (y el mensaje en el chatter del resumen) dice cuántos pagos generó y por qué no generó los demás. Solo se paga un consumo que tiene comprobante vinculado y publicado, sin ningún pago, en la misma moneda y con un saldo igual al importe del consumo (con la tolerancia de los ajustes). Las cuotas y las devoluciones no se pagan, y un comprobante pagado con otro diario no se toca.</p>
 
+<h3>¿Qué muestran "Importe convertido" y "Moneda convertida" en Consumos?</h3>
+<p>El importe de cada consumo en la <strong>moneda de la empresa</strong> (por ejemplo, pesos). Para los consumos en otra moneda (por ejemplo, dólares) se usa la <strong>última cotización cargada en Odoo hasta la fecha de cierre del resumen</strong>: si no hay cotización ese mismo día, la más cercana anterior. Mientras el resumen no tiene fecha de cierre, se usa la fecha del consumo. Los consumos en la moneda de la empresa muestran el mismo importe. La columna suma, así que agrupando por resumen o por tarjeta se ve el total en pesos.</p>
+<p>Las cotizaciones son las de <em>Contabilidad &gt; Configuración &gt; Monedas</em>. Si se carga o corrige una cotización después, el importe convertido se actualiza al cambiar la fecha de cierre del resumen o al volver a leer el PDF. El importe convertido que imprime el banco en el resumen (si lo imprime) se guarda aparte, en las columnas opcionales <em>Importe convertido (banco)</em> y <em>Moneda convertida (banco)</em>.</p>
+
+<h3>¿Puedo dejar notas en un consumo?</h3>
+<p>Sí: la columna <strong>Observaciones</strong> de cada consumo es para las notas de quien revisa (en la grilla de <em>Consumos</em>, en la grilla del resumen o en la ficha del consumo). Ninguna lectura del PDF la modifica. Además, en el chatter de cada consumo se pueden dejar mensajes y adjuntos. No hay que confundirla con <em>Problemas detectados</em>, que la escribe el sistema en cada lectura.</p>
+
+<h3>¿Puedo eliminar un consumo que la IA leyó por error?</h3>
+<p>Sí. En <em>Consumos</em>, seleccionalo y <em>Acciones &gt; Eliminar</em>. Con el resumen en borrador lo puede hacer cualquier usuario de tarjetas; <em>En proceso</em>, solo un administrador; en un resumen terminado, nadie. Tampoco se puede si el consumo ya tiene una deuda del empleado, un pago generado o un reclamo, o si otros consumos lo referencian (cuotas, devoluciones). La eliminación queda registrada en el chatter del resumen con el usuario, la fecha, el comercio y el importe. Si se vuelve a leer el PDF, la IA puede traer la línea otra vez.</p>
+
 <h3>Los totales no cuadran</h3>
 <p>En la pestaña <strong>Totales</strong> se ve qué moneda o qué tarjeta tiene diferencia. Compará esas líneas con el PDF: suele ser una línea con el importe en la columna equivocada, un impuesto leído con la base en lugar del importe o una línea que falta. Se puede volver a leer el PDF o agregar en la marca de tarjeta <em>Notas de lectura</em> que expliquen el formato de ese banco.</p>
 
