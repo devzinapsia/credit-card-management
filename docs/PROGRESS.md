@@ -173,3 +173,9 @@ parámetros apagados o ganchos aislados (ver DECISIONS).
 
 - Número `<BANCO>/<MARCA>/<AAAA-MM>` siempre con la marca; `-2`, `-3`... solo para el segundo resumen de la marca en el mes (D-T31). Migración `migrations/19.0.1.6.0/post-migrate.py` renumera todos los resúmenes (pedido del usuario), probada en la base local con un resumen en proceso con el número viejo.
 - Los documentos contables del cierre ya generados conservan el número viejo en "Origen".
+
+## 2026-12-01 — Comprobantes buscados en el período del resumen (19.0.1.6.1)
+
+- Caso zinapsia: MOVISTAR DA del 18/11 (Marcelo) no encontraba su factura FA-A 02465-01866545 (fecha 7/11, contable 11/11) pagada el 7/11 con el diario de su tarjeta: la ventana de ±7 días no llegaba. Ahora pagos y facturas (fecha contable) se buscan en el período del resumen; cuotas y resúmenes sin período siguen con la ventana (D-T32).
+- Un comprobante ya usado en otro consumo (de cualquier resumen) no se puede elegir a mano; las cuotas de una misma compra lo comparten. Al completar las fechas en el asistente se vuelven a buscar los comprobantes.
+- Knowledge: pregunta frecuente con la lógica de búsqueda.

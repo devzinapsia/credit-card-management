@@ -35,19 +35,28 @@
 <ul>
 <li><strong>Tarjeta no identificada</strong>: elegí la tarjeta en la columna <em>Tarjeta</em>.</li>
 <li><strong>Dígitos desconocidos para un titular conocido</strong>: es una tarjeta reemplazada; ver <a href="kt-article:especiales">Casos especiales</a>.</li>
-<li><strong>Confianza baja de la IA</strong> o <strong>fecha fuera del período</strong>: compará con el PDF.</li>
+<li><strong>Confianza baja de la IA</strong>: ver abajo.</li>
+<li><strong>Fecha fuera del período</strong>: compará con el PDF.</li>
 </ul>
+<p><strong>Confianza baja de la IA (por ejemplo 0,75).</strong> Al leer el resumen, la IA indica de 0 a 1 qué tan segura está de cada consumo. Si queda por debajo de la <em>Confianza mínima de la IA</em> de los ajustes (0,8 por defecto), la línea se marca para que la revise una persona. <strong>No quiere decir que esté mal.</strong> Suele pasar con textos cortados o poco legibles, comercios con asteriscos (<em>PERSONAL ****</em>) o líneas que no se sabe bien de qué tipo son (débito automático o compra). Para revisarla:</p>
+<ol>
+<li>Abrí el consumo y mirá <em>Notas de la IA</em> (sección IA): muchas veces ahí está el motivo de la duda.</li>
+<li>Compará con el PDF del resumen la fecha, el comercio, el importe, la moneda, el tipo y la tarjeta.</li>
+<li>Si algo no coincide, corregilo; si está todo bien, usá <strong>Marcar como revisado</strong> (el ✓ de la línea).</li>
+</ol>
+<p>El mínimo se cambia en <em>Ajustes &gt; Confianza mínima de la IA</em>: más bajo, menos líneas para revisar, pero también menos control.</p>
 <p>Escribí lo que haga falta en <em>Observaciones</em> y usá <strong>Marcar como revisado</strong>. <strong>Volver a leer el PDF</strong> no duplica líneas ni borra lo que ya revisaste: las líneas que dejan de aparecer quedan marcadas, nunca se borran.</p>
 
 <h2>4. Iniciar el proceso</h2>
 <p><strong>Iniciar proceso</strong> pasa el resumen a <em>En proceso</em>. Si está configurado, en ese momento cada titular recibe por correo sus consumos sin comprobante.</p>
 
 <h2>5. Comprobantes y pagos</h2>
-<p>Después de cada lectura, el sistema busca el comprobante de cada compra:</p>
+<p>Después de cada lectura, el sistema busca el comprobante de cada consumo, <strong>dentro del período del resumen</strong>:</p>
 <ol>
-<li>Primero entre los <strong>pagos hechos con el diario de la tarjeta</strong> por el mismo importe y en fechas cercanas: la factura de ese pago es el comprobante.</li>
-<li>Si no, entre las <strong>facturas de proveedor</strong> publicadas por el mismo importe y fecha. Si hay varias iguales (por ejemplo, la suscripción mensual del mismo proveedor en dos tarjetas), se queda con la que ya está <strong>pagada con el diario de esa tarjeta</strong>, aunque el pago se haya hecho en pesos por una factura en dólares.</li>
+<li>Primero entre los <strong>pagos hechos con el diario de esa tarjeta</strong> por el mismo importe y con fecha dentro del período: la factura de ese pago es el comprobante. Así se encuentra, por ejemplo, un débito automático cuya factura se pagó con la tarjeta días antes de que el banco lo cobre.</li>
+<li>Si no, entre las <strong>facturas de proveedor</strong> publicadas por el mismo importe y con <strong>fecha contable</strong> dentro del período. Si hay varias iguales (por ejemplo, la suscripción mensual del mismo proveedor en dos tarjetas), se queda con la que ya está <strong>pagada con el diario de esa tarjeta</strong>, aunque el pago se haya hecho en pesos por una factura en dólares.</li>
 </ol>
+<p>Un comprobante ya usado en otro consumo, de este resumen o de uno anterior, no se propone ni se puede elegir; solo las cuotas de una misma compra comparten el comprobante. El detalle completo está en <a href="kt-article:faq">Preguntas frecuentes</a>.</p>
 <table class="table table-bordered">
 <thead><tr><th>Comprobante</th><th>Pago</th></tr></thead>
 <tbody>
