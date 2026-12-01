@@ -1,0 +1,12 @@
+// Statement form: on wide screens Odoo lays the sheet and the chatter in a
+// row; keep them in a column so the chatter stays below the transactions
+// grid (see statement_chatter_bottom.js). Other forms are not affected.
+.o_form_view.o_xxl_form_view.o_credit_card_statement_form .o_form_renderer {
+    flex-direction: column !important;
+    height: auto !important;
+
+    > .o_form_sheet_bg {
+        flex: 0 0 auto;
+        overflow: visible;
+    }
+}

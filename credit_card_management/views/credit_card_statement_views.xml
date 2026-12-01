@@ -29,7 +29,7 @@
         <field name="name">credit.card.statement.form</field>
         <field name="model">credit.card.statement</field>
         <field name="arch" type="xml">
-            <form create="false">
+            <form create="false" class="o_credit_card_statement_form">
                 <header>
                     <button name="action_read_pdf" type="object" string="Read PDF" class="btn-primary"
                             invisible="state != 'draft' or reading_status not in ('pending', 'error')"/>
