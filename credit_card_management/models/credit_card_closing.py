@@ -316,6 +316,14 @@ class CreditCardStatement(models.Model):
         self.ensure_one()
         documents = self.closing_move_ids.filtered(lambda m: m.state != "cancel").sudo()
         payments = self.statement_payment_ids.sudo() | documents.matched_payment_ids | documents._get_reconciled_payments()
+        if documents:
+            # Payments not posted yet are not reconciled: they point to the
+            # documents (Odoo: invoice_ids; ADHOC payment pro: the lines to pay).
+            Payment = self.env["account.payment"].sudo()
+            domain = [("invoice_ids", "in", documents.ids)]
+            if "to_pay_move_line_ids" in Payment._fields:
+                domain = ["|", ("to_pay_move_line_ids.move_id", "in", documents.ids)] + domain
+            payments |= Payment.search(domain + [("state", "!=", "canceled")])
         return payments.with_env(self.env)
 
     # ------------------------------------------------------------------
@@ -719,6 +727,8 @@ class CreditCardStatement(models.Model):
             others = []
             for payment in payments.sudo():
                 paid = payment.reconciled_bill_ids | payment.reconciled_invoice_ids | payment.invoice_ids
+                if "to_pay_move_line_ids" in payment._fields:
+                    paid |= payment.to_pay_move_line_ids.move_id
                 if paid - statement.closing_move_ids:
                     others.append(payment.name or str(payment.id))
             if others:

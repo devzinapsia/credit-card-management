@@ -205,7 +205,17 @@ class TestClosing(CreditCardCommon):
         action = statement.action_open_statement_payments()
         self.assertEqual(self.env["account.payment"].search(action["domain"]), manual)
         self.assertTrue(statement.show_register_payment, "the consumption documents are still unpaid")
+        # A payment still in draft is not reconciled yet: it counts too.
+        consumption = statement.closing_move_ids.filtered(lambda m: m.credit_card_document_kind == "consumption")[:1]
+        draft = self.env["account.payment"].create({
+            "payment_type": "outbound", "partner_type": "supplier", "partner_id": self.bank_partner.id,
+            "amount": consumption.amount_total, "currency_id": consumption.currency_id.id,
+            "journal_id": self.bank_journal.id, "invoice_ids": [(6, 0, consumption.ids)],
+        })
+        statement.invalidate_recordset(["statement_payment_count"])
+        self.assertEqual(statement.statement_payment_count, 2)
         statement.action_reopen()
+        self.assertFalse(draft.exists())
         self.assertFalse(manual.exists())
         self.assertFalse(statement.closing_move_ids)
 
