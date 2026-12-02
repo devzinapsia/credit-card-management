@@ -64,7 +64,8 @@
                             invisible="not show_create_closing_documents"/>
                     <button name="action_register_statement_payment" type="object" string="Register statement payment"
                             groups="credit_card_management.group_credit_card_manager"
-                            invisible="not closing_move_count or payment_grouping != 'per_currency'"/>
+                            invisible="not show_register_payment"/>
+                    <field name="show_register_payment" invisible="1"/>
                     <field name="create_closing_documents" invisible="1"/>
                     <field name="payment_grouping" invisible="1"/>
                     <button name="action_mark_done" type="object" string="Mark as done" class="btn-primary"
@@ -112,6 +113,10 @@
                         <button name="action_open_closing_documents" type="object" class="oe_stat_button" icon="fa-file"
                                 invisible="not closing_move_count">
                             <field name="closing_move_count" widget="statinfo" string="Documents"/>
+                        </button>
+                        <button name="action_open_statement_payments" type="object" class="oe_stat_button"
+                                icon="fa-money" invisible="not statement_payment_count">
+                            <field name="statement_payment_count" widget="statinfo" string="Payments"/>
                         </button>
                         <button name="action_open_ai_logs" type="object" class="oe_stat_button" icon="fa-history">
                             <field name="ai_log_count" widget="statinfo" string="AI readings"/>

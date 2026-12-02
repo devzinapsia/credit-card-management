@@ -3294,7 +3294,9 @@ msgid "Statement payment"
 msgstr ""
 
 #. module: credit_card_management
+#. odoo-python
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__statement_payment_ids
+#: code:addons/credit_card_management/models/credit_card_closing.py:0
 msgid "Statement payments"
 msgstr ""
 
@@ -4226,6 +4228,7 @@ msgstr ""
 #. module: credit_card_management
 #. odoo-python
 #: code:addons/credit_card_management/models/credit_card_authorization.py:0
+#: code:addons/credit_card_management/models/credit_card_closing.py:0
 msgid "id"
 msgstr ""
 
@@ -4818,4 +4821,30 @@ msgstr ""
 #. odoo-python
 #: code:addons/credit_card_management/models/credit_card_closing.py:0
 msgid "The statement %(name)s cannot go back to in process: these documents are in a locked period (fiscal lock date): %(moves)s. Accounting must reverse them instead."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__show_register_payment
+msgid "Can register the payment"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__statement_payment_count
+msgid "Number of payments"
+msgstr ""
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
+msgid "Payments"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_statement__show_register_payment
+msgid "The bank registers the statement payment and some closing document is still unpaid."
+msgstr ""
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_closing.py:0
+msgid "The statement %(name)s cannot go back to in process: these payments also pay documents of other statements or bills: %(payments)s. Accounting must take them back to draft first."
 msgstr ""

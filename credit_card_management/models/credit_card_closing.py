@@ -223,6 +223,11 @@ class CreditCardStatement(models.Model):
         "account.move", "credit_card_statement_id", string="Closing documents", readonly=True,
     )
     closing_move_count = fields.Integer(compute="_compute_closing_move_count", string="Number of documents")
+    statement_payment_count = fields.Integer(compute="_compute_closing_move_count", string="Number of payments")
+    show_register_payment = fields.Boolean(
+        compute="_compute_closing_move_count", string="Can register the payment",
+        help="The bank registers the statement payment and some closing document is still unpaid.",
+    )
     statement_payment_ids = fields.Many2many(
         "account.payment", "credit_card_statement_payment_rel", "statement_id", "payment_id",
         string="Statement payments", readonly=True, copy=False,
@@ -254,12 +259,14 @@ class CreditCardStatement(models.Model):
     @api.depends("state", "bank_id.create_closing_documents", "closing_move_ids.state",
                  "closing_move_ids.credit_card_document_kind", "closing_move_ids.currency_id")
     def _compute_show_create_closing_documents(self):
-        """The button only when it can still create something: in process
-        (to review the documents in draft), or done without its documents
-        (none created, or one cancelled and not created again)."""
+        """The button only when it can still create something: a done
+        statement without its documents (none created, or one cancelled and
+        not created again)."""
         for statement in self:
-            show = statement.state != "draft" and statement.bank_id.create_closing_documents
-            if show and statement.state == "done":
+            # In process the documents are created by "Mark as done" (after
+            # the payment choice); "Back to in process" deletes them (D-T50).
+            show = statement.state == "done" and statement.bank_id.create_closing_documents
+            if show:
                 active = statement.closing_move_ids.filtered(lambda m: m.state != "cancel")
                 kept = {(m.credit_card_document_kind, m.currency_id) for m in active}
                 cancelled = statement.closing_move_ids.filtered(
@@ -288,10 +295,28 @@ class CreditCardStatement(models.Model):
                     ))
         return super().write(vals)
 
-    @api.depends("closing_move_ids")
+    @api.depends("state", "closing_move_ids.state", "closing_move_ids.payment_state",
+                 "closing_move_ids.matched_payment_ids", "statement_payment_ids", "bank_id.payment_grouping")
     def _compute_closing_move_count(self):
         for statement in self:
             statement.closing_move_count = len(statement.closing_move_ids)
+            statement.statement_payment_count = len(statement._all_statement_payments())
+            # Only on a done statement, and gone once every document is paid
+            # (D-T49, D-T50).
+            unpaid = statement.closing_move_ids.filtered(
+                lambda m: m.state != "cancel" and m.payment_state not in ("paid", "in_payment", "reversed")
+            )
+            statement.show_register_payment = (
+                statement.state == "done" and statement.bank_id.payment_grouping == "per_currency" and bool(unpaid)
+            )
+
+    def _all_statement_payments(self):
+        """Payments of the statement: the ones registered from it and the ones
+        made by hand from its closing documents (D-T50)."""
+        self.ensure_one()
+        documents = self.closing_move_ids.filtered(lambda m: m.state != "cancel").sudo()
+        payments = self.statement_payment_ids.sudo() | documents.matched_payment_ids | documents._get_reconciled_payments()
+        return payments.with_env(self.env)
 
     # ------------------------------------------------------------------
     # Lines of each document
@@ -593,6 +618,18 @@ class CreditCardStatement(models.Model):
             "context": {"default_move_type": "in_invoice"},
         }
 
+    def action_open_statement_payments(self):
+        """Smart button: the payments registered for the statement (D-T49)."""
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Statement payments"),
+            "res_model": "account.payment",
+            "view_mode": "list,form",
+            "domain": [("id", "in", self._all_statement_payments().ids)],
+            "context": {"create": False},
+        }
+
     # ------------------------------------------------------------------
     # Payment of the statement (FRD 6.2; D-10)
     # ------------------------------------------------------------------
@@ -676,7 +713,20 @@ class CreditCardStatement(models.Model):
         for statement in self:
             if statement.state != "done":
                 raise UserError(_("Only done statements can go back to in process."))
-            payments = statement.statement_payment_ids
+            payments = statement._all_statement_payments()
+            # A payment made by hand may pay other bills too: deleting it would
+            # unpay them, so accounting must split it first.
+            others = []
+            for payment in payments.sudo():
+                paid = payment.reconciled_bill_ids | payment.reconciled_invoice_ids | payment.invoice_ids
+                if paid - statement.closing_move_ids:
+                    others.append(payment.name or str(payment.id))
+            if others:
+                raise UserError(_(
+                    "The statement %(name)s cannot go back to in process: these payments also pay documents of "
+                    "other statements or bills: %(payments)s. Accounting must take them back to draft first.",
+                    name=statement.name, payments=", ".join(others),
+                ))
             moves = statement.closing_move_ids | payments.move_id
             locked = []
             for move in moves.filtered(lambda m: m.state == "posted"):

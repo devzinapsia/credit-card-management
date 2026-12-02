@@ -3301,7 +3301,9 @@ msgid "Statement payment"
 msgstr "Pago del resumen"
 
 #. module: credit_card_management
+#. odoo-python
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__statement_payment_ids
+#: code:addons/credit_card_management/models/credit_card_closing.py:0
 msgid "Statement payments"
 msgstr "Pagos del resumen"
 
@@ -4252,6 +4254,7 @@ msgstr "p. ej. Las líneas aparecen antes del subtotal de la tarjeta. Los impues
 #. module: credit_card_management
 #. odoo-python
 #: code:addons/credit_card_management/models/credit_card_authorization.py:0
+#: code:addons/credit_card_management/models/credit_card_closing.py:0
 msgid "id"
 msgstr "id"
 
@@ -4871,3 +4874,29 @@ msgstr "Los comprobantes del cierre y los pagos del resumen se van a pasar a bor
 #: code:addons/credit_card_management/models/credit_card_closing.py:0
 msgid "The statement %(name)s cannot go back to in process: these documents are in a locked period (fiscal lock date): %(moves)s. Accounting must reverse them instead."
 msgstr "El resumen %(name)s no puede volver a en proceso: estos comprobantes están en un período bloqueado (fecha de bloqueo fiscal): %(moves)s. Contabilidad tiene que revertirlos."
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__show_register_payment
+msgid "Can register the payment"
+msgstr "Puede registrar el pago"
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__statement_payment_count
+msgid "Number of payments"
+msgstr "Cantidad de pagos"
+
+#. module: credit_card_management
+#: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
+msgid "Payments"
+msgstr "Pagos"
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_statement__show_register_payment
+msgid "The bank registers the statement payment and some closing document is still unpaid."
+msgstr "El banco registra el pago del resumen y algún comprobante del cierre todavía no está pagado."
+
+#. module: credit_card_management
+#. odoo-python
+#: code:addons/credit_card_management/models/credit_card_closing.py:0
+msgid "The statement %(name)s cannot go back to in process: these payments also pay documents of other statements or bills: %(payments)s. Accounting must take them back to draft first."
+msgstr "El resumen %(name)s no puede volver a en proceso: estos pagos también pagan comprobantes de otros resúmenes o facturas: %(payments)s. Contabilidad los tiene que pasar a borrador primero."

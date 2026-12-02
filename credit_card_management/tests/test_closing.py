@@ -164,6 +164,64 @@ class TestClosing(CreditCardCommon):
         statement.action_create_closing_documents()
         self.assertEqual(statement.closing_move_ids, moves)
 
+    def test_payment_button_and_smart_button(self):
+        """D-T49: the button goes away once the documents are paid; a smart
+        button opens the statement payments."""
+        statement = self._done_statement()
+        self.assertTrue(statement.show_register_payment)
+        self.assertFalse(statement.statement_payment_count)
+        statement.closing_move_ids.action_post()
+        statement.action_register_statement_payment()
+        self.assertFalse(statement.show_register_payment)
+        self.assertEqual(statement.statement_payment_count, 2)
+        action = statement.action_open_statement_payments()
+        self.assertEqual(self.env["account.payment"].search(action["domain"]), statement.statement_payment_ids)
+        # A payment taken back to draft and deleted: the button comes back.
+        payment = statement.statement_payment_ids[:1]
+        payment.action_draft()
+        payment.unlink()
+        statement.invalidate_recordset(["show_register_payment", "statement_payment_count"])
+        self.assertTrue(statement.show_register_payment)
+        self.bank.payment_grouping = "none"
+        statement.invalidate_recordset(["show_register_payment"])
+        self.assertFalse(statement.show_register_payment)
+
+    def _pay_by_hand(self, documents):
+        """A payment registered from the bill itself, not from the statement."""
+        return self.env["account.payment.register"].with_context(
+            active_model="account.move", active_ids=documents.ids,
+        ).create({"journal_id": self.bank_journal.id, "group_payment": True})._create_payments()
+
+    def test_payments_made_from_the_bill_count_and_are_deleted(self):
+        """D-T50: a payment made by hand from a closing document shows in the
+        Payments smart button and is deleted when going back to in process."""
+        statement = self._done_statement()
+        statement.closing_move_ids.action_post()
+        charges = statement.closing_move_ids.filtered(lambda m: m.credit_card_document_kind == "charges")
+        manual = self._pay_by_hand(charges)
+        statement.invalidate_recordset(["statement_payment_count", "show_register_payment"])
+        self.assertEqual(statement.statement_payment_count, 1)
+        self.assertFalse(statement.statement_payment_ids, "not registered from the statement")
+        action = statement.action_open_statement_payments()
+        self.assertEqual(self.env["account.payment"].search(action["domain"]), manual)
+        self.assertTrue(statement.show_register_payment, "the consumption documents are still unpaid")
+        statement.action_reopen()
+        self.assertFalse(manual.exists())
+        self.assertFalse(statement.closing_move_ids)
+
+    def test_back_to_in_process_refused_when_a_payment_pays_other_bills(self):
+        statement = self._done_statement()
+        statement.closing_move_ids.action_post()
+        charges = statement.closing_move_ids.filtered(lambda m: m.credit_card_document_kind == "charges")
+        other = self.init_invoice("in_invoice", partner=self.bank_partner, invoice_date="2026-10-08",
+                                  amounts=[50.0], taxes=[], currency=charges.currency_id, post=True)
+        shared = self._pay_by_hand(charges | other)
+        with self.assertRaises(UserError) as error:
+            statement.action_reopen()
+        self.assertIn("other statements or bills", str(error.exception))
+        self.assertTrue(shared.exists())
+        self.assertEqual(statement.state, "done")
+
     def test_statement_payment_per_currency(self):
         statement = self._done_statement()
         with self.assertRaises(UserError):
@@ -453,7 +511,8 @@ class TestClosing(CreditCardCommon):
         self._read(statement)
         self.assertFalse(statement.show_create_closing_documents, "draft")
         statement.action_start_process()
-        self.assertTrue(statement.show_create_closing_documents, "in process: review in draft")
+        self.assertFalse(statement.show_create_closing_documents, "in process: Mark as done creates them")
+        self.assertFalse(statement.show_register_payment, "in process: nothing to pay yet")
         statement.action_done()
         self.assertEqual(len(statement.closing_move_ids), 3)
         self.assertFalse(statement.show_create_closing_documents, "done with its documents")
@@ -464,6 +523,8 @@ class TestClosing(CreditCardCommon):
         statement.action_create_closing_documents()
         self.assertFalse(statement.show_create_closing_documents)
         # Done without documents (closing switched on afterwards): shown.
+        statement.action_reopen()
+        self.assertFalse(statement.show_create_closing_documents)
         self.bank.create_closing_documents = False
         other = self._create_statement()
         self._read(other)

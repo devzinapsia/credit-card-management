@@ -101,6 +101,10 @@ class TestSecurityAttacks(CreditCardCommon):
         for user in (self.plain_user, self.jane_user, self.boss_user):
             self._assert_refused(self.statement.with_user(user), "action_open_card_transactions")
 
+    def test_payments_button_needs_access_to_the_statement(self):
+        for user in (self.plain_user, self.jane_user, self.boss_user):
+            self._assert_refused(self.statement.with_user(user), "action_open_statement_payments")
+
     def test_payment_cleanup_context_cannot_hide_a_deletion(self):
         """The cleanup wording of D-T40 is for trusted code only: through RPC
         the context neither skips the role check nor hides the user."""
