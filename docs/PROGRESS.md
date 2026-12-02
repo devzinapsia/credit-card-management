@@ -241,3 +241,9 @@ parámetros apagados o ganchos aislados (ver DECISIONS).
 
 - Puente argentino: número del 39 desde la fecha (0AAAA-0000MMDD, un dígito más si se repite; búsqueda por nombre porque el número no está guardado) (D-T47).
 - Base: *Volver a en proceso* (`action_reopen`): control de bloqueo fiscal previo con el mismo criterio de Odoo, pagos y comprobantes a borrador y eliminados con los permisos del usuario (D-T48). Probado también con un 39 publicado en el puente argentino.
+
+## 2026-12-02 — Botón de pago y botón inteligente Pagos (19.0.1.15.0)
+
+- Staging de zinapsia: el build fallaba por las pruebas que dependían de los ajustes de la base (corregido en `0933ee1`) y después por el submódulo `devzinapsia/knowledge` que faltaba en `staging` (lo agregó el usuario). odoo-argentina-ee quedó fijado en el commit de `main`.
+- *Registrar el pago del resumen* se oculta cuando todo está pagado (`show_register_payment`); botón inteligente *Pagos* (`action_open_statement_payments`) (D-T49).
+- Pagos hechos a mano desde los comprobantes (`_all_statement_payments`: registrados + `matched_payment_ids` + conciliados) en el botón *Pagos* y en *Volver a en proceso*, que se niega si un pago paga otras facturas. Botones por estado (D-T50).
