@@ -9,6 +9,7 @@ from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.tests import new_test_user
 from odoo.tools.pdf import PdfWriter
 
+from ..models.credit_card_ai_service import DEFAULTS, PARAM_PREFIX
 from ..services.ai import ReadResult
 
 # Synthetic statement: fake holders, fake digits, amounts that balance.
@@ -106,8 +107,13 @@ class CreditCardCommon(AccountTestInvoicingCommon):
         cls.env = cls.env(context=dict(cls.env.context, lang="en_US"))
         cls.env.user.group_ids = [(4, cls.env.ref("credit_card_management.group_credit_card_manager").id)]
         cls.company = cls.env.company
-        # Closing rules of later phases are switched on by their own tests.
+        # Tests never depend on the settings of the database they run in
+        # (zinapsia staging closes only with every voucher found): every
+        # setting starts at its default.
         params = cls.env["ir.config_parameter"].sudo()
+        for key, value in DEFAULTS.items():
+            params.set_param(PARAM_PREFIX + key, value)
+        # Closing rules of later phases are switched on by their own tests.
         params.set_param("credit_card_management.close_requires_authorization", "0")
         params.set_param("credit_card_management.close_requires_payment_review", "0")
         # The reading writes its messages in the requester's language.

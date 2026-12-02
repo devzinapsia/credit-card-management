@@ -396,7 +396,8 @@ class TestVouchers(CreditCardCommon):
             "Content-Type: text/plain; charset=utf-8\n\n"
             "Adjunto los comprobantes.\n"
         ) % {"ref": request.message_id}
-        self.env["mail.thread"].message_process("credit.card.statement", raw)
+        # The mail gateway processes incoming mail as superuser.
+        self.env["mail.thread"].sudo().message_process("credit.card.statement", raw)
         activity = statement.activity_ids
         self.assertEqual(len(activity), 1)
         self.assertEqual(activity.user_id, self.cc_user)
