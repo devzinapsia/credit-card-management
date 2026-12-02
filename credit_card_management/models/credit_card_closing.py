@@ -4,6 +4,7 @@ from odoo import Command, _, api, fields, models
 from odoo.tools import format_amount
 from odoo.exceptions import AccessError, UserError, ValidationError
 
+from ..services.payments import create_payments
 from .credit_card_account import normalize_tokens
 
 CONSUMPTION_TYPES = ("purchase", "installment", "refund", "direct_debit")
@@ -674,7 +675,7 @@ class CreditCardStatement(models.Model):
                     "group_payment": True,
                     "currency_id": payment_currency.id,
                 })
-                payments |= wizard._create_payments()
+                payments |= create_payments(wizard)
             statement.sudo().with_context(credit_card_allow_done_write=True).write({
                 "statement_payment_ids": [Command.link(p.id) for p in payments],
             })

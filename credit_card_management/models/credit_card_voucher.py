@@ -4,6 +4,7 @@ from datetime import timedelta
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
+from ..services.payments import create_payments
 from .credit_card_account import normalize_tokens
 
 # Lines matched against vendor documents in this phase. Installments are
@@ -428,7 +429,7 @@ class CreditCardTransaction(models.Model):
             "amount": self.voucher_move_id.amount_residual,
             "communication": _("%(statement)s - %(line)s", statement=self.statement_id.name, line=self.description),
         })
-        payment = wizard._create_payments()
+        payment = create_payments(wizard)
         self.sudo().with_context(credit_card_from_matching=True).write({"generated_payment_id": payment.id})
         self._refresh_payment_control()
         self.message_post(body=_("Payment %s generated with the card journal.", payment.name))
