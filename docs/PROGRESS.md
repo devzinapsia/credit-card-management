@@ -249,3 +249,14 @@ parámetros apagados o ganchos aislados (ver DECISIONS).
 - Pagos hechos a mano desde los comprobantes (`_all_statement_payments`: registrados + `matched_payment_ids` + conciliados) en el botón *Pagos* y en *Volver a en proceso*, que se niega si un pago paga otras facturas. Botones por estado (D-T50).
 - Pagos en borrador que apuntan a los comprobantes (Odoo `invoice_ids`, ADHOC `to_pay_move_line_ids`) también cuentan en *Pagos* y se borran al volver a en proceso. Probado en la copia de zinapsia con `account_payment_pro`: tres pagos (dos confirmados, uno en borrador), botón con 3 y volver a en proceso deja 0 pagos y 0 comprobantes.
 - Diagnóstico con el backup de staging del 02/12: no había pago manual; los dos pagos (RE-X 0001-00000063 por consumos ARS + gastos, y -64 por los dólares pesificados) los creó *Registrar el pago del resumen*, y el botón *Pagos* los muestra (2). Pero salieron numerados RE-X: con ADHOC payment pro el asistente estándar confirma sin el talonario. Ahora se crean en borrador y se confirman (`services/payments.py`): OP-X, comprobantes pagados, volver a en proceso los borra (probado en la copia) (D-T51).
+
+## Pendientes al 2026-12-02 (para retomar)
+
+- **Validar en zinapsia staging** (commit `871dfd1`): volver a en proceso GALICIA/VISA/2026-11, terminar, confirmar, *Registrar el pago del resumen* → pagos **OP-X**; probar un pago manual desde un comprobante (botón *Pagos*, sin pagar dos veces). Recién después pasar `bcd1dcf`/`6482f93` a zinapsia **main** (main está en `0f8f11d`).
+- **OP-X 0001-00000219 repetido** en staging (YPF, pago generado por *Generar pagos* el 01/12, diario CCD2, igual número que el pago 506 del otro diario): regenerarlo o que Contabilidad lo renumere. Revisar si en producción hay números repetidos (pedir backup).
+- **Pagos RE-X** creados por el módulo antes de D-T51 (staging: RE-X 0001-00000063 y 64): se corrigen con *Volver a en proceso* y pagar de nuevo.
+- **Staging de zinapsia**: `ingadhoc/odoo-argentina-ee` fijado en el commit de main (`993a5722`) mientras se entiende la falla de pruebas de `l10n_ar_account_reports` (resultó ser el submódulo `devzinapsia/knowledge` faltante; se puede volver a la última 19.0). El resto de ADHOC en la última 19.0 (más nuevo que main). `devzinapsia/dashboards` atrasado respecto de main.
+- **Tipo de cambio de los consumos en dólares** (D-T43): el comprobante de dólares sigue en USD; revisarlo con el usuario.
+- **Galicia en zinapsia**: el diario de consumos tiene que ser *Gastos No Fiscales*; reglas de impuestos en la marca (percepciones antes que IVA).
+- Las pruebas del caso ADHOC (talonarios, `account_payment_pro`) no están en la suite (las bases de prueba no tienen ADHOC): se probaron sobre los backups de zinapsia (`zinapsia_ccm_20261201`, `zinapsia_staging_20261202`, con `odoo.conf` en su carpeta de `ZINAPSIA_DB_BACKUPS_ROOT`).
+
