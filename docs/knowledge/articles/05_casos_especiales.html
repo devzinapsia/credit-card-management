@@ -9,7 +9,16 @@
 </ul>
 
 <h2>Dólares</h2>
-<p>Cada consumo conserva su moneda. Los totales se controlan por moneda y, al cerrar, los consumos en dólares van en un comprobante aparte. Si los dólares se pagan en pesos, la diferencia de cotización la resuelve el pago (ver punto 3.2 del <a href="kt-article:circuito">circuito</a>).</p>
+<p>Cada consumo conserva su moneda. Los totales se controlan por moneda y, al cerrar, los consumos en dólares van en un comprobante aparte. La factura en dólares se registra con la cotización del cierre; el banco cobra con la del día del pago (ver punto 3.2 del <a href="kt-article:circuito">circuito</a>). La diferencia se registra con una nota de débito o de crédito desde la factura en dólares:</p>
+<ol>
+<li>Abrí la factura de <strong>consumos en dólares</strong> del resumen (botón <strong>Documentos</strong>) y compará su importe en pesos con lo que el banco debitó de verdad por esos dólares.</li>
+<li>Desde esa factura creá una <strong>nota de débito</strong> si se pagó <strong>más</strong> en pesos, o una <strong>nota de crédito</strong> si se pagó <strong>menos</strong>.</li>
+<li>En el asistente elegí el <strong>diario no fiscal</strong> (por ejemplo <em>Gastos No Fiscales</em>) y tildá <strong>Copiar los renglones</strong>.</li>
+<li>En la nota, tipeá la <strong>diferencia en PESOS</strong> en el renglón (moneda pesos), no en dólares.</li>
+<li>Confirmala y concíliala junto con la factura y el pago.</li>
+</ol>
+<p>Ejemplo (importes de ejemplo): la factura es de USD 100 y quedó en $ 100.000; el banco debitó $ 105.000 por esos dólares → nota de débito por <strong>$ 5.000</strong>. Si hubiera debitado $ 97.000 → nota de crédito por <strong>$ 3.000</strong>.</p>
+<p>Así la factura, la nota y el pago suman lo que salió del banco: la <strong>conciliación bancaria</strong> cierra y la <strong>cuenta corriente del banco como proveedor</strong> queda en cero.</p>
 
 <h2>Tarjeta reemplazada (extravío, robo o renovación)</h2>
 <p>Si el resumen trae dígitos que no coinciden con ninguna tarjeta pero el titular sí tiene una tarjeta de esa marca, la línea queda <em>a revisar</em> con el aviso <em>¿tarjeta reemplazada?</em>. Un administrador usa <strong>Tarjeta reemplazada</strong> en la línea: confirma el titular, el nombre del nuevo diario (copia del anterior con los dígitos nuevos) y si se archiva la tarjeta anterior. Se crean el diario y la tarjeta nuevos y se les asignan las líneas del resumen.</p>

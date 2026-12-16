@@ -122,6 +122,18 @@
 <p><strong>⚠️ No edites la línea de gastos en el borrador.</strong> Si cambiás el importe, la cuenta o los impuestos de una línea, Odoo vuelve a calcular los impuestos y se pierden los importes impresos del IVA y las percepciones. Si hace falta corregir, ajustá también los importes de los impuestos en el pie del comprobante para que coincidan con el resumen.</p>
 </div>
 
+<h3>Diferencia de cambio de la factura en dólares</h3>
+<p>La factura de <strong>consumos en dólares</strong> se registra con la cotización de la fecha de cierre, pero el banco debita los dólares con la cotización del día del pago. Cuando el pago real queda registrado y hay diferencia, se ajusta así:</p>
+<ol>
+<li>Abrí la factura de <strong>consumos en dólares</strong> del resumen (botón <strong>Documentos</strong>) y compará su importe en pesos con lo que el banco debitó de verdad por esos dólares.</li>
+<li>Desde esa factura creá una <strong>nota de débito</strong> si se pagó <strong>más</strong> en pesos, o una <strong>nota de crédito</strong> si se pagó <strong>menos</strong>.</li>
+<li>En el asistente elegí el <strong>diario no fiscal</strong> (por ejemplo <em>Gastos No Fiscales</em>) y tildá <strong>Copiar los renglones</strong>.</li>
+<li>En la nota, tipeá la <strong>diferencia en PESOS</strong> en el renglón (moneda pesos), no en dólares.</li>
+<li>Confirmala y concíliala junto con la factura y el pago.</li>
+</ol>
+<p>Ejemplo (importes de ejemplo): la factura es de USD 100 y quedó en $ 100.000; el banco debitó $ 105.000 por esos dólares → nota de débito por <strong>$ 5.000</strong>. Si hubiera debitado $ 97.000 → nota de crédito por <strong>$ 3.000</strong>.</p>
+<p>Así la factura, la nota y el pago suman lo que salió del banco: la <strong>conciliación bancaria</strong> cierra y la <strong>cuenta corriente del banco como proveedor</strong> queda en cero.</p>
+
 <h2>8. Volver un resumen terminado a En proceso</h2>
 <p>Si hace falta corregir un resumen ya terminado (un consumo mal asignado, un gasto mal leído…), un <strong>administrador de tarjetas</strong> usa el botón <strong>Volver a en proceso</strong>. Para eso el sistema:</p>
 <ol>

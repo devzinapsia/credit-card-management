@@ -110,6 +110,18 @@
 <li><strong>Con cuenta en dólares, pero pagando todo en pesos</strong>: al terminar el resumen cambiá el diario de moneda extranjera por el diario en pesos. Se aplica la percepción y se pagan los dólares pesificados.</li>
 </ul>
 
+<h3>El banco debitó otro importe en pesos por los dólares. ¿Qué hago con la diferencia de cambio?</h3>
+<p>La factura de consumos en dólares queda con la cotización del cierre y el banco cobra con la del día del pago, así que casi siempre hay una diferencia. No se corrige la factura: se registra la diferencia desde ella.</p>
+<ol>
+<li>Abrí la factura de <strong>consumos en dólares</strong> del resumen (botón <strong>Documentos</strong>) y compará su importe en pesos con lo que el banco debitó de verdad por esos dólares.</li>
+<li>Desde esa factura creá una <strong>nota de débito</strong> si se pagó <strong>más</strong> en pesos, o una <strong>nota de crédito</strong> si se pagó <strong>menos</strong>.</li>
+<li>En el asistente elegí el <strong>diario no fiscal</strong> (por ejemplo <em>Gastos No Fiscales</em>) y tildá <strong>Copiar los renglones</strong>.</li>
+<li>En la nota, tipeá la <strong>diferencia en PESOS</strong> en el renglón (moneda pesos), no en dólares.</li>
+<li>Confirmala y concíliala junto con la factura y el pago.</li>
+</ol>
+<p>Ejemplo (importes de ejemplo): la factura es de USD 100 y quedó en $ 100.000; el banco debitó $ 105.000 por esos dólares → nota de débito por <strong>$ 5.000</strong>. Si hubiera debitado $ 97.000 → nota de crédito por <strong>$ 3.000</strong>.</p>
+<p>Así la factura, la nota y el pago suman lo que salió del banco: la <strong>conciliación bancaria</strong> cierra y la <strong>cuenta corriente del banco como proveedor</strong> queda en cero.</p>
+
 <h3>Una percepción se tomó como IVA. ¿Por qué?</h3>
 <p>Las reglas se buscan en orden y gana la primera que coincide. <em>PERCEP.IVA RG2408</em> contiene <em>IVA</em>: si la regla <code>IVA</code> está antes que la de la percepción, la toma. Ordená las reglas con las percepciones primero y la del IVA al final (ver <a href="kt-article:puesta">Puesta en marcha</a>, punto 4).</p>
 

@@ -260,3 +260,7 @@ parámetros apagados o ganchos aislados (ver DECISIONS).
 - **Galicia en zinapsia**: el diario de consumos tiene que ser *Gastos No Fiscales*; reglas de impuestos en la marca (percepciones antes que IVA).
 - Las pruebas del caso ADHOC (talonarios, `account_payment_pro`) no están en la suite (las bases de prueba no tienen ADHOC): se probaron sobre los backups de zinapsia (`zinapsia_ccm_20261201`, `zinapsia_staging_20261202`, con `odoo.conf` en su carpeta de `ZINAPSIA_DB_BACKUPS_ROOT`).
 
+## 2026-12-16 — Instructivo: diferencia de cambio de la factura en dólares
+
+- Knowledge (paso a paso, casos especiales y preguntas frecuentes): al pagar, la diferencia entre la factura en dólares (cotización del cierre) y lo que el banco debitó en pesos se registra con una nota de débito o de crédito desde esa factura, en el diario no fiscal, tildando *Copiar los renglones* y tipeando la diferencia en pesos, para que cierren la conciliación y la cuenta corriente del banco (procedimiento indicado por el usuario; el módulo no lo automatiza).
+
