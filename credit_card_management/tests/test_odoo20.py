@@ -84,7 +84,8 @@ class TestScreens(CreditCardCommon, HttpCase):
     def setUpClass(cls):
         super().setUpClass()
         for user in cls.cc_user | cls.cc_manager:
-            user.sudo().res_users_settings_id.color_scheme = "light"
+            if "color_scheme" in user._fields:  # Enterprise only
+                user.sudo().res_users_settings_id.color_scheme = "light"
 
     def _open(self, url, scenario, login):
         self.browser_js(url, BROWSER_CODE % scenario, ready="!!document.querySelector('.o_form_view')", login=login)
