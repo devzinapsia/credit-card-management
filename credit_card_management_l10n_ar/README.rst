@@ -20,6 +20,8 @@ journal with documents gets the 39 back.
 The module installs itself when both *Gestión de tarjetas de crédito* and
 the Argentine localization are installed.
 
+This version of the module is for Odoo 20.0.
+
 **Table of contents**
 
 .. contents::

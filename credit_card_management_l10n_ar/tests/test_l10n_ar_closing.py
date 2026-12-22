@@ -19,7 +19,7 @@ class TestL10nArClosing(CreditCardCommon):
         })
         cls.bank_partner.write({
             "l10n_ar_afip_responsibility_type_id": cls.env.ref("l10n_ar.res_IVARI").id,
-            "l10n_latam_identification_type_id": cls.env.ref("l10n_ar.it_cuit").id,
+            "country_id": cls.env.ref("base.ar").id,
             "vat": "30500001735",
         })
         cls.bank.write({
@@ -124,3 +124,11 @@ class TestL10nArClosing(CreditCardCommon):
         consumption = first.closing_move_ids.filtered(lambda m: m.credit_card_document_kind == "consumption")
         self.assertFalse(any(consumption.mapped("l10n_latam_use_documents")))
 
+    def test_views_load(self):
+        views = self.env["ir.ui.view"].browse(self.env["ir.model.data"].sudo().search([
+            ("module", "=", "credit_card_management_l10n_ar"), ("model", "=", "ir.ui.view"),
+        ]).mapped("res_id"))
+        self.assertTrue(views)
+        for view in views:
+            root = view.inherit_id or view
+            self.env[view.model].get_view(root.id, root.type)

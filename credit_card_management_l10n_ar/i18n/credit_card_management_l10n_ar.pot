@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.0\n"
+"Project-Id-Version: Odoo Server 20.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-28 10:27+0000\n"
 "PO-Revision-Date: 2026-11-28 10:27+0000\n"
@@ -42,21 +42,9 @@ msgid "Display Name"
 msgstr ""
 
 #. module: credit_card_management_l10n_ar
-#: model:ir.model.fields,help:credit_card_management_l10n_ar.field_credit_card_bank__charges_document_type_id
-msgid ""
-"Document type of the bank charges and taxes document, when its journal uses "
-"documents."
-msgstr ""
-
-#. module: credit_card_management_l10n_ar
 #: model:ir.model.fields,field_description:credit_card_management_l10n_ar.field_credit_card_bank__id
 #: model:ir.model.fields,field_description:credit_card_management_l10n_ar.field_credit_card_statement__id
 msgid "ID"
-msgstr ""
-
-#. module: credit_card_management_l10n_ar
-#: model:ir.model.fields,help:credit_card_management_l10n_ar.field_credit_card_bank__consumption_document_type_id
-msgid "Only used when the consumption journal uses documents."
 msgstr ""
 
 #. module: credit_card_management_l10n_ar
