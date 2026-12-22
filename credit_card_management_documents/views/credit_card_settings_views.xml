@@ -12,7 +12,7 @@
                         <field name="documents_folder_id" readonly="1"/>
                         <div class="mt-2">
                             <button name="action_credit_card_sync_documents" type="object" string="Update folder members"
-                                    class="btn-link" icon="oi-arrow-right"/>
+                                    class="btn-link" icon="east"/>
                         </div>
                     </setting>
                 </block>

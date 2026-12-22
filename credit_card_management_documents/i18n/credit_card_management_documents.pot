@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.0+e\n"
+"Project-Id-Version: Odoo Server 20.0+e\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-29 11:27+0000\n"
 "PO-Revision-Date: 2026-11-29 11:27+0000\n"
@@ -14,11 +14,6 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
-
-#. module: credit_card_management_documents
-#: model:ir.model,name:credit_card_management_documents.model_res_company
-msgid "Companies"
-msgstr ""
 
 #. module: credit_card_management_documents
 #: model:ir.model,name:credit_card_management_documents.model_credit_card_bank
@@ -108,4 +103,9 @@ msgstr ""
 #. module: credit_card_management_documents
 #: model_terms:ir.ui.view,arch_db:credit_card_management_documents.credit_card_settings_view_form
 msgid "Update folder members"
+msgstr ""
+
+#. module: credit_card_management_documents
+#: model:ir.model.fields,field_description:credit_card_management_documents.field_credit_card_statement__document_count
+msgid "Related Document Count"
 msgstr ""

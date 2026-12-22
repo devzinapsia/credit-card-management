@@ -1,5 +1,6 @@
 from odoo.exceptions import AccessError
 from odoo.tests import new_test_user, tagged
+from odoo.tools import BinaryBytes
 
 from odoo.addons.credit_card_management.tests.common import CreditCardCommon
 
@@ -37,13 +38,11 @@ class TestStatementDocuments(CreditCardCommon):
         self.assertEqual(len(root.children_ids.filtered(lambda f: f.type == "folder")), 1)
 
     def test_year_tag_added_when_the_reading_fills_the_date(self):
-        import base64
-
         from odoo.addons.credit_card_management.tests.common import FakeReader, PAYLOAD, make_pdf
 
         wizard = self.env["credit.card.statement.create.wizard"].create({
             "brand_id": self.brand.id, "bank_journal_id": self.bank_journal.id,
-            "pdf_file": base64.b64encode(make_pdf()), "pdf_filename": "statement.pdf",
+            "pdf_file": BinaryBytes(make_pdf()), "pdf_filename": "statement.pdf",
         })
         action = wizard.action_create_and_read()
         statement = self.env["credit.card.statement"].browse(action["params"]["statement_id"])
@@ -54,8 +53,6 @@ class TestStatementDocuments(CreditCardCommon):
 
     def test_pdf_named_with_closing_date_bank_and_brand(self):
         """AAAA_MM_DD_Resumen_Tarjeta_<BANK>_<Brand>.pdf once the closing date is read (D-T38)."""
-        import base64
-
         from odoo.addons.credit_card_management.tests.common import FakeReader, PAYLOAD, make_pdf
 
         self.env["res.lang"]._activate_lang("es_AR")
@@ -63,7 +60,7 @@ class TestStatementDocuments(CreditCardCommon):
         # change in both languages.
         wizard = self.env["credit.card.statement.create.wizard"].with_context(lang="es_AR").create({
             "brand_id": self.brand.id, "bank_journal_id": self.bank_journal.id,
-            "pdf_file": base64.b64encode(make_pdf()), "pdf_filename": "statement.pdf",
+            "pdf_file": BinaryBytes(make_pdf()), "pdf_filename": "statement.pdf",
         })
         action = wizard.action_create_and_read()
         statement = self.env["credit.card.statement"].browse(action["params"]["statement_id"])
@@ -113,3 +110,22 @@ class TestStatementDocuments(CreditCardCommon):
         self.assertNotIn(self.cc_user.partner_id, root.access_ids.filtered("role").partner_id)
         settings = self.env["credit.card.settings"].with_user(self.cc_manager).create({"ai_provider": "claude"})
         settings.action_credit_card_sync_documents()
+
+    def test_views_load(self):
+        views = self.env["ir.ui.view"].browse(self.env["ir.model.data"].sudo().search([
+            ("module", "=", "credit_card_management_documents"), ("model", "=", "ir.ui.view"),
+        ]).mapped("res_id"))
+        self.assertTrue(views)
+        for view in views:
+            root = view.inherit_id or view
+            self.env[view.model].get_view(root.id, root.type)
+
+    def test_group_shared_by_hand_is_removed(self):
+        """Odoo 20 can share a folder with a whole group: the statements stay closed."""
+        self._create_statement()
+        root = self.company.credit_card_documents_folder_id
+        group = self.env["res.group.functional"].sudo().create({"name": "Everybody"})
+        root.sudo().action_update_access_rights(groups={group: ("view", False)})
+        self.assertIn(group, root.access_ids.group_id)
+        self.company._credit_card_sync_documents_access()
+        self.assertFalse(root.access_ids.group_id)

@@ -23,6 +23,8 @@ statement PDF goes to Documents, not the other attachments of the chatter.
 The module installs itself when both *Gestión de tarjetas de crédito* and
 *Documents* are installed.
 
+This version of the module is for Odoo 20.0.
+
 **Table of contents**
 
 .. contents::

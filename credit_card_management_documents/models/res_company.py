@@ -55,10 +55,12 @@ class ResCompany(models.Model):
             if not folder:
                 continue
             wanted = company._credit_card_documents_members()
-            current = {access.partner_id: access.role for access in folder.access_ids if access.role}
+            current = {access.partner_id: access.role for access in folder.access_ids if access.partner_id and access.role}
             changes = {partner: (role, False) for partner, role in wanted.items() if current.get(partner) != role}
             changes.update({partner: (False, False) for partner in current if partner not in wanted})
-            if changes or folder.access_internal != "none":
+            # Groups shared by hand would open the statements to other users.
+            groups = {access.group_id: (False, False) for access in folder.access_ids if access.group_id}
+            if changes or groups or folder.access_internal != "none":
                 folder.action_update_access_rights(
-                    access_internal="none", access_via_link="none", partners=changes,
+                    access_internal="none", access_via_link="none", partners=changes, groups=groups,
                 )
