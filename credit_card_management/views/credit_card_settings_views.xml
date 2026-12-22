@@ -14,7 +14,7 @@
                         <setting id="credit_card_setup" string="Zinapsia standard setup"
                                  help="Creates banks, card brands and cards from the credit card journals named 'Tarjeta de crédito - Brand - Bank - Holder (digits)'. You review the proposal before anything is created.">
                             <button name="action_open_setup" type="object" string="Run automatic setup"
-                                    class="btn-link" icon="oi-arrow-right"/>
+                                    class="btn-link" icon="east"/>
                         </setting>
                     </block>
                     <block title="Statement reading with AI" name="ai">

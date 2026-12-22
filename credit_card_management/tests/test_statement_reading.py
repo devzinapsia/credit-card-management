@@ -22,7 +22,7 @@ class TestStatementReading(CreditCardCommon):
         self.assertTrue(statement.attachment_id)
         self.assertEqual(statement.attachment_id.res_model, "credit.card.statement")
         self.assertEqual(statement.attachment_id.res_id, statement.id)
-        self.assertTrue(statement.attachment_id.raw.startswith(b"%PDF"))
+        self.assertTrue(statement.attachment_id.raw.content.startswith(b"%PDF"))
         self.assertEqual(len(statement.pdf_sha256), 64)
 
     def test_uat_01_wizard_rejects_non_pdf(self):
@@ -165,7 +165,7 @@ class TestStatementReading(CreditCardCommon):
             reader = self._read(statement)
         self.assertEqual(reader.calls, 0)
         self.assertEqual(statement.reading_status, "error")
-        self.env["ir.config_parameter"].sudo().set_param("credit_card_management.ai_max_pages", "1")
+        self.env["ir.config_parameter"].sudo().set_str("credit_card_management.ai_max_pages", "1")
         statement2 = self._create_statement(pdf=make_pdf(pages=3))
         reader = self._read(statement2)
         self.assertEqual(reader.calls, 0)
@@ -410,7 +410,8 @@ class TestTransactionGrid(CreditCardCommon):
         with self.assertRaises(AccessError):
             lines[1].with_user(self.cc_user).unlink()
         with self.assertRaises(AccessError):
-            lines[1].with_user(self.plain_user).unlink()
+            # Browsed again: "lines" still holds the line deleted above.
+            lines.browse(lines[1].id).with_user(self.plain_user).unlink()
         description = lines[1].description
         lines[1].with_user(self.cc_manager).unlink()
         self.assertTrue(statement.message_ids.filtered(lambda m: "Transactions deleted by" in (m.body or "")

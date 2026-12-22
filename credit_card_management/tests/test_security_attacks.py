@@ -6,13 +6,13 @@ them directly with users that should not be able to use them, and feed the
 module hostile content (HTML, scripts, prompt injection, other users' ids).
 """
 
-import base64
 import copy
 import re
 from pathlib import Path
 
 from odoo.exceptions import AccessError, UserError, ValidationError  # noqa: F401
 from odoo.tests import new_test_user, tagged
+from odoo.tools import BinaryBytes
 
 from .common import PAYLOAD, CreditCardCommon, FakeReader, make_pdf
 
@@ -193,7 +193,7 @@ class TestSecurityAttacks(CreditCardCommon):
     def test_cannot_use_another_users_wizard(self):
         wizard = self.env["credit.card.statement.create.wizard"].with_user(self.cc_user).create({
             "brand_id": self.brand.id, "bank_journal_id": self.bank_journal.id,
-            "pdf_file": base64.b64encode(make_pdf()), "pdf_filename": "a.pdf",
+            "pdf_file": BinaryBytes(make_pdf()), "pdf_filename": "a.pdf",
         })
         statement = self.statement
         statement.with_context(credit_card_from_reading=True).write({"due_date": False})
@@ -226,7 +226,7 @@ class TestSecurityAttacks(CreditCardCommon):
         brand = self.env["credit.card.brand"].create({"bank_id": bank.id, "brand": "visa"})
         wizard = self.env["credit.card.statement.create.wizard"].with_user(self.cc_user).create({
             "brand_id": brand.id, "bank_journal_id": self.bank_journal.id,
-            "pdf_file": base64.b64encode(make_pdf()), "pdf_filename": "a.pdf",
+            "pdf_file": BinaryBytes(make_pdf()), "pdf_filename": "a.pdf",
         })
         with self.assertRaises(AccessError):
             wizard.action_create_and_read()
@@ -294,7 +294,7 @@ class TestSecurityAttacks(CreditCardCommon):
         statement = self._read_payload(payload)
         line = statement.transaction_ids.filtered(lambda l: "COMERCIO" in l.description)
         self.assertTrue(line)
-        self.env["ir.config_parameter"].sudo().set_param("credit_card_management.voucher_request_on_process", "0")
+        self.env["ir.config_parameter"].sudo().set_str("credit_card_management.voucher_request_on_process", "0")
         self.emp_jane.sudo().work_contact_id.email = "jane@example.com"
         statement.action_start_process()
         self.assertTrue(statement._voucher_request_lines() & line, "the hostile line must be in the request")
@@ -363,14 +363,15 @@ class TestSecurityAttacks(CreditCardCommon):
             ("module", "in", modules), ("model", "=", "ir.model"),
         ]).mapped("res_id"))
         self.assertTrue(models)
-        Access = self.env["ir.model.access"].sudo()
+        Access = self.env["ir.access"].sudo()
         for model in models:
             if self.env[model.model]._abstract:
                 continue
-            self.assertTrue(Access.search_count([("model_id", "=", model.id)]), model.model)
+            self.assertTrue(Access.search_count([("model_id", "=", model.id), ("group_id", "!=", False)]), model.model)
             fields = self.env[model.model]._fields
             if not self.env[model.model]._transient and "company_id" in fields \
                     and model.model not in ("credit.card.settings",):
-                rules = self.env["ir.rule"].sudo().search([("model_id", "=", model.id)])
-                self.assertTrue(any("company_ids" in (r.domain_force or "") for r in rules),
+                # Company rules are the accesses without a group: they limit everyone.
+                rules = Access.search([("model_id", "=", model.id), ("group_id", "=", False)])
+                self.assertTrue(any("company_ids" in (r.domain or "") for r in rules),
                                 "%s has no multi-company rule" % model.model)

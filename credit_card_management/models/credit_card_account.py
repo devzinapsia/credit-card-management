@@ -35,7 +35,7 @@ class CreditCardAccount(models.Model):
     _name = "credit.card.account"
     _description = "Credit card"
     _order = "brand_id, employee_id, last_digits"
-    _rec_names_search = ["journal_id", "last_digits", "card_alias", "employee_id"]
+    _rec_names_search = ("journal_id", "last_digits", "card_alias", "employee_id")
 
     company_id = fields.Many2one(
         "res.company", required=True, index=True, default=lambda self: self.env.company,

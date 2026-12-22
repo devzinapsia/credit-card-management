@@ -185,8 +185,10 @@ class CreditCardSetupWizard(models.TransientModel):
         notes = []
         partner = bank.partner_id
         if not partner:
+            # Not "is_company": Odoo computes it from the tax ID, and a bank may
+            # have been created without one.
             partners = self.env["res.partner"].search(
-                [("name", "ilike", bank_name), ("is_company", "=", True)],
+                [("name", "ilike", bank_name), ("parent_id", "=", False)],
                 order="supplier_rank desc, id",
             )
             partners = partners.filtered(lambda p: "banco" in normalize_tokens(p.name) or len(partners) == 1)
@@ -198,7 +200,7 @@ class CreditCardSetupWizard(models.TransientModel):
             journals = self.env["account.journal"].search([
                 ("type", "=", "bank"),
                 ("company_id", "=", company.id),
-                "|", ("name", "ilike", bank_name), ("bank_account_id.bank_id.name", "ilike", bank_name),
+                "|", ("name", "ilike", bank_name), ("bank_account_id.bank_name", "ilike", bank_name),
             ], order="code")
             local = journals.filtered(lambda j: not j.currency_id or j.currency_id == company.currency_id)
             journal = (local or journals)[:1]

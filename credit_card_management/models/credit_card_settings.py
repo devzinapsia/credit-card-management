@@ -296,9 +296,9 @@ class CreditCardSettings(models.TransientModel):
             value = self[field_name]
             default = DEFAULTS.get(key, "")
             if self._fields[field_name].type == "boolean":
-                params.set_param(service._param_key(key), "1" if value else "0")
+                params.set_str(service._param_key(key), "1" if value else "0")
                 continue
-            params.set_param(service._param_key(key), "" if value in (False, None) else str(value) or default)
+            params.set_str(service._param_key(key), "" if value in (False, None) else str(value) or default)
         self.company_id.sudo().write({
             company_field: (self[field_name].id if isinstance(self[field_name], models.BaseModel) else self[field_name])
             for field_name, company_field in COMPANY_FIELDS.items()

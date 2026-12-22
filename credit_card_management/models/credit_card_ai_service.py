@@ -52,25 +52,25 @@ class CreditCardAiService(models.AbstractModel):
 
     @api.model
     def _param(self, key):
-        value = self.env["ir.config_parameter"].sudo().get_param(PARAM_PREFIX + key)
+        value = self.env["ir.config_parameter"].sudo().get_str(PARAM_PREFIX + key)
         return value if value not in (None, False, "") else DEFAULTS.get(key, "")
 
     @api.model
     def _encryption_secret(self):
         return tools.config.get("credit_card_management_key") or (
-            self.env["ir.config_parameter"].sudo().get_param("database.secret")
+            self.env["ir.config_parameter"].sudo().get_str("database.secret")
         )
 
     @api.model
     def _set_api_key(self, provider, value):
         assert provider in PROVIDERS
         token = crypto.encrypt(value.strip(), self._encryption_secret()) if value else ""
-        self.env["ir.config_parameter"].sudo().set_param(PARAM_PREFIX + provider + "_api_key", token)
+        self.env["ir.config_parameter"].sudo().set_str(PARAM_PREFIX + provider + "_api_key", token)
 
     @api.model
     def _get_api_key(self, provider):
         assert provider in PROVIDERS
-        token = self.env["ir.config_parameter"].sudo().get_param(PARAM_PREFIX + provider + "_api_key")
+        token = self.env["ir.config_parameter"].sudo().get_str(PARAM_PREFIX + provider + "_api_key")
         return crypto.decrypt(token, self._encryption_secret())
 
     @api.model

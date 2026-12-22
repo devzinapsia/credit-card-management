@@ -89,14 +89,14 @@ class TestInstallments(CreditCardCommon):
         self.assertFalse(line.voucher_move_id)
 
     def test_installment_is_never_paid_automatically(self):
-        self.env["ir.config_parameter"].sudo().set_param("credit_card_management.payment_generation", "1")
+        self.env["ir.config_parameter"].sudo().set_str("credit_card_management.payment_generation", "1")
         statement = self._statement_for(date(2026, 9, 30), _payload([_installment(1, 3, 100.0, self.cur)]))
         statement.action_start_process()
         statement.action_generate_payments()
         self.assertFalse(statement.transaction_ids.generated_payment_id)
 
     def test_per_installment_mode(self):
-        self.env["ir.config_parameter"].sudo().set_param(
+        self.env["ir.config_parameter"].sudo().set_str(
             "credit_card_management.installment_voucher_mode", "per_installment",
         )
         bill = self.init_invoice("in_invoice", partner=self.shop, invoice_date="2026-09-05",
@@ -585,7 +585,7 @@ class TestClosing(CreditCardCommon):
             statement.action_create_closing_documents()
 
     def test_close_requires_payment_review(self):
-        self.env["ir.config_parameter"].sudo().set_param("credit_card_management.close_requires_payment_review", "1")
+        self.env["ir.config_parameter"].sudo().set_str("credit_card_management.close_requires_payment_review", "1")
         statement = self._create_statement()
         self._read(statement)
         statement.action_start_process()

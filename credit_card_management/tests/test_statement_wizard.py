@@ -1,9 +1,9 @@
-import base64
 import json
 from datetime import date
 
 from odoo.exceptions import UserError
 from odoo.tests import tagged
+from odoo.tools import BinaryBytes
 
 from .common import PAYLOAD, CreditCardCommon, FakeReader, make_pdf
 
@@ -16,7 +16,7 @@ class TestStatementWizard(CreditCardCommon):
         return self.env["credit.card.statement.create.wizard"].create({
             "brand_id": self.brand.id,
             "bank_journal_id": self.bank_journal.id,
-            "pdf_file": base64.b64encode(make_pdf()),
+            "pdf_file": BinaryBytes(make_pdf()),
             "pdf_filename": "statement.pdf",
         })
 
@@ -106,7 +106,7 @@ class TestStatementWizard(CreditCardCommon):
         wizard = user_env["credit.card.statement.create.wizard"].create({
             "brand_id": self.brand.id,
             "bank_journal_id": self.bank_journal.id,
-            "pdf_file": base64.b64encode(make_pdf()),
+            "pdf_file": BinaryBytes(make_pdf()),
             "pdf_filename": "statement.pdf",
         })
         action = wizard.action_create_and_read()
@@ -139,7 +139,7 @@ class TestStatementWizard(CreditCardCommon):
         self.brand.ai_instructions = "Lines appear before the card subtotal."
         _wizard, statement, reader = self._create_and_read()
         pdf_bytes, prompt, _schema = reader.args
-        self.assertEqual(pdf_bytes, statement.attachment_id.raw)
+        self.assertEqual(pdf_bytes, statement.attachment_id.raw.content)
         self.assertIn("Lines appear before the card subtotal.", prompt)
         for value in (self.emp_jane.name, self.emp_john.name, self.card_jane.holder_name, self.company.name,
                       self.bank_journal.name, self.brand.name, self.card_jane.journal_id.name):

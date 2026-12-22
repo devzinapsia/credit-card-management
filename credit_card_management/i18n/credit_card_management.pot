@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.0\n"
+"Project-Id-Version: Odoo Server 20.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-01 01:18+0000\n"
 "PO-Revision-Date: 2026-12-01 01:18+0000\n"
@@ -270,11 +270,6 @@ msgid ""
 msgstr ""
 
 #. module: credit_card_management
-#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_charge_rule__account_id
-msgid "Account"
-msgstr ""
-
-#. module: credit_card_management
 #: model:ir.model.fields,help:credit_card_management.field_credit_card_settings__recovery_account_id
 msgid ""
 "Account credited with the recovery of the consumption, defined by "
@@ -284,16 +279,6 @@ msgstr ""
 #. module: credit_card_management
 #: model:ir.model.fields,help:credit_card_management.field_credit_card_settings__debt_account_id
 msgid "Account debited with what the employee owes the company."
-msgstr ""
-
-#. module: credit_card_management
-#: model:ir.model.fields,help:credit_card_management.field_credit_card_bank__charges_account_id
-msgid "Account of commissions, renewals, maintenance and interest."
-msgstr ""
-
-#. module: credit_card_management
-#: model:ir.model.fields,help:credit_card_management.field_credit_card_bank__taxes_account_id
-msgid "Account of the taxes and perceptions that no rule recognizes."
 msgstr ""
 
 #. module: credit_card_management
@@ -914,11 +899,6 @@ msgid "Color"
 msgstr ""
 
 #. module: credit_card_management
-#: model:ir.model,name:credit_card_management.model_res_company
-msgid "Companies"
-msgstr ""
-
-#. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_account__company_id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_ai_log__company_id
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_bank__company_id
@@ -1335,16 +1315,6 @@ msgid "Decided on"
 msgstr ""
 
 #. module: credit_card_management
-#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_bank__charges_tax_id
-msgid "Default tax of charge lines"
-msgstr ""
-
-#. module: credit_card_management
-#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_bank__taxes_account_id
-msgid "Default taxes account"
-msgstr ""
-
-#. module: credit_card_management
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__description
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement_create_wizard__description
 msgid "Description"
@@ -1579,11 +1549,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__message_partner_ids
 #: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__message_partner_ids
 msgid "Followers (Partners)"
-msgstr ""
-
-#. module: credit_card_management
-#: model:ir.model.fields,help:credit_card_management.field_credit_card_statement__activity_type_icon
-msgid "Font awesome icon e.g. fa-tasks"
 msgstr ""
 
 #. module: credit_card_management
@@ -3053,11 +3018,6 @@ msgid "Replaces card"
 msgstr ""
 
 #. module: credit_card_management
-#: model:ir.model.fields,help:credit_card_management.field_credit_card_charge_rule__tax_id
-msgid "Replaces the default tax of the bank for the lines of this rule."
-msgstr ""
-
-#. module: credit_card_management
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_statement_view_form
 msgid "Reprocess"
 msgstr ""
@@ -3394,15 +3354,6 @@ msgid "Tax"
 msgstr ""
 
 #. module: credit_card_management
-#: model:ir.model.fields,help:credit_card_management.field_credit_card_bank__charges_tax_id
-msgid ""
-"Tax put on each line of the charges document, e.g. a 0% 'VAT not applicable'"
-" tax when the localization requires a VAT tax per line. Amounts are booked "
-"as printed on the statement, so use a 0% tax unless accounting decides "
-"otherwise (D-18)."
-msgstr ""
-
-#. module: credit_card_management
 #: model:ir.model.fields,help:credit_card_management.field_credit_card_charge_rule__keyword
 msgid "Text searched in the line description, e.g. IVA, PERCEP, IIBB, SELLOS."
 msgstr ""
@@ -3685,12 +3636,6 @@ msgid ""
 "The statement shows card digits that match no configured card. If the holder's card was replaced\n"
 "                    (loss, theft or renewal), confirm to create a new card journal, a copy of the previous one with the\n"
 "                    new digits, and assign the statement lines to it."
-msgstr ""
-
-#. module: credit_card_management
-#. odoo-python
-#: code:addons/credit_card_management/models/credit_card_closing.py:0
-msgid "The totals of the statement do not match the lines read."
 msgstr ""
 
 #. module: credit_card_management
@@ -4061,18 +4006,6 @@ msgid "Waiting for the reading to start…"
 msgstr ""
 
 #. module: credit_card_management
-#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__website_message_ids
-#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_transaction__website_message_ids
-msgid "Website Messages"
-msgstr ""
-
-#. module: credit_card_management
-#: model:ir.model.fields,help:credit_card_management.field_credit_card_statement__website_message_ids
-#: model:ir.model.fields,help:credit_card_management.field_credit_card_transaction__website_message_ids
-msgid "Website communication history"
-msgstr ""
-
-#. module: credit_card_management
 #: model:ir.model.fields,help:credit_card_management.field_credit_card_settings__debt_mode
 msgid ""
 "What to do with the purchases the company does not authorize: only report "
@@ -4203,12 +4136,6 @@ msgid "consumption journal"
 msgstr ""
 
 #. module: credit_card_management
-#. odoo-python
-#: code:addons/credit_card_management/models/credit_card_closing.py:0
-msgid "credit_card_statement_id"
-msgstr ""
-
-#. module: credit_card_management
 #: model_terms:ir.ui.view,arch_db:credit_card_management.credit_card_account_view_form
 msgid "e.g. 6811"
 msgstr ""
@@ -4223,13 +4150,6 @@ msgstr ""
 msgid ""
 "e.g. Lines appear before the card subtotal line. Taxes print the base and "
 "the tax amount."
-msgstr ""
-
-#. module: credit_card_management
-#. odoo-python
-#: code:addons/credit_card_management/models/credit_card_authorization.py:0
-#: code:addons/credit_card_management/models/credit_card_closing.py:0
-msgid "id"
 msgstr ""
 
 #. module: credit_card_management
@@ -4527,11 +4447,6 @@ msgid "A foreign currency journal pays the dollars in dollars; a peso journal pa
 msgstr ""
 
 #. module: credit_card_management
-#: model:ir.model.fields,help:credit_card_management.field_credit_card_charge_rule__account_id
-msgid "Account of the lines booked as Line. The tax modes use the accounts of their tax."
-msgstr ""
-
-#. module: credit_card_management
 #: model:ir.model.fields,help:credit_card_management.field_credit_card_bank__foreign_journal_id
 msgid "Bank journal in foreign currency (dollars) that pays the foreign currency part of the statements. Leave it empty when the company has no dollar account: the dollars are then paid in pesos from the bank journal (D-T43)."
 msgstr ""
@@ -4605,16 +4520,6 @@ msgid "Line"
 msgstr ""
 
 #. module: credit_card_management
-#: model:ir.model.fields,help:credit_card_management.field_credit_card_charge_rule__booking
-msgid "Line: a line of the charges document, on the rule account (with the rule tax, if any). VAT of the charges and Perception: the statement line is not a document line; the rule tax is added to the charges document with the amount printed in the statement."
-msgstr ""
-
-#. module: credit_card_management
-#: model:ir.model.fields,help:credit_card_management.field_credit_card_charge_rule__tax_id
-msgid "Line: replaces the default tax of the bank for the lines of this rule. VAT of the charges and Perception: the tax added to the document, with the printed amount."
-msgstr ""
-
-#. module: credit_card_management
 #. odoo-python
 #: code:addons/credit_card_management/wizards/statement_close_wizard.py:0
 msgid "Payment of the statement: pesos with %(pesos)s, foreign currency with %(foreign)s."
@@ -4633,12 +4538,6 @@ msgstr ""
 #. module: credit_card_management
 #. odoo-python
 #: code:addons/credit_card_management/models/credit_card_closing.py:0
-msgid "The charges document %s has no line to carry the VAT and perceptions: they were booked as lines."
-msgstr ""
-
-#. module: credit_card_management
-#. odoo-python
-#: code:addons/credit_card_management/models/credit_card_closing.py:0
 msgid "The closing documents of %s already exist: the foreign currency payment journal cannot change, the documents would not follow."
 msgstr ""
 
@@ -4646,12 +4545,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/credit_card_management/models/credit_card_closing.py:0
 msgid "The rule %s adds a tax to the document: choose the tax."
-msgstr ""
-
-#. module: credit_card_management
-#. odoo-python
-#: code:addons/credit_card_management/models/credit_card_closing.py:0
-msgid "The rule %s books a line: choose its account."
 msgstr ""
 
 #. module: credit_card_management
@@ -4847,4 +4740,20 @@ msgstr ""
 #. odoo-python
 #: code:addons/credit_card_management/models/credit_card_closing.py:0
 msgid "The statement %(name)s cannot go back to in process: these payments also pay documents of other statements or bills: %(payments)s. Accounting must take them back to draft first."
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,field_description:credit_card_management.field_credit_card_statement__activity_plans_ids
+msgid "Activity Plans"
+msgstr ""
+
+#. module: credit_card_management
+#: model:ir.model.fields,help:credit_card_management.field_credit_card_statement__activity_type_icon
+msgid "Material Symbols icon e.g. checklist"
+msgstr ""
+
+#. module: credit_card_management
+#: model:res.groups.privilege,placeholder:credit_card_management.res_groups_privilege_credit_card
+#: model:res.groups.privilege,placeholder:credit_card_management.res_groups_privilege_credit_card_self
+msgid "No"
 msgstr ""

@@ -1,5 +1,3 @@
-import base64
-
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
@@ -63,7 +61,7 @@ class CreditCardStatementCreateWizard(models.TransientModel):
         if self.brand_id.company_id and self.company_id != self.brand_id.company_id:
             self.company_id = self.brand_id.company_id
         self._check_dates()
-        pdf = base64.b64decode(self.pdf_file or b"")
+        pdf = self.pdf_file.content
         if not pdf.startswith(b"%PDF"):
             raise UserError(_("The file must be a PDF."))
         return pdf

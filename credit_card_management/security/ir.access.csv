@@ -1,0 +1,38 @@
+id,name,model_id,group_id/id,operation,domain
+access_credit_card_bank_user,credit.card.bank user,credit.card.bank,credit_card_management.group_credit_card_user,r,
+access_credit_card_bank_manager,credit.card.bank manager,credit.card.bank,credit_card_management.group_credit_card_manager,crud,
+access_credit_card_bank_cardholder,credit.card.bank cardholder,credit.card.bank,credit_card_management.group_credit_card_cardholder,r,
+credit_card_bank_company_rule,Credit card bank: multi-company,credit.card.bank,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_credit_card_brand_user,credit.card.brand user,credit.card.brand,credit_card_management.group_credit_card_user,r,
+access_credit_card_brand_manager,credit.card.brand manager,credit.card.brand,credit_card_management.group_credit_card_manager,crud,
+access_credit_card_brand_cardholder,credit.card.brand cardholder,credit.card.brand,credit_card_management.group_credit_card_cardholder,r,
+credit_card_brand_company_rule,Credit card brand: multi-company,credit.card.brand,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+credit_card_account_user_rule,Credit card: users see all,credit.card.account,credit_card_management.group_credit_card_user,r,
+credit_card_account_user_rule_1,Credit card: users see all,credit.card.account,credit_card_management.group_credit_card_manager,crud,
+credit_card_account_cardholder_rule,Credit card: own or approved cards,credit.card.account,credit_card_management.group_credit_card_cardholder,r,"['|', ('user_id', '=', user.id), ('approver_user_ids', 'in', [user.id])]"
+credit_card_account_company_rule,Credit card: multi-company,credit.card.account,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+credit_card_statement_user_rule,Credit card statement: users see all,credit.card.statement,credit_card_management.group_credit_card_user,crud,
+credit_card_statement_company_rule,Credit card statement: multi-company,credit.card.statement,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_credit_card_statement_total_user,credit.card.statement.total user,credit.card.statement.total,credit_card_management.group_credit_card_user,r,
+credit_card_statement_total_company_rule,Credit card statement total: multi-company,credit.card.statement.total,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_credit_card_statement_card_total_user,credit.card.statement.card.total user,credit.card.statement.card.total,credit_card_management.group_credit_card_user,r,
+credit_card_statement_card_total_company_rule,Credit card statement subtotal: multi-company,credit.card.statement.card.total,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+credit_card_transaction_user_rule,Credit card transaction: users see all,credit.card.transaction,credit_card_management.group_credit_card_user,crud,
+credit_card_transaction_cardholder_rule,Credit card transaction: own cards,credit.card.transaction,credit_card_management.group_credit_card_cardholder,r,"[('user_id', '=', user.id)]"
+credit_card_transaction_approver_rule,Credit card transaction: cards to approve,credit.card.transaction,credit_card_management.group_credit_card_approver,r,"['|', ('user_id', '=', user.id), ('approver_user_ids', 'in', [user.id])]"
+credit_card_transaction_company_rule,Credit card transaction: multi-company,credit.card.transaction,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_credit_card_ai_log_user,credit.card.ai.log user,credit.card.ai.log,credit_card_management.group_credit_card_user,r,
+credit_card_ai_log_company_rule,Credit card AI log: multi-company,credit.card.ai.log,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_credit_card_statement_create_wizard_user,credit.card.statement.create.wizard user,credit.card.statement.create.wizard,credit_card_management.group_credit_card_user,crud,
+access_credit_card_card_replace_wizard_manager,credit.card.card.replace.wizard manager,credit.card.card.replace.wizard,credit_card_management.group_credit_card_manager,crud,
+access_credit_card_setup_wizard_manager,credit.card.setup.wizard manager,credit.card.setup.wizard,credit_card_management.group_credit_card_manager,crud,
+access_credit_card_setup_wizard_bank_manager,credit.card.setup.wizard.bank manager,credit.card.setup.wizard.bank,credit_card_management.group_credit_card_manager,crud,
+access_credit_card_setup_wizard_card_manager,credit.card.setup.wizard.card manager,credit.card.setup.wizard.card,credit_card_management.group_credit_card_manager,crud,
+access_credit_card_settings_manager,credit.card.settings manager,credit.card.settings,credit_card_management.group_credit_card_manager,crud,
+access_credit_card_authorization_wizard_approver,credit.card.authorization.wizard approver,credit.card.authorization.wizard,credit_card_management.group_credit_card_approver,crud,
+access_credit_card_authorization_wizard_user,credit.card.authorization.wizard user,credit.card.authorization.wizard,credit_card_management.group_credit_card_user,crud,
+access_credit_card_charge_rule_user,credit.card.charge.rule user,credit.card.charge.rule,credit_card_management.group_credit_card_user,r,
+access_credit_card_charge_rule_manager,credit.card.charge.rule manager,credit.card.charge.rule,credit_card_management.group_credit_card_manager,crud,
+credit_card_charge_rule_company_rule,Credit card charge rule: multi-company,credit.card.charge.rule,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_credit_card_claim_wizard_user,credit.card.claim.wizard user,credit.card.claim.wizard,credit_card_management.group_credit_card_user,crud,
+access_credit_card_statement_close_wizard_user,credit.card.statement.close.wizard user,credit.card.statement.close.wizard,credit_card_management.group_credit_card_user,crud,

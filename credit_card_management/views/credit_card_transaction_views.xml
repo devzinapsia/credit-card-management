@@ -43,14 +43,14 @@
                 <field name="brand_id" column_invisible="True"/>
                 <field name="in_last_reading" column_invisible="True"/>
                 <field name="company_currency_id" column_invisible="True"/>
-                <button name="action_replace_card" type="object" icon="fa-credit-card" title="Replaced card"
+                <button name="action_replace_card" type="object" icon="credit_card" title="Replaced card"
                         groups="credit_card_management.group_credit_card_manager"
                         invisible="card_account_id or not extracted_card_digits or statement_state == 'done'"/>
-                <button name="action_mark_reviewed" type="object" icon="fa-check" title="Mark as reviewed"
+                <button name="action_mark_reviewed" type="object" icon="check" title="Mark as reviewed"
                         invisible="not needs_review or statement_state == 'done'"/>
-                <button name="action_authorize" type="object" icon="fa-thumbs-up" title="Authorize"
+                <button name="action_authorize" type="object" icon="thumb_up" icon_class="oi-filled" title="Authorize"
                         invisible="authorization_state == 'authorized' or statement_state == 'done' or line_type not in ('purchase', 'installment', 'refund', 'direct_debit')"/>
-                <button name="action_not_authorize" type="object" icon="fa-thumbs-down" title="Not authorized"
+                <button name="action_not_authorize" type="object" icon="thumb_down" icon_class="oi-filled" title="Not authorized"
                         invisible="authorization_state == 'not_authorized' or statement_state == 'done' or line_type not in ('purchase', 'installment', 'refund', 'direct_debit')"/>
             </list>
         </field>
@@ -249,10 +249,10 @@
                        decoration-danger="authorization_state == 'not_authorized'"/>
                 <field name="statement_state" column_invisible="True"/>
                 <field name="line_type" column_invisible="True"/>
-                <button name="action_authorize" type="object" icon="fa-thumbs-up" title="Authorize"
+                <button name="action_authorize" type="object" icon="thumb_up" icon_class="oi-filled" title="Authorize"
                         groups="credit_card_management.group_credit_card_user,credit_card_management.group_credit_card_approver"
                         invisible="authorization_state == 'authorized' or statement_state == 'done'"/>
-                <button name="action_not_authorize" type="object" icon="fa-thumbs-down" title="Not authorized"
+                <button name="action_not_authorize" type="object" icon="thumb_down" icon_class="oi-filled" title="Not authorized"
                         groups="credit_card_management.group_credit_card_user,credit_card_management.group_credit_card_approver"
                         invisible="authorization_state == 'not_authorized' or statement_state == 'done'"/>
             </list>

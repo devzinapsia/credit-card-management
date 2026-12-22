@@ -127,7 +127,7 @@ class TestSpecialCases(CreditCardCommon):
         self.assertEqual(line.employee_debt_move_id, debt, "the debt is never changed automatically")
 
     def test_close_blocked_by_open_claims_when_configured(self):
-        self.env["ir.config_parameter"].sudo().set_param("credit_card_management.close_with_open_claims", "0")
+        self.env["ir.config_parameter"].sudo().set_str("credit_card_management.close_with_open_claims", "0")
         statement = self._statement_for(date(2026, 9, 30), [_line("COMERCIO DESCONOCIDO", 45.0, self.cur)])
         statement.transaction_ids._open_claim("R", "")
         statement.action_start_process()
@@ -142,7 +142,7 @@ class TestSpecialCases(CreditCardCommon):
         claimed = statement.transaction_ids.filtered(lambda t: t.description == "COMERCIO DESCONOCIDO")
         claimed._open_claim("R", "")
         self.assertEqual(len(statement._closing_lines("consumption")), 2)
-        self.env["ir.config_parameter"].sudo().set_param("credit_card_management.exclude_claims_from_closing", "1")
+        self.env["ir.config_parameter"].sudo().set_str("credit_card_management.exclude_claims_from_closing", "1")
         self.assertEqual(statement._closing_lines("consumption").description, "COMPRA NORMAL")
 
     def test_refund_matches_vendor_credit_note(self):

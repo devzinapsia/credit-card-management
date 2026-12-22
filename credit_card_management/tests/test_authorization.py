@@ -44,10 +44,15 @@ class TestAuthorization(CreditCardCommon):
                 self.statement.with_user(user).read(["name"])
             with self.assertRaises(AccessError):
                 self.statement.attachment_id.with_user(user).read(["raw"])
-            messages = self.env["mail.message"].with_user(user).search([
-                ("model", "=", "credit.card.statement"), ("res_id", "=", self.statement.id),
-            ])
-            self.assertFalse(messages)
+            # Odoo 20 rejects the search itself when the user cannot read the model.
+            with self.assertRaises(AccessError):
+                self.env["mail.message"].with_user(user).search([
+                    ("model", "=", "credit.card.statement"), ("res_id", "=", self.statement.id),
+                ])
+            message = self.statement.message_ids[:1]
+            self.assertTrue(message)
+            with self.assertRaises(AccessError):
+                message.with_user(user).read(["body"])
         # Cardholders answer voucher requests in the line (D-03).
         self.jane_line.with_user(self.jane_user).message_post(body="Voucher attached")
         with self.assertRaises(AccessError):
@@ -184,7 +189,7 @@ class TestAuthorization(CreditCardCommon):
         self.assertEqual(self.jane_line.employee_debt_reversal_id.reversed_entry_id, posted)
 
     def test_close_requires_authorization(self):
-        self.env["ir.config_parameter"].sudo().set_param("credit_card_management.close_requires_authorization", "1")
+        self.env["ir.config_parameter"].sudo().set_str("credit_card_management.close_requires_authorization", "1")
         self.statement.action_start_process()
         with self.assertRaises(UserError):
             self.statement.action_done()

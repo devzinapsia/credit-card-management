@@ -15,7 +15,7 @@ class TestSetupWizard(CreditCardCommon):
     def setUpClass(cls):
         super().setUpClass()
         cls.zetabank_partner = cls.env["res.partner"].create({
-            "name": "Banco Zetabank Sociedad Anonima", "is_company": True, "supplier_rank": 7,
+            "name": "Banco Zetabank Sociedad Anonima", "supplier_rank": 7,
         })
         cls.zetabank_journal = cls.env["account.journal"].create({
             "name": "Banco Zetabank 0001", "type": "bank", "code": "BGAT",

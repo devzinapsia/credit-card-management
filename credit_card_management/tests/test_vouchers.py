@@ -91,7 +91,7 @@ class TestVouchers(CreditCardCommon):
         self.assertTrue(line.needs_review)
         self.assertIn("not changed", line.control_message)
         self.assertEqual(self.pay_shop.journal_id, self.company_data["default_journal_bank"])
-        self.assertIn(self.pay_shop.state, ("in_process", "paid"))
+        self.assertIn(self.pay_shop.state, ("paid", "reconciled"))
         self.assertEqual(statement.wrong_journal_count, 1)
 
     def test_uat_06_no_voucher_and_ambiguous(self):
@@ -104,7 +104,7 @@ class TestVouchers(CreditCardCommon):
         self.assertFalse(double.voucher_move_id)
 
     def test_suggest_only_when_auto_link_disabled(self):
-        self.env["ir.config_parameter"].sudo().set_param("credit_card_management.voucher_auto_link", "0")
+        self.env["ir.config_parameter"].sudo().set_str("credit_card_management.voucher_auto_link", "0")
         statement = self._statement()
         books = self._line_of(statement, "LIBRERIA CENTRAL")
         self.assertEqual((books.voucher_state, books.voucher_match), ("to_review", "suggested"))
@@ -154,7 +154,7 @@ class TestVouchers(CreditCardCommon):
         self.assertEqual(books.payment_state, "pending")
         with self.assertRaises(UserError):
             statement.action_generate_payments()
-        self.env["ir.config_parameter"].sudo().set_param("credit_card_management.payment_generation", "1")
+        self.env["ir.config_parameter"].sudo().set_str("credit_card_management.payment_generation", "1")
         with self.assertRaises(AccessError):
             statement.with_user(self.cc_user).action_generate_payments()
         statement.action_generate_payments()
@@ -184,7 +184,7 @@ class TestVouchers(CreditCardCommon):
     def test_generate_payment_after_the_payment_was_deleted(self):
         """User test in zinapsia: delete the card payment of a linked bill,
         then Generate payments must create it again."""
-        self.env["ir.config_parameter"].sudo().set_param("credit_card_management.payment_generation", "1")
+        self.env["ir.config_parameter"].sudo().set_str("credit_card_management.payment_generation", "1")
         statement = self._statement()
         statement.action_start_process()
         toll = self._line_of(statement, "AUTOPISTA TEST")
@@ -201,7 +201,7 @@ class TestVouchers(CreditCardCommon):
     def test_generate_payment_bill_booked_before_the_period(self):
         """The bill was found through its card payment (booked before the
         period); once the payment is deleted the link must not be lost."""
-        self.env["ir.config_parameter"].sudo().set_param("credit_card_management.payment_generation", "1")
+        self.env["ir.config_parameter"].sudo().set_str("credit_card_management.payment_generation", "1")
         shop = self.env["res.partner"].create({"name": "SERVICIO PREVIO SA", "supplier_rank": 1})
         bill = self.init_invoice("in_invoice", partner=shop, invoice_date="2026-09-01", amounts=[61.5], taxes=[], post=True)
         payment = self._pay(bill, self.journal_jane, "2026-09-15")
@@ -266,7 +266,7 @@ class TestVouchers(CreditCardCommon):
         self.assertTrue(double.needs_review)
 
     def test_controller_who_is_a_holder_gets_the_email(self):
-        self.env["ir.config_parameter"].sudo().set_param("credit_card_management.voucher_request_on_process", "1")
+        self.env["ir.config_parameter"].sudo().set_str("credit_card_management.voucher_request_on_process", "1")
         self.cc_user.partner_id.email = "card.user@example.com"
         self.emp_jane.sudo().user_id = self.cc_user
         self.emp_jane.sudo().work_contact_id = self.cc_user.partner_id
@@ -406,7 +406,7 @@ class TestVouchers(CreditCardCommon):
         self.assertTrue(statement.message_ids.filtered(lambda m: "Adjunto los comprobantes" in (m.body or "")))
 
     def test_uat_04_request_on_process_setting(self):
-        self.env["ir.config_parameter"].sudo().set_param("credit_card_management.voucher_request_on_process", "1")
+        self.env["ir.config_parameter"].sudo().set_str("credit_card_management.voucher_request_on_process", "1")
         statement = self._statement()
         before = statement.message_ids
         statement.action_start_process()

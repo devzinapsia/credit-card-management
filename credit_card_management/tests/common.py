@@ -1,4 +1,3 @@
-import base64
 import copy
 import io
 from contextlib import contextmanager
@@ -7,6 +6,7 @@ from unittest.mock import patch
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.tests import new_test_user
+from odoo.tools import BinaryBytes
 from odoo.tools.pdf import PdfWriter
 
 from ..models.credit_card_ai_service import DEFAULTS, PARAM_PREFIX
@@ -112,10 +112,10 @@ class CreditCardCommon(AccountTestInvoicingCommon):
         # setting starts at its default.
         params = cls.env["ir.config_parameter"].sudo()
         for key, value in DEFAULTS.items():
-            params.set_param(PARAM_PREFIX + key, value)
+            params.set_str(PARAM_PREFIX + key, value)
         # Closing rules of later phases are switched on by their own tests.
-        params.set_param("credit_card_management.close_requires_authorization", "0")
-        params.set_param("credit_card_management.close_requires_payment_review", "0")
+        params.set_str("credit_card_management.close_requires_authorization", "0")
+        params.set_str("credit_card_management.close_requires_payment_review", "0")
         # The reading writes its messages in the requester's language.
         cls.env["res.lang"]._activate_lang("en_US")
         (cls.env.user.partner_id | cls.company.partner_id).lang = "en_US"
@@ -123,7 +123,7 @@ class CreditCardCommon(AccountTestInvoicingCommon):
         cls.usd = cls.env.ref("base.USD")
         (cls.ars | cls.usd).active = True
         cls.bank_partner = cls.env["res.partner"].create({
-            "name": "Banco Test Sociedad Anonima", "is_company": True, "supplier_rank": 3,
+            "name": "Banco Test Sociedad Anonima", "supplier_rank": 3,
         })
         cls.bank_journal = cls.env["account.journal"].create({
             "name": "Banco Test 0001", "type": "bank", "code": "BTST",
@@ -180,7 +180,7 @@ class CreditCardCommon(AccountTestInvoicingCommon):
             "date_to": date(2026, 10, 8),
             "closing_date": date(2026, 10, 8),
             "due_date": date(2026, 10, 19),
-            "pdf_file": base64.b64encode(pdf or make_pdf()),
+            "pdf_file": BinaryBytes(pdf or make_pdf()),
             "pdf_filename": "statement.pdf",
         })
         return wizard._create_statement()

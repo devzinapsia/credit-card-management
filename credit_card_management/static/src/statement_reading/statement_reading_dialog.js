@@ -1,8 +1,9 @@
-import { Component, onMounted, onWillUnmount, useState } from "@odoo/owl";
+import { Component, onMounted, onWillUnmount, proxy, t, usePlugin, useProps } from "@odoo/owl";
 import { Dialog } from "@web/core/dialog/dialog";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
+import { ActionPlugin } from "@web/webclient/actions/action_plugin";
 
 const POLL_INTERVAL = 2000;
 // Still queued after this many seconds: the scheduled action may be off.
@@ -16,18 +17,19 @@ const STALLED_AFTER = 90;
 export class StatementReadingDialog extends Component {
     static template = "credit_card_management.StatementReadingDialog";
     static components = { Dialog };
-    static props = {
-        statementId: Number,
-        origin: String,
-        wizardId: { type: [Number, Boolean], optional: true },
-        handled: Object,
-        close: Function,
-    };
+
+    props = useProps({
+        statementId: t.number(),
+        origin: t.string(),
+        wizardId: t.or([t.number(), t.boolean()]).optional(),
+        handled: t.object(),
+        close: t.function(),
+    });
 
     setup() {
         this.orm = useService("orm");
-        this.action = useService("action");
-        this.state = useState({ status: "queued", seconds: 0 });
+        this.action = usePlugin(ActionPlugin);
+        this.state = proxy({ status: "queued", seconds: 0 });
         this.started = Date.now();
         this.stopped = false;
         this.clock = setInterval(() => {

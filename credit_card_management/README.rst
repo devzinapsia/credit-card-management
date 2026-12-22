@@ -107,6 +107,8 @@ access to the Odoo database and cannot call back into it: cards, vouchers,
 payments and employees are matched inside Odoo after the reading, and the
 answer is validated before anything is stored.
 
+This version of the module is for Odoo 20.0.
+
 **Table of contents**
 
 .. contents::

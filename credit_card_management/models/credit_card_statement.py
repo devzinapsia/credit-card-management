@@ -10,6 +10,7 @@ from dateutil.relativedelta import relativedelta
 
 from odoo import _, api, fields, models, modules
 from odoo.exceptions import AccessError, UserError
+from odoo.tools import BinaryBytes
 
 from ..services.ai import ReaderError
 from ..services.sanitize import dumps_sanitized, mask_pan, mask_secret
@@ -285,7 +286,7 @@ class CreditCardStatement(models.Model):
         attachment = self.env["ir.attachment"].create({
             # File names sometimes carry account or card numbers.
             "name": mask_pan(filename or "statement.pdf"),
-            "raw": pdf_bytes,
+            "raw": BinaryBytes(pdf_bytes),
             "mimetype": "application/pdf",
             "res_model": self._name,
             "res_id": self.id,
@@ -445,7 +446,7 @@ class CreditCardStatement(models.Model):
         self.ensure_one()
         service = self.env["credit.card.ai.service"]
         config = service._get_config()
-        pdf_bytes = self.attachment_id.raw or b""
+        pdf_bytes = self.attachment_id.raw.content
         clock = time.monotonic()
         log = self.env["credit.card.ai.log"].sudo().create({
             "statement_id": self.id,
@@ -512,7 +513,7 @@ class CreditCardStatement(models.Model):
             payload = result.payload if result.payload is not None else mask_pan(result.raw_text or "")
             log.response_attachment_id = self.env["ir.attachment"].sudo().create({
                 "name": "ai_response_%s.json" % log.id,
-                "raw": dumps_sanitized(payload).encode(),
+                "raw": BinaryBytes(dumps_sanitized(payload).encode()),
                 "mimetype": "application/json",
                 "res_model": log._name,
                 "res_id": log.id,
@@ -845,7 +846,7 @@ class CreditCardStatement(models.Model):
             if not logs:
                 continue
             try:
-                payload = json.loads(logs[-1].response_attachment_id.raw or b"{}")
+                payload = json.loads(logs[-1].response_attachment_id.raw.content or b"{}")
             except ValueError:
                 continue
             payments = Counter()

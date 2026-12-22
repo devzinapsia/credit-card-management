@@ -81,44 +81,44 @@
                 </div>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
-                        <button name="action_open_card_transactions" type="object" class="oe_stat_button" icon="fa-list">
+                        <button name="action_open_card_transactions" type="object" class="oe_stat_button" icon="format_list_bulleted">
                             <field name="transaction_count" widget="statinfo" string="Transactions"/>
                         </button>
-                        <button name="action_open_review" type="object" class="oe_stat_button" icon="fa-exclamation-triangle"
+                        <button name="action_open_review" type="object" class="oe_stat_button" icon="warning"
                                 invisible="not review_count">
                             <field name="review_count" widget="statinfo" string="To review"/>
                         </button>
-                        <button name="action_open_transactions" type="object" class="oe_stat_button" icon="fa-file-text-o"
+                        <button name="action_open_transactions" type="object" class="oe_stat_button" icon="article"
                                 invisible="not voucher_pending_count" context="{'search_default_voucher_pending': 1}">
                             <field name="voucher_pending_count" widget="statinfo" string="Without voucher"/>
                         </button>
-                        <button name="action_open_transactions" type="object" class="oe_stat_button" icon="fa-exclamation-circle"
+                        <button name="action_open_transactions" type="object" class="oe_stat_button" icon="error" icon_class="oi-filled"
                                 invisible="not wrong_journal_count" context="{'search_default_payment_wrong': 1}">
                             <field name="wrong_journal_count" widget="statinfo" string="Wrong journal"/>
                         </button>
                         <field name="payment_generation_enabled" invisible="1"/>
-                        <button name="action_open_transactions" type="object" class="oe_stat_button" icon="fa-hourglass-half"
+                        <button name="action_open_transactions" type="object" class="oe_stat_button" icon="hourglass_bottom"
                                 invisible="not authorization_pending_count" context="{'search_default_authorization_pending': 1}">
                             <field name="authorization_pending_count" widget="statinfo" string="To authorize"/>
                         </button>
-                        <button name="action_open_employee_debts" type="object" class="oe_stat_button" icon="fa-user-times"
+                        <button name="action_open_employee_debts" type="object" class="oe_stat_button" icon="person_remove" icon_class="oi-filled"
                                 invisible="not employee_debt_count">
                             <field name="employee_debt_count" widget="statinfo" string="Employee debts"/>
                         </button>
                         <field name="not_authorized_count" invisible="1"/>
-                        <button name="action_open_transactions" type="object" class="oe_stat_button" icon="fa-gavel"
+                        <button name="action_open_transactions" type="object" class="oe_stat_button" icon="gavel"
                                 invisible="not open_claim_count" context="{'search_default_in_claim': 1}">
                             <field name="open_claim_count" widget="statinfo" string="In claim"/>
                         </button>
-                        <button name="action_open_closing_documents" type="object" class="oe_stat_button" icon="fa-file"
+                        <button name="action_open_closing_documents" type="object" class="oe_stat_button" icon="description" icon_class="oi-filled"
                                 invisible="not closing_move_count">
                             <field name="closing_move_count" widget="statinfo" string="Documents"/>
                         </button>
                         <button name="action_open_statement_payments" type="object" class="oe_stat_button"
-                                icon="fa-money" invisible="not statement_payment_count">
+                                icon="payments" invisible="not statement_payment_count">
                             <field name="statement_payment_count" widget="statinfo" string="Payments"/>
                         </button>
-                        <button name="action_open_ai_logs" type="object" class="oe_stat_button" icon="fa-history">
+                        <button name="action_open_ai_logs" type="object" class="oe_stat_button" icon="history">
                             <field name="ai_log_count" widget="statinfo" string="AI readings"/>
                         </button>
                     </div>
